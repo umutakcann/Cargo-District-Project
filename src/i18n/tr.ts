@@ -1972,7 +1972,7 @@ export const tr = {
   'intro318.hello': 'Hoş geldin! Bir depo ve bir minibüsle başlıyoruz. Önce ilk müşterimizin yükünü teslim edelim.',
   'intro318.business': 'Çiftlik hammadde sağlar; işleme tesisi ürün üretir; market teslimat bekler. Önce sözleşmeyi al, sonra minibüsünü görevlendir.',
   'intro318.start': 'Teslimatı izleyip kazancını göreceğiz. Ardından yol, ev ve kendi dağıtım ağını kuracağız. İstersen rehberi her an geçebilirsin.',
-  'intro318.deliver': 'Minibüs yükü alıp müşteriye götürüyor. Teslimattan sonra Sözleşmeler’de ödeme ve masraf özetini görebilirsin.',
+  'intro318.deliver': 'Minibüs yükü alıyor ve müşteriye götürüyor; kasadaki renkli plaka yükün türü. Depoya dönünce makbuz açılır.',
   'intro318.done': 'İlk teslimat tamam! Sözleşmeler’de kazancını incele. Şimdi yol ve ev kurarak şehrini büyütebilirsin.',
   'intro318.arriving': 'Araç yolda · {s} sn (1×)',
   'intro318.arrivalLabel': 'Teslim süresi (1×)',

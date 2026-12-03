@@ -1947,7 +1947,7 @@ export const en: Dict = {
   'intro318.hello': 'Welcome! Start with one depot and one van. Let’s deliver our first customer’s cargo.',
   'intro318.business': 'The farm supplies raw materials, the processor makes products, and the market needs deliveries. Accept a contract, then assign your van.',
   'intro318.start': 'Watch the delivery and check your earnings. Next, build roads, homes and your distribution network. You can skip the guide anytime.',
-  'intro318.deliver': 'Your van is collecting and delivering cargo. After delivery, Contracts shows the payment and recorded costs.',
+  'intro318.deliver': 'The van picks up the load and drives it to the customer; the coloured plate on the bed shows the cargo. The receipt opens when it is back at the depot.',
   'intro318.done': 'First delivery complete! Check your earnings in Contracts. Now expand your city with roads and homes.',
   'intro318.arriving': 'Vehicle arriving · {s}s (1×)',
   'intro318.arrivalLabel': 'Arrival time (1×)',

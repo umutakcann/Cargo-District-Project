@@ -1352,13 +1352,18 @@ export class WorldRenderer {
       spots.push({ z, kind: 'home', seed: (this.map.seed ^ Math.round(z * 97)) >>> 0 });
     }
     spots.push({ z: ex - 2.6, kind: 'market', seed: 1 });
+    // 3.24 performans: evler/pazar onlarca parçadan oluşur → malzemeye göre tek ağlara birleştirilir (çizim çağrısı)
+    const village = new THREE.Group();
     for (const sp of spots) {
       const b = sp.kind === 'home' ? buildHomeMed(2, 2, 1 + (sp.seed % 2), 2, sp.seed) : buildMarketMed(2, 2, 0, 2);
       b.position.set(-1.25, 0, sp.z);
       b.rotation.y = -Math.PI / 2; // giriş denize (−x) bakar
-      b.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = this.decorDensity >= 0.7; o.receiveShadow = true; } });
-      g.add(b);
+      village.add(b);
     }
+    const merged = mergeStatic(village);
+    merged.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = this.decorDensity >= 0.7; o.receiveShadow = true; } });
+    merged.name = 'founding-village';
+    g.add(merged);
     // yük alanı: konteyner, palet, sandık + küçük vinç
     g.add(propInstances('container_a', [{ x: -3.6, z: ex + 1.4, rot: 0, scale: 1.1 }]));
     g.add(propInstances('container_b', [{ x: -3.6, z: ex + 2.8, rot: 0, scale: 1.1 }, { x: -3.6, y: 0.42, z: ex + 2.1, rot: 0, scale: 1.1 }]));

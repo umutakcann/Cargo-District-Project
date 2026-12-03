@@ -430,3 +430,10 @@
 .guide.corner .guide-text { min-height: 0; }
 .guide.corner .guide-actions { margin-top: 6px; }
 .guide.corner .guide-actions .toy-btn { min-height: 44px; font-size: 15px; padding: 0 14px; }
+/* 3.24 kontrast düzeltmesi: lacivert (#102C40) pencere/çekmece başlıklarında koyu mürekkep okunmuyordu → krem (#FFF5DC) */
+.hud.screen-game :is(.sheet-head h2, .dialog-head h2) { color: #fff5dc; }
+.guide.corner .guide-coach { max-width: min(350px, 39vw); }
+.guide.corner .guide-coach .foreman { width: 44px; height: 51px; }
+.guide.corner :is(.toy-link, .toy-btn) { white-space: nowrap; }
+.guide.corner .toy-link { font-size: 12px; }
+.guide.corner .guide-actions .toy-btn { padding: 0 12px; font-size: 14px; }

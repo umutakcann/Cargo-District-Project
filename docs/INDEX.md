@@ -1,0 +1,44 @@
+# Cargo District — ana belge indeksi (tek yetkili dizin)
+
+Bu dosya projenin **tek indeksidir**. Ürün talimatı kullanıcının ana brifidir (proje dışında, tek kalır). Aşağıdaki kayıtlar
+kodla birlikte güncellenir. Bir bilgi zaten başka bir belgede varsa burada yalnız bağlantı verilir; fiyat/formül tekrar yazılmaz.
+
+## Tek yetkili kaynaklar
+| Konu | Yetkili kaynak |
+|---|---|
+| Sürüm adı / build | `package.json` `version` + `release.json` `build` (`node scripts/version-sync.mjs --check`) |
+| Denge, fiyat, ekonomi formülleri | `src/config/balance.ts`, `src/config/city.ts` (belgeler sayı kopyalamaz) |
+| Mağaza ürün kapsamı | `src/config/products.json` + `src/config/catalog.ts` (fiyatsız; fiyat mağazadan) |
+| Kayıt şeması ve geçişler | `src/sim/save.ts` (`SAVE_VERSION`), geçiş testleri `tests/save*.test.ts` |
+| Ürün sözlüğü / metinler | `src/i18n/tr.ts` (kaynak), `src/i18n/en.ts` |
+| Tasarım sistemi (renk, yazı) | `src/ui/coast.css` (Akdeniz paleti), `src/ui/toy.css` (rehber/oyuncak bileşenleri) |
+| Varlık lisansları | `docs/LICENSES.md` |
+| Ajan kuralları, komutlar, devir şablonu | `AGENTS.md` |
+| Test matrisi (bu dönem) | aşağıdaki QA satırları + `tests/` |
+| Sürüm notları | `docs/sprints/` (3.24.0'dan itibaren), daha eskiler `docs/V*_*.md`, `docs/SPRINT*.md` |
+
+**Belge–kod farkı (kayıtlı):** `docs/ROADMAP.md` v1.8 tarihlidir; "hava kargo"yu uygulanmamış sayar, oysa kodda
+(`src/ui/Operations.tsx`, `src/sim/logistics.ts`) bir hava bağlantısı/uçuş akışı vardır. Yol haritası PDF'i bu pakette verilmedi.
+`dist-single/` içindeki eski derleme kaynak sayılmaz; her teslimde yeniden üretilir.
+
+## Kayıtlar
+| Kimlik | Başlık | Durum | Bağımlılık | Sürüm | Modül | Kanıt | Son doğrulama |
+|---|---|---|---|---|---|---|---|
+| PRD-324 | Kıyıdan kuruluş: depo → yol → ilk sevkiyat → makbuz | uygulandı · tarayıcıda gözlendi | — | 3.24.0 | sim/founding, game, ui, render | `sprints/SP-A_3.24.0_KURULUS.md` | 03.12.2026 |
+| UI-04 | Şehir HUD: kuruluş sırasında tek görev çipi | uygulandı · tarayıcıda gözlendi | SYS-KURULUS | 3.24.0 | `ui/Hud.tsx` FoundingChip | `kanit/3.24.0/compare_a_start.png` | 03.12.2026 |
+| UI-05 | İlk yol rehberi: köşe balonu, hazır başlangıç ucu, maliyet, onay/iptal | uygulandı · tarayıcıda gözlendi | SYS-YOL | 3.24.0 | `ui/Guide.tsx`, `game.focusFounding` | `kanit/3.24.0/14_road_plan.png` | 03.12.2026 |
+| UI-25 | İlk depo yerleşimi: kıyıda önerilen yer, giriş oku, bağlantı önizlemesi | uygulandı · otomatik test geçti | SYS-KURULUS | 3.24.0 | `sim/founding.suggestFoundingDepot` | `tests/coastFounding324.test.ts` | 03.12.2026 |
+| UI-26 | Sevkiyat makbuzu: brüt / bonus / masraf / net + sıradaki yatırım | uygulandı · tarayıcıda gözlendi | SYS-MAKBUZ | 3.24.0 | `ui/FirstReceipt.tsx` | `kanit/3.24.0/19_receipt.png` | 03.12.2026 |
+| SYS-KURULUS | Kuruluş önerisi: giriş bölge yolu ucuyla aynı satır/sütunda, arası boş ve sahipli | uygulandı · otomatik test geçti | — | 3.24.0 | `sim/founding.ts`, `sim/city.suggestPlacement` | 6 seed testi | 03.12.2026 |
+| SYS-YOL | L güzergâhında geçersiz köşe → geçerli köşe kendiliğinden | uygulandı · otomatik test geçti | — | 3.24.0 | `sim/city.preferredRoadFlip` | `tests/coastFounding324.test.ts` | 03.12.2026 |
+| SYS-MAKBUZ | Makbuz kayıtlı sonuçtan, araç dönüşü bitince bir kez | uygulandı · otomatik test geçti | — | 3.24.0 | `sim/receipt.ts`, `game.tickReceipt` | birim + e2e | 03.12.2026 |
+| ART-KIYI-W | Kuruluş kıyısı (aynalı Coast + deniz gölgelendiricisi `cdMirror`), iskele köyü | uygulandı · tarayıcıda gözlendi | — | 3.24.0 | `render/worldRenderer.buildWestCoast`, `render/seaShader.ts`, `render/water.makeSea` | `kanit/3.24.0/compare_c_far.png` | 03.12.2026 |
+| ART-DEPO-MED | Akdeniz depo modeli (taş gövde, kiremit çatı, lacivert kepenk, yeşil panjur) | uygulandı · tarayıcıda gözlendi | — | 3.24.0 | `render/depotMed.ts` | `kanit/3.24.0/depot_near.png` | 03.12.2026 |
+| SAVE-324 | Şema değişmedi; yeni şehirde `chapter.flags` içine `coast324` | otomatik test geçti | — | 3.24.0 | `sim/sim.newGameFounding` | eski şehirde bayrak yok testi | 03.12.2026 |
+| BUG-324-01 | Rehber balonunun "Öğreticiyi geç" bağlantısı "Ata" düğmesini örtüyordu (dokunuş rehberi kapatıyordu) | düzeltildi · tarayıcıda gözlendi | — | 3.24.0 | `ui/Guide.tsx` | elementFromPoint ölçümü | 03.12.2026 |
+| BUG-324-02 | Önerilen depo parsel köşesinde; iki L güzergâhı da geçersiz olabiliyordu (seed 99, 20260) | düzeltildi · otomatik test geçti | — | 3.24.0 | `sim/founding.ts` | 6 seed | 03.12.2026 |
+| BUG-324-03 | Kuruluşta görev çipi "İlk yolunu yap" derken rehber "Depoyu yerleştir" diyordu | düzeltildi | — | 3.24.0 | `ui/Hud.tsx` | önce/sonra görüntü | 03.12.2026 |
+| BUG-324-04 | Oyun içi pencere/çekmece başlıkları lacivert zeminde koyu yazı (okunmuyor) | düzeltildi · hesaplanan renk ölçüldü | — | 3.24.0 | `ui/toy.css` | rgb(255,245,220) | 03.12.2026 |
+| BUG-324-05 | İlk makbuz dönüş masrafı yazılmadan açılıyordu (+$84 → +$71) | düzeltildi | — | 3.24.0 | `game.tickReceipt` | e2e | 03.12.2026 |
+| QA-324-E2E | Eski e2e paketleri (guide_v38 6/24 kontrol, ui_blocking, save_slots) 3.23.0'da da aynı yerde kalıyor | açık (QA borcu) | — | 3.23.0→ | `tests/e2e/*.py` | `sprints/SP-A_3.24.0_KURULUS.md` §Test | 03.12.2026 |
+| PERF-324-01 | Deniz gölgelendiricisi ekranı kapladığında SwiftShader'da ~12 FPS (3.23 doğu limanında da aynı) | açık · cihazda ölçülmedi | iPhone 11 | 3.24.0 | `render/seaShader.ts` | perf ölçümü | 03.12.2026 |

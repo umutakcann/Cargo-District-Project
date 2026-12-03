@@ -2489,9 +2489,8 @@ export class Game {
     // 3.24: rehberli ilk teslimatta panel kapanır, kamera minibüsü izler: yükün gerçekten yola çıktığı görülür
     if (r.ok && deliveryIntroOn(this.sim.state) && this.sim.state.tutorial.active && this.sim.state.progress.totalDeliveries === 0) {
       this.setPanel('none');
-      this.ui.selection = { type: 'vehicle', id: vehicleId };
-      this.renderer?.setSelection?.(this.ui.selection);
       this.follow(vehicleId);
+      this.renderer?.cam.zoomTo(6.5); // orta mesafe: araç sınıfı ve kasadaki yük plakası okunur
     }
     return r;
   }

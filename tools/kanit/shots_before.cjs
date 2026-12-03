@@ -1,0 +1,30 @@
+const { chromium } = require('playwright');
+const path = require('path');
+const HTML = process.argv[2]; const OUT = process.argv[3];
+require('fs').mkdirSync(OUT, { recursive: true });
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
+  const ctx = await b.newContext({ viewport: { width: 896, height: 414 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, locale: 'tr-TR' });
+  const pg = await ctx.newPage();
+  await pg.addInitScript('window.__keepGuide = true;');
+  const errs = []; pg.on('pageerror', e => errs.push(String(e)));
+  const t0 = Date.now();
+  await pg.goto('file://' + path.resolve(HTML) + '?debug=1');
+  await pg.waitForSelector('[data-test=menu-new]', { timeout: 120000 });
+  console.log('menu ms', Date.now() - t0);
+  await pg.waitForTimeout(2500);
+  await pg.screenshot({ path: OUT + '/01_menu.png' });
+  await pg.locator('[data-test=menu-new]').tap();
+  await pg.waitForTimeout(1500);
+  await pg.screenshot({ path: OUT + '/02_after_new.png' });
+  await pg.waitForFunction("window.__cd && __cd.renderer && __cd.renderer.frameNo > 2 && __cd.ui.screen==='game'", null, { timeout: 120000 }).catch(e => console.log('no game', e.message));
+  await pg.waitForTimeout(3000);
+  await pg.screenshot({ path: OUT + '/03_city_intro.png' });
+  const info = await pg.evaluate(() => { const g = window.__cd; return { ui: { screen: g.ui.screen, panel: g.ui.panel, guideIntro: g.ui.guideIntro, mode: g.ui.mode }, money: g.sim.state.money, buildings: g.sim.state.buildings?.length, vehicles: g.sim.state.vehicles?.length, keys: Object.keys(g.sim.state) }; });
+  console.log(JSON.stringify(info));
+  for (let i = 0; i < 3; i++) { const n = pg.locator('[data-test=guide-next]'); if (await n.count()) { await n.tap(); await pg.waitForTimeout(600); } }
+  await pg.waitForTimeout(1500);
+  await pg.screenshot({ path: OUT + '/04_city_task.png' });
+  console.log('errors', errs.slice(0, 3));
+  await b.close();
+})();
