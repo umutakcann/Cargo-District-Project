@@ -55,3 +55,8 @@ kodla birlikte güncellenir. Bir bilgi zaten başka bir belgede varsa burada yal
 - UI-06/18 · `BuildUI.tsx › ParcelImpact` (Arazi kartı).
 - BUG-326-01 · rehber balonu arazi kartıyla çakışma.
 - Kayıt: `docs/sprints/SP-C_3.26.0_BUYUYEN_SEHIR.md`, kanıt `docs/kanit/3.26.0/`.
+
+## 3.27.0 · Aşama D
+- SYS-HAVAKARA-327 · `src/sim/logistics.ts › airVsLand`; UI-15 `Operations.tsx › AirVsLand`. Test: `tests/regional327.test.ts` (kara→depo→hava aktarması, ara kayıt, tek ödeme).
+- UI-16 Liman: işlevsel zincir yok → açıkça "görsel" etiketi; ertelendi.
+- Kayıt: `docs/sprints/SP-D_3.27.0_BOLGESEL.md`, kanıt `docs/kanit/3.27.0/`.

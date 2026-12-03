@@ -1,5 +1,6 @@
 import type { AirRoute } from './ventures';
-import { PRODUCTS, type ProductId } from '../config/balance';
+import { PRODUCTS, SIM_SECONDS_PER_GAME_HOUR, type ProductId, type VehicleTypeId } from '../config/balance';
+import { estimate } from './contracts';
 import { houseCap, taxFor } from './services';
 import type { Sim } from './sim';
 import type { Building } from './types';
@@ -102,4 +103,26 @@ export function configureAirRoute(sim: Sim, route: AirRoute): boolean {
 export function stopAirRoute(sim: Sim,id:string) {sim.state.ventures.routes=sim.state.ventures.routes.filter(r=>r.depotId!==id);}
 export function tickAirRoutes(sim: Sim) {
   for(const route of sim.state.ventures?.routes??[]) if(!airRouteReason(sim,route))dispatchAir(sim,route.depotId,route.product);
+}
+
+/**
+ * 3.27 · Hava mı kara mı? Aynı depodan aynı ürün için gerçek seçenekleri yan yana koyar.
+ * Hava: sabit 20 birim, ücret ve gelir oyunun kendi sabitleri. Kara: bu depodan çıkan açık dış sözleşmelerin
+ * en kârlısı, gideri sahip olunan en uygun araçla `estimate` ile. Kara alıcısı yoksa null döner (uydurma gelir yok).
+ */
+export function airVsLand(sim: Sim, depot: Building, p: ProductId) {
+  const hour = SIM_SECONDS_PER_GAME_HOUR;
+  const air = { units: AIR_QTY, net: airRevenue(p) - AIR_FEE, perUnit: (airRevenue(p) - AIR_FEE) / AIR_QTY, hours: AIR_DURATION / hour,
+    reason: dispatchReason(sim, depot, p) };
+  let land: { id: string; units: number; net: number; perUnit: number; hours: number; vehicle: VehicleTypeId } | null = null;
+  const types = [...new Set(sim.state.vehicles.filter(v => v.homeDepotId === depot.id).map(v => v.type))];
+  for (const c of sim.state.contracts) {
+    if (c.internal || c.lineId || c.status !== 'open' || c.sourceId !== depot.id || c.product !== p) continue;
+    for (const ty of types) {
+      const e = estimate(sim, c, ty); if (!e.reachable) continue;
+      const net = c.payment - e.cost;
+      if (!land || net / c.quantity > land.perUnit) land = { id: c.id, units: c.quantity, net, perUnit: net / c.quantity, hours: e.hours, vehicle: ty };
+    }
+  }
+  return { air, land };
 }

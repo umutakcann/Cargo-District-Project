@@ -7,7 +7,7 @@ import { ArrowLeft, RotateCw, Package, Plane, Users, Pause, Play } from './icons
 import { useGame } from './context';
 import { t, tm, money, type TKey } from '../i18n';
 import { PRODUCTS, type ProductId } from '../config/balance';
-import { activeFlight, airLinkReason, openAirLink, dispatchAir, dispatchReason, airRevenue, flightPhase, cityPopulation, AIR_DURATION, AIR_FEE, AIR_LINK_COST, AIR_QTY } from '../sim/logistics';
+import { airVsLand, activeFlight, airLinkReason, openAirLink, dispatchAir, dispatchReason, airRevenue, flightPhase, cityPopulation, AIR_DURATION, AIR_FEE, AIR_LINK_COST, AIR_QTY } from '../sim/logistics';
 import { upgradeInfo } from '../sim/build';
 export function Operations(){
  const g=useGame(), o=g.ui.operations!, b=g.sim.building(o.id);
@@ -38,9 +38,27 @@ export function Operations(){
    <hr/><p>{t('works.quote',{n:dockQuote.materials,s:dockQuote.seconds})}</p><button className="ops-primary" disabled={!dockUpgrade.ok} onClick={()=>g.upgrade(b.id,'dock')}>{t('ops.dockUpgrade')} · {money(dockUpgrade.cost)}</button>{dockUpgrade.reason&&<p className="ops-note">{tm(dockUpgrade.reason)}</p>}</>}
    <p className="ops-note">{t('ops.detailNote')}</p>
    </> : <><small>{t('ops.regional')}</small><h2>{t('ops.air')}</h2><p>{t('ops.airNote')}</p>
-    {f?<><div className="ops-flight"><Plane size={28}/><strong>{t(`ops.phase.${flightPhase(f,g.sim.state.time)}` as TKey)}</strong></div><progress aria-label={t('ops.air')} max={AIR_DURATION} value={g.sim.state.time-f.startedAt}/><p>{f.amount} {t(`product.${f.product}` as TKey)} · {Math.max(0,Math.ceil(AIR_DURATION-g.sim.state.time+f.startedAt))} s</p></>:<><label htmlFor="air-product">{t('ops.cargo')}</label><select id="air-product" value={product} onChange={e=>setProduct(e.target.value as ProductId)}>{(Object.keys(PRODUCTS) as ProductId[]).map(p=><option key={p} value={p}>{t(`product.${p}` as TKey)}</option>)}</select><p>{AIR_QTY} {t('ops.units')} · {t('ops.fee')}: {money(AIR_FEE)}</p><p>{t('ops.receipt')}: {money(airRevenue(product))}</p><button className="ops-primary" disabled={!!reason} onClick={action}>{b.airLink?t('ops.dispatch'):`${t('ops.openLink')} · ${money(AIR_LINK_COST)}`}</button>{reason&&<p role="status" className="ops-note">{t(reason as TKey)}</p>}</>}
+    {f?<><div className="ops-flight"><Plane size={28}/><strong>{t(`ops.phase.${flightPhase(f,g.sim.state.time)}` as TKey)}</strong></div><progress aria-label={t('ops.air')} max={AIR_DURATION} value={g.sim.state.time-f.startedAt}/><p>{f.amount} {t(`product.${f.product}` as TKey)} · {Math.max(0,Math.ceil(AIR_DURATION-g.sim.state.time+f.startedAt))} s</p></>:<><label htmlFor="air-product">{t('ops.cargo')}</label><select id="air-product" value={product} onChange={e=>setProduct(e.target.value as ProductId)}>{(Object.keys(PRODUCTS) as ProductId[]).map(p=><option key={p} value={p}>{t(`product.${p}` as TKey)}</option>)}</select><p>{AIR_QTY} {t('ops.units')} · {t('ops.fee')}: {money(AIR_FEE)}</p><p>{t('ops.receipt')}: {money(airRevenue(product))}</p><AirVsLand depotId={b.id} product={product}/><button className="ops-primary" disabled={!!reason} onClick={action}>{b.airLink?t('ops.dispatch'):`${t('ops.openLink')} · ${money(AIR_LINK_COST)}`}</button>{reason&&<p role="status" className="ops-note">{t(reason as TKey)}</p>}</>}
     <AirRouteCard key={b.id} b={b}/><hr/><p>{t('ops.completed')}: {g.sim.state.logistics?.completed??0}</p>
    </>}
   </aside>
  </section>
+}
+
+/** 3.27 · Hava/kara kararı: aynı ürün için gerçek seçenekler (kara alıcısı yoksa uydurulmaz). Liman zinciri hazır olmadığı açıkça yazılır. */
+function AirVsLand({ depotId, product }: { depotId: string; product: ProductId }) {
+ const g=useGame(), b=g.sim.building(depotId); if(!b)return null;
+ const { air, land } = airVsLand(g.sim, b, product);
+ const coast = g.sim.state.chapter.flags.includes('coast324');
+ const better = land ? (air.perUnit >= land.perUnit ? 'air' : 'land') : null;
+ return <div className="air-vs-land" data-test="air-vs-land">
+  <strong>{t('avl.title')}</strong>
+  <table><thead><tr><th/><th>{t('avl.units')}</th><th>{t('avl.net')}</th><th>{t('avl.perUnit')}</th><th>{t('avl.time')}</th></tr></thead><tbody>
+   <tr className={better==='air'?'best':''}><th scope="row">{t('avl.air')}</th><td>{air.units}</td><td>{money(air.net)}</td><td>{money(air.perUnit)}</td><td>{air.hours.toFixed(1)} {t('avl.h')}</td></tr>
+   {land ? <tr className={better==='land'?'best':''}><th scope="row">{t('avl.land')} · #{land.id.toUpperCase()}</th><td>{land.units}</td><td>{money(land.net)}</td><td>{money(land.perUnit)}</td><td>{land.hours.toFixed(1)} {t('avl.h')}</td></tr>
+    : <tr><th scope="row">{t('avl.land')}</th><td colSpan={4}>{t('avl.noLand')}</td></tr>}
+  </tbody></table>
+  <p className="ops-note">{t('avl.note')}</p>
+  {coast && <p className="ops-note" data-test="port-status">{t('avl.port')}</p>}
+ </div>;
 }

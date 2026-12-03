@@ -1468,3 +1468,10 @@ button.chip.on { background: rgba(42, 212, 196, 0.2); border-color: var(--signal
 .hood-impact th[scope=row] { text-align: left; font-weight: 600; }
 .hood-impact .pos { color: #1c7a4a; font-weight: 700; } .hood-impact .neg { color: #b23a2a; font-weight: 700; }
 .hood-impact .muted { color: #4a5b66; }
+
+/* 3.27 hava/kara kararı */
+.air-vs-land { margin: 8px 0; }
+.air-vs-land table { width: 100%; border-collapse: collapse; font-size: .82em; margin-top: 4px; }
+.air-vs-land th, .air-vs-land td { padding: 3px 4px; text-align: right; }
+.air-vs-land th[scope=row] { text-align: left; }
+.air-vs-land tr.best { background: rgba(72,224,206,.18); font-weight: 700; }

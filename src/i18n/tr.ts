@@ -2054,6 +2054,17 @@ export const tr = {
   'hood.cars': 'Yoldaki sivil araç',
   'hood.noBefore': 'Bu parsel 3.26\'dan önce alındı; satın alma anı ölçülmemiş.',
   'hood.unlinked': 'Bazı evler depoya bağlı yolda değil: malzeme ve pazar ulaşamaz.',
+  'avl.title': 'Hava mı, kara mı?',
+  'avl.units': 'Birim',
+  'avl.net': 'Net',
+  'avl.perUnit': 'Birim başı',
+  'avl.time': 'Süre',
+  'avl.h': 'sa',
+  'avl.air': 'Uçak',
+  'avl.land': 'Kamyon',
+  'avl.noLand': 'Bu depodan bu ürün için açık kara alıcısı yok.',
+  'avl.note': 'Uçak alıcı beklemeden stoğu satar ama 20 birimle sınırlı; kamyon yalnız açık sözleşme varken taşır. Net = ödeme − yol/uçuş gideri.',
+  'avl.port': 'Liman: kıyıdaki iskele şimdilik görsel. Gemi seferi ve gelir bu sürümde yok.',
 };
 
 export type Dict = Record<keyof typeof tr, string>;
