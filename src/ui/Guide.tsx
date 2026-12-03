@@ -269,6 +269,9 @@ export function GuideCoach() {
     coachMax = Math.max(leftGap, rightGap);
     if (coachMax < 250) { forceTop = hole.y > H * 0.45; coachMax = undefined; }
   }
+  // 3.25: hedefsiz balon açık bir panelin (ör. Sözleşmeler) üstüne binmez; panelin sağındaki boşluğa daralır.
+  const sheet = !hole && mode !== 'founding' && game.ui.panel !== 'none' ? document.querySelector('.sheet')?.getBoundingClientRect() : null;
+  if (sheet && sheet.right < W * 0.75) { leftSide = false; coachMax = Math.max(200, W - sheet.right - 66 - 12); }
   const blocked = () => setNudge((n) => n + 1);
   return (
     <div className={`guide ${mode === 'founding' ? 'corner' : view.top || forceTop ? 'top on-right' : leftSide ? 'on-left' : 'on-right'} ${reduced ? 'still' : ''} ${blocking ? 'blocking' : ''}`} aria-label={t('guide.aria')} data-test="guide">

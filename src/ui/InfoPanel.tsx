@@ -9,11 +9,12 @@ import { growthProgress, maxStockOf } from '../sim/growth';
 import { BUSINESS_DEFS, DEPOT, PRODUCTS, VEHICLE_RESALE_RATIO, VEHICLE_TYPES, type ProductId } from '../config/balance';
 import { km, money, signed, t, tm } from '../i18n';
 import { upgradeInfo } from '../sim/build';
-import { bridgeStartInfo, cancelInfo, demolishInfo, moveInfo, siteActivity, siteStage, siteSupply } from '../sim/city';
+import { bridgeStartInfo, cancelInfo, demolishInfo, moveInfo, siteActivity, siteInbound, siteStage, siteSupply } from '../sim/city';
 import { dockInfo } from '../sim/contracts';
 import { congestionAt, pathTraffic } from '../sim/traffic';
 import { canSellVehicle, vehicleName } from '../sim/fleet';
 import type { Building, Vehicle } from '../sim/types';
+import type { Sim } from '../sim/sim';
 import { useGame } from './context';
 import { DistrictCard, PackagingRow } from './DistrictCard';
 import { districtOf } from '../sim/identity';
@@ -120,7 +121,7 @@ function SiteInfo({ b }: { b: Building }) {
         <Bar value={con.delivered} max={con.required} reserved={moving} color={PRODUCTS.materials.color} label={t('site.materials')} />
         <span className="stock-num">{con.delivered}/{con.required}{moving > 0 && <span className="muted"> · {t('site.inbound', { n: moving })}</span>}</span>
       </div>
-      <p className="small" data-test="site-activity"><b>{siteActivity(sim, b) === 'working' ? t('site.actWorking') : t('site.actWaiting')}</b></p>
+      <p className="small" data-test="site-activity"><b>{siteActivityText(sim, b)}</b></p>
       {con.phase === 'materials' ? (
         <>
           {waiting > 0 && <p className="small">{t('site.waiting', { n: waiting })}</p>}
@@ -328,7 +329,7 @@ function UpgradeProgress({ b }: { b: Building }) {
         <Bar value={u.delivered} max={u.required} reserved={moving} color={PRODUCTS.materials.color} label={t('site.materials')} />
         <span className="stock-num">{u.delivered}/{u.required}{moving > 0 && <span className="muted"> · {t('site.inbound', { n: moving })}</span>}</span>
       </div>
-      <p className="small" data-test="site-activity"><b>{siteActivity(sim, b) === 'working' ? t('site.actWorking') : t('site.actWaiting')}</b></p>
+      <p className="small" data-test="site-activity"><b>{siteActivityText(sim, b)}</b></p>
       {u.phase === 'materials' && waiting > 0 && <p className="small">{t('site.waiting', { n: waiting })}</p>}
       {u.phase === 'materials' && sup.need > 0 && !sup.contracts.length && <p className="reason">{t('site.noSource')}</p>}
       {u.phase === 'work' && <p className="small">{t('house.upWork')}</p>}
@@ -584,4 +585,13 @@ function LiveryRow({ v }: { v: Vehicle }) {
       </select>
     </label>
   );
+}
+
+/** 3.25: "malzeme yolda" yalnız araçta yük varken; araç boşken yük almaya gittiği söylenir. */
+function siteActivityText(sim: Sim, b: Building) {
+  const act = siteActivity(sim, b), phase = b.kind === 'site' ? b.construction?.phase : b.kind === 'house' ? b.upgrade?.phase : b.depotWorks?.phase;
+  if (act !== 'working') return t('site.actWaiting');
+  if (phase !== 'materials') return t('site.actCrew');
+  const inbound = siteInbound(sim, b);
+  return inbound.onboard > 0 ? t('site.actOnboard', { n: inbound.onboard }) : t('site.actPickup');
 }

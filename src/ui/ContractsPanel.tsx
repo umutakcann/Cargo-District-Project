@@ -1,5 +1,6 @@
 import { contractReceipt } from '../sim/receipt';
 import { ResidentTag } from './Residents';
+import { ShipmentTrace } from './LivingDistrict';
 import { useEffect, useState } from 'react';
 import { deliveryIntroOn } from '../sim/deliveryIntro';
 import { ArrowRight, ChevronDown, Clock, Gift, Package, RefreshCw, Route, Zap } from './icons';
@@ -116,6 +117,7 @@ function ContractCard({ c }: { c: Contract }) {
         <ArrowRight size={14} aria-hidden />
         <button className="link-btn strong" onClick={() => game.selectAndFocus({ type: 'building', id: dst.id })}>{tm(dst.name)}</button>
       </div>
+      {c.status === 'in_transit' && <ShipmentTrace contract={c} />}
       {(dst.kind === 'depot' || src.kind === 'depot') && <p className="note">{t(dst.kind === 'depot' ? 'contracts.toDepot' : 'contracts.fromDepot')}</p>}
       {c.internal && <p className="note">{t('contracts.internalNote')}</p>}
       <dl className="facts">

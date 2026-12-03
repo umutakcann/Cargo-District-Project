@@ -1443,3 +1443,20 @@ button.chip.on { background: rgba(42, 212, 196, 0.2); border-color: var(--signal
 .first-receipt .invest { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(72, 224, 206, .08); }
 .first-receipt .invest > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .first-receipt .invest .btn { min-height: 44px; min-width: 64px; flex: none; }
+
+/* 3.25 sevkiyat izi */
+.trace { margin: 8px 0; padding: 10px; border-radius: 10px; background: #122f40; color: #fff5dc; }
+.trace-head { display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; font-size: .85em; margin-bottom: 8px; }
+.trace-head b { color: #48e0ce; letter-spacing: .04em; }
+.trace-steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; margin: 0; padding: 0; list-style: none; }
+.trace-steps li { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .68em; text-align: center; opacity: .55; min-width: 0; }
+.trace-steps li span { overflow-wrap: anywhere; }
+.trace-steps i { width: 100%; height: 6px; border-radius: 3px; background: rgba(255,245,220,.22); }
+.trace-steps .ts-done { opacity: .85; } .trace-steps .ts-done i { background: #48e0ce; }
+.trace-steps .ts-active { opacity: 1; font-weight: 700; } .trace-steps .ts-active i { background: #ffd166; animation: trace-pulse 1.2s ease-in-out infinite; }
+.trace-steps .ts-blocked { opacity: 1; color: #ff9b85; } .trace-steps .ts-blocked i { background: #ff7a5c; }
+.trace p { margin: 8px 0 0; }
+@keyframes trace-pulse { 50% { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .trace-steps .ts-active i { animation: none; } }
+.depot-control small[data-test="dock-trace"] { display: block; opacity: .85; }
+.trace p.muted, .trace .muted { color: rgba(255,245,220,.82); }

@@ -1034,3 +1034,15 @@ export function siteStage(b: Building): { stage: 1 | 2 | 3 | 4 | 5; frac: number
   return { stage: 4, frac: Math.min(1, con.phaseTime / d.frameSec) };
 }
 
+
+/** 3.25: şantiyeye/yükseltmeye giden araçlarda şu an gerçekten taşınan malzeme (0 ise "yolda" denmez). */
+export function siteInbound(sim: Sim, b: Building): { assigned: number; onboard: number } {
+  let assigned = 0, onboard = 0;
+  for (const c of sim.state.contracts) {
+    if (c.destId !== b.id || !c.vehicleId || (c.status !== 'accepted' && c.status !== 'in_transit')) continue;
+    assigned++;
+    const v = sim.vehicle(c.vehicleId);
+    if (v?.contractId === c.id && v.cargoProduct === c.product) onboard += v.cargo;
+  }
+  return { assigned, onboard };
+}

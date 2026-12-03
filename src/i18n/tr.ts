@@ -2027,6 +2027,22 @@ export const tr = {
   'receipt324.short': '{amount} eksik',
   'receipt324.afford': 'Bütçe yeterli',
   'receipt324.go': 'Seç',
+  'trace.trip': 'Sefer {n}/{total}',
+  'trace.onboard': 'Araçta {n} birim',
+  'trace.empty': 'Araç boş',
+  'trace.stock': 'Stok',
+  'trace.reserve': 'Ayırma',
+  'trace.vehicle': 'Araç',
+  'trace.load': 'Yükleme',
+  'trace.travel': 'Yolda',
+  'trace.unload': 'Boşaltma',
+  'trace.stockShort': 'Kaynakta {have} birim var, bu sefer için {need} gerekiyor — araç stok bekler.',
+  'trace.split': 'Araç {cap} birim alır: {total} birim {trips} seferde — bu sefer {now}, sonra {after}.',
+  'trace.single': '{n} birim tek seferde.',
+  'trace.leftAfter': 'sonra kalan {n}',
+  'site.actCrew': 'Durum: ekip çalışıyor.',
+  'site.actOnboard': 'Durum: malzeme yolda — araçta {n} birim.',
+  'site.actPickup': 'Durum: araç malzemeyi almaya gidiyor (araçta henüz yük yok).',
 };
 
 export type Dict = Record<keyof typeof tr, string>;

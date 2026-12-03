@@ -4,6 +4,7 @@ import { money, t, tm, type TKey } from '../i18n';
 import { dockInfo } from '../sim/contracts';
 import { activeDepotHandling, depotCargoAction, depotDispatchCheck, depotJobs } from '../sim/depotControl';
 import { vehicleName } from '../sim/fleet';
+import { shipmentTrace } from '../sim/journey';
 import type { Building } from '../sim/types';
 import { useGame } from './context';
 
@@ -25,6 +26,8 @@ export function DepotControl({ depot }: { depot: Building }) {
     {active.map(v => { const cargo = depotCargoAction(sim, v); return <article key={v.id}>
       <strong>{tm(vehicleName(v))}</strong>
       <span>{t(`veh.state.${v.state}` as TKey)} · {cargo && <>{t(`product.${cargo.product}` as TKey)} · {cargo.units} {t('ops.units')}</>}</span>
+      {(() => { const c = sim.contract(v.contractId); if (!c) return null; const tr = shipmentTrace(sim, c);
+        return <small data-test="dock-trace">#{c.id.toUpperCase()} · {t('trace.trip', { n: tr.trip, total: tr.trips })} · {t('trace.leftAfter', { n: Math.max(0, tr.remaining - (cargo?.phase === 'unloading' ? cargo.units : 0)) })}</small>; })()}
       <progress aria-label={t(`veh.state.${v.state}` as TKey)} max={1} value={cargo?.progress ?? 0}/>
       <button onClick={() => track(v.id)}>{t('ops.locateVehicle')}</button>
     </article>; })}

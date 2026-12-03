@@ -42,3 +42,10 @@ kodla birlikte güncellenir. Bir bilgi zaten başka bir belgede varsa burada yal
 | BUG-324-05 | İlk makbuz dönüş masrafı yazılmadan açılıyordu (+$84 → +$71) | düzeltildi | — | 3.24.0 | `game.tickReceipt` | e2e | 03.12.2026 |
 | QA-324-E2E | Eski e2e paketleri (guide_v38 6/24 kontrol, ui_blocking, save_slots) 3.23.0'da da aynı yerde kalıyor | açık (QA borcu) | — | 3.23.0→ | `tests/e2e/*.py` | `sprints/SP-A_3.24.0_KURULUS.md` §Test | 03.12.2026 |
 | PERF-324-01 | Deniz gölgelendiricisi ekranı kapladığında SwiftShader'da ~12 FPS (3.23 doğu limanında da aynı) | açık · cihazda ölçülmedi | iPhone 11 | 3.24.0 | `render/seaShader.ts` | perf ölçümü | 03.12.2026 |
+
+## 3.25.0 · Aşama B
+- SYS-IZ-325 · `src/sim/journey.ts › shipmentTrace` — tek sevkiyat kimliği, sefer n/N, adım durumu, stok yetersizliği. Test: `tests/livingDepot325.test.ts`.
+- UI-10/11/12 · `ShipmentTrace` (LivingDistrict.tsx) → Sözleşmeler/Aktif, bina-araç bilgisi; `DepotControl` rampa satırı.
+- BUG-325-01 · şantiyede araç boşken "malzeme yolda" → `siteInbound` + `siteActivityText`.
+- BUG-325-02 · rehber balonu açık panelin üstüne biniyordu → Guide.tsx panel boşluğu.
+- Kayıt: `docs/sprints/SP-B_3.25.0_YASAYAN_DEPO.md`, kanıt `docs/kanit/3.25.0/`.

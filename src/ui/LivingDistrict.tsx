@@ -1,11 +1,24 @@
 import { ArrowRight, Building2, MapPin, Package, Truck, Users } from './icons';
 import { num, t, tm } from '../i18n';
 import type { Contract } from '../sim/types';
-import { shipmentJourney } from '../sim/journey';
+import { shipmentJourney, shipmentTrace } from '../sim/journey';
 import { growthProgress } from '../sim/growth';
 import { currentTask, taskProgress } from '../sim/chapter';
 import { useGame } from './context';
 import { Bar } from './components';
+
+/** 3.25 · Tek sevkiyat kimliği: stok → ayırma → araç → yükleme → yol → boşaltma; kısmi seferler ayrı sayılır. */
+export function ShipmentTrace({ contract: c }: { contract: Contract }) {
+  const sim = useGame().sim, tr = shipmentTrace(sim, c);
+  return <div className="trace" data-test="shipment-trace" data-trace={c.id} data-trip={`${tr.trip}/${tr.trips}`}>
+    <div className="trace-head"><b>#{c.id.toUpperCase()}</b><span data-test="trace-trip">{t('trace.trip', { n: tr.trip, total: tr.trips })}</span>
+      <span>{tr.onboard > 0 ? t('trace.onboard', { n: tr.onboard }) : t('trace.empty')}</span></div>
+    <ol className="trace-steps">{tr.steps.map(s => <li key={s.step} className={`ts-${s.state}`} data-step={s.step} data-state={s.state}>
+      <i aria-hidden /><span>{t(`trace.${s.step}`)}</span></li>)}</ol>
+    <p className="small muted" data-test="trace-note">{tr.stockShort ? t('trace.stockShort', { have: tr.srcStock, need: Math.min(tr.cap, c.reservedRemaining) })
+      : tr.trips > 1 ? t('trace.split', { cap: tr.cap, total: c.quantity, trips: tr.trips, now: tr.thisTrip, after: Math.max(0, tr.remaining - tr.thisTrip) }) : t('trace.single', { n: c.quantity })}</p>
+  </div>;
+}
 
 export function ShipmentJourney({ contract: c }: { contract: Contract }) {
   const game = useGame(), sim = game.sim;
@@ -21,6 +34,7 @@ export function ShipmentJourney({ contract: c }: { contract: Contract }) {
       <ArrowRight size={16} aria-hidden />
       <button disabled={!dest} onClick={() => focus(c.destId)}><MapPin size={18} aria-hidden /><small>{t('journey.destination')}</small><b>{dest ? tm(dest.name) : '—'}</b></button>
     </div>
+    <ShipmentTrace contract={c} />
     <Bar value={Math.min(j.delivered,j.quantity)} max={j.quantity} label={t('journey.delivered')} />
     <p className="small muted">{t('journey.progress', { n: num(j.delivered), total: num(j.quantity) })}</p>
     {j.stage === 'assign' && <button className="btn" onClick={() => game.setPanel('contracts')}>{t('journey.orders')}</button>}
