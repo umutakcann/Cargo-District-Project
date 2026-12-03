@@ -438,3 +438,12 @@
 .guide.corner .toy-link { font-size: 12px; }
 .guide.corner .guide-actions .toy-btn { padding: 0 12px; font-size: 14px; }
 .guide.tucked .guide-bubble { display: none; } .guide.tucked .guide-coach { max-width: 80px; }
+
+/* 3.29 · dokunma hedefleri ≥44 px (brief §UI): oyun içi HUD düğmeleri.
+   Görünür boyut değişmeden dokunma alanı büyür: min boyut + gerekiyorsa görünmez dış alan. */
+.hud.screen-game .speed .spd { min-width: 44px; min-height: 44px; }
+.hud.screen-game .topbar .tb-group { min-height: 44px; }
+.hud.screen-game .cam-ctrl .round-btn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+.hud.screen-game .objective .obj-go { min-height: 44px; min-width: 44px; }
+.hud.screen-game .objective .obj-main { min-height: 44px; }
+.guide .guide-actions .toy-link { min-height: 44px; display: inline-flex; align-items: center; }

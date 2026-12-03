@@ -1475,3 +1475,4 @@ button.chip.on { background: rgba(42, 212, 196, 0.2); border-color: var(--signal
 .air-vs-land th, .air-vs-land td { padding: 3px 4px; text-align: right; }
 .air-vs-land th[scope=row] { text-align: left; }
 .air-vs-land tr.best { background: rgba(72,224,206,.18); font-weight: 700; }
+.test-banner { color: #6b3a00 !important; background: #ffe7b8 !important; border: 1px solid #c98a2b; font-weight: 600; } /* 3.29: test etiketi okunur (kontrast) */

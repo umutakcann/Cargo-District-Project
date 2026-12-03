@@ -1,4 +1,5 @@
 import { dispatchFromDepot, prioritizeDepotVehicle } from '../sim/depotControl';
+import { firstSessionShield } from './adShield';
 import { foundingPhase, foundingConnected, foundingRoadExit } from '../sim/founding';
 import { deliveryIntroOn, startDeliveryIntro, tickDeliveryIntro } from '../sim/deliveryIntro';
 import { cityInteractionBlocked } from './uiBlocking';
@@ -2658,7 +2659,8 @@ export class Game {
     return decideInterstitial(DEFAULT_INTERSTITIAL, this.policy, {
       opportunity: op,
       // öğretici, şehir kurma öğreticisi ve Bölüm 1 boyunca geçiş reklamı yok (ilk oturumda baskı kurulmaz)
-      tutorialActive: (this.sim.state.tutorial.active && !this.sim.state.tutorial.completed) || this.sim.state.buildTutorial.active || !this.sim.state.chapter.completed,
+      tutorialActive: (this.sim.state.tutorial.active && !this.sim.state.tutorial.completed) || this.sim.state.buildTutorial.active || !this.sim.state.chapter.completed
+        || !!firstSessionShield(this.sim, !!this.pendingReceipt || this.ui.modal?.kind === 'first-receipt'),
       hasNoAds: this.services.entitlements.has('no_ads'),
       canRequestAds: this.services.consent.state.canRequestAds,
       adReady: this.services.ads.isInterstitialReady(),

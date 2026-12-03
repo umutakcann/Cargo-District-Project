@@ -63,3 +63,6 @@ kodla birlikte güncellenir. Bir bilgi zaten başka bir belgede varsa burada yal
 
 ## 3.28.0 · Aşama E
 - QA-328-SES · `tests/atmosphere328.test.ts` (tek başlatma, askı birikimi, anında sessiz). Kanıt: `docs/kanit/3.28.0/E_grid.png`. Kayıt: `docs/sprints/SP-E_3.28.0_ATMOSFER.md`.
+
+## 3.29.0 · Aşama F
+- `src/game/adShield.ts` (ilk oturum reklam kalkanı), `tests/storeShield329.test.ts`; dokunma hedefleri ≥44 (toy.css); mağaza test etiketi kontrastı. Kayıt: `docs/sprints/SP-F_3.29.0_MAGAZA_MOBIL.md`, özet `docs/sprints/FINAL_3.24-3.29.md`.
