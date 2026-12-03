@@ -1,0 +1,41 @@
+Cargo District yayın ön kontrolü — profil: prod
+
+HATA   app-id                 Örnek uygulama kimliği kullanılıyor (com.example.cargodistrict). Mağaza bu kimliği kabul etmez.
+       → Kalıcı kimliği seçin, sonra: npm run app-id -- com.alanadiniz.cargodistrict --apply
+TAMAM  version                Sürüm 1.9.0 (1) Android/iOS tutarlı
+TAMAM  android-target         targetSdk 36, compileSdk 36 (kaynak ayarı; son AAB'de npm run native:check ile doğrulayın)
+TAMAM  android-category       Manifest: android:appCategory="game"
+HATA   android-admob-app      Android AdMob uygulama kimliği yok → Google TEST kimliği kullanılır
+       → ~/.gradle/gradle.properties içine ADMOB_APP_ID=ca-app-pub-…~… (ya da -PADMOB_APP_ID=…)
+UYARI  android-signing        android/keystore.properties yok: yükleme anahtarı ile imzalama yapılandırılmamış (Play App Signing için yükleme anahtarı gerekir)
+       → docs/RELEASE_BUILD.md → İmzalama
+TAMAM  ios-deployment         iOS deployment target 15 (Capacitor 8 alt sınırı 15)
+HATA   ios-admob-app          iOS AdMob uygulama kimliği Google TEST kimliği
+       → Xcode → App target → Build Settings → ADMOB_APP_ID (Release) ya da xcodebuild ADMOB_APP_ID=…
+TAMAM  ios-privacy-manifest   PrivacyInfo.xcprivacy mevcut ve hedefe ekli
+HATA   ios-skadnetwork        Yalnızca 1 SKAdNetwork kimliği var. Google'ın güncel listesi eklenmeli.
+       → Google'ın listesini indirip: node scripts/update-skadnetworks.mjs <indirilen.xml>
+HATA   ads-unit               VITE_ADMOB_ANDROID_INTERSTITIAL boş
+       → .env.prod.local
+HATA   ads-unit               VITE_ADMOB_ANDROID_REWARDED boş
+       → .env.prod.local
+HATA   ads-unit               VITE_ADMOB_IOS_INTERSTITIAL boş
+       → .env.prod.local
+HATA   ads-unit               VITE_ADMOB_IOS_REWARDED boş
+       → .env.prod.local
+HATA   rc-key                 VITE_RC_ANDROID_KEY boş: native mağaza "yapılandırılmadı" durumunda kalır, satın alma yapılamaz
+       → .env.prod.local (RevenueCat → Project settings → API keys → Public)
+HATA   rc-key                 VITE_RC_IOS_KEY boş: native mağaza "yapılandırılmadı" durumunda kalır, satın alma yapılamaz
+       → .env.prod.local (RevenueCat → Project settings → API keys → Public)
+HATA   support                VITE_SUPPORT_EMAIL boş: mağaza ve uygulama içi gizlilik/destek bağlantısı zorunlu
+       → .env.prod.local
+HATA   support                VITE_PRIVACY_URL boş: mağaza ve uygulama içi gizlilik/destek bağlantısı zorunlu
+       → .env.prod.local
+UYARI  crash                  VITE_CRASH_DSN boş: uzak hata raporlama KAPALI (uygulama çalışır, yalnızca yerel kayıt)
+       → İsteğe bağlı: docs/TELEMETRY.md
+TAMAM  catalog                Satışta: remove_ads, founder_pack, fleet_industrial, theme_mediterranean, fleet_modern
+TAMAM  secrets                İzlenen dosyalarda imzalama dosyası veya gizli anahtar deseni yok
+HATA   synced-web             android/app/src/main/assets/public/index.html profili 'test' — mağaza derlemesi için npm run cap:sync:prod
+UYARI  synced-web             ios/App/App/public/index.html yok (henüz cap sync çalışmadı)
+
+13 hata, 3 uyarı. DERLEME DURDURULDU.

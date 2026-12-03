@@ -1,0 +1,145 @@
+{
+  "date": "2026-10-19T08:04:29.740Z",
+  "commit": "16238ac",
+  "dirty": true,
+  "git": "var",
+  "build": "2026-10-19T07:26:05.680Z",
+  "environment": "Chromium + SwiftShader (emülasyon; gerçek cihaz değil)",
+  "suites": [
+    {
+      "suite": "ui_blocking",
+      "exit": 0,
+      "passed": 25,
+      "total": 25,
+      "seconds": 41,
+      "log": "test-results/e2e/ui_blocking.log",
+      "fails": []
+    },
+    {
+      "suite": "v20_actions",
+      "exit": 1,
+      "passed": null,
+      "total": null,
+      "seconds": 37,
+      "log": "test-results/e2e/v20_actions.log",
+      "fails": [
+        "FAIL telefon: konutta beş işlem (bilgi, yükselt, taşı, döndür, kaldır) []",
+        "FAIL telefon: menü düğmeleri ekranda, üstte ve en az 44px []"
+      ]
+    },
+    {
+      "suite": "v20_life",
+      "exit": 0,
+      "passed": 22,
+      "total": 22,
+      "seconds": 442,
+      "log": "test-results/e2e/v20_life.log",
+      "fails": []
+    },
+    {
+      "suite": "ui_v20",
+      "exit": 1,
+      "passed": 128,
+      "total": 132,
+      "seconds": 505,
+      "log": "test-results/e2e/ui_v20.log",
+      "fails": [
+        "FAIL telefon: görev listesinde 'Tamamlandı' ve 'Devam ediyor' metinle görünür []",
+        "FAIL kucuk-telefon: görev listesinde 'Tamamlandı' ve 'Devam ediyor' metinle görünür []",
+        "FAIL tablet: görev listesinde 'Tamamlandı' ve 'Devam ediyor' metinle görünür []",
+        "FAIL telefon-buyuk-metin: görev listesinde 'Tamamlandı' ve 'Devam ediyor' metinle görünür []"
+      ]
+    },
+    {
+      "suite": "bolum1_success",
+      "exit": 1,
+      "passed": null,
+      "total": null,
+      "seconds": 79,
+      "log": "test-results/e2e/bolum1_success.log",
+      "fails": []
+    },
+    {
+      "suite": "bolum2_success",
+      "exit": 1,
+      "passed": null,
+      "total": null,
+      "seconds": 57,
+      "log": "test-results/e2e/bolum2_success.log",
+      "fails": []
+    },
+    {
+      "suite": "paket1_v18",
+      "exit": 1,
+      "passed": null,
+      "total": null,
+      "seconds": 55,
+      "log": "test-results/e2e/paket1_v18.log",
+      "fails": []
+    },
+    {
+      "suite": "paket1_acceptance",
+      "exit": 0,
+      "passed": 32,
+      "total": 32,
+      "seconds": 315,
+      "log": "test-results/e2e/paket1_acceptance.log",
+      "fails": []
+    },
+    {
+      "suite": "phase1_city",
+      "exit": 1,
+      "passed": null,
+      "total": null,
+      "seconds": 146,
+      "log": "test-results/e2e/phase1_city.log",
+      "fails": []
+    },
+    {
+      "suite": "touch_regression",
+      "exit": 1,
+      "passed": null,
+      "total": null,
+      "seconds": 129,
+      "log": "test-results/e2e/touch_regression.log",
+      "fails": []
+    },
+    {
+      "suite": "rotation_scenarios",
+      "exit": 0,
+      "passed": 21,
+      "total": 21,
+      "seconds": 88,
+      "log": "test-results/e2e/rotation_scenarios.log",
+      "fails": []
+    },
+    {
+      "suite": "collections_v19",
+      "exit": 1,
+      "passed": null,
+      "total": null,
+      "seconds": 84,
+      "log": "test-results/e2e/collections_v19.log",
+      "fails": []
+    },
+    {
+      "suite": "mobile_stability",
+      "exit": 0,
+      "passed": 16,
+      "total": 16,
+      "seconds": 184,
+      "log": "test-results/e2e/mobile_stability.log",
+      "fails": []
+    },
+    {
+      "suite": "mobile_v19",
+      "exit": 1,
+      "passed": null,
+      "total": null,
+      "seconds": 142,
+      "log": "test-results/e2e/mobile_v19.log",
+      "fails": []
+    }
+  ],
+  "ok": false
+}

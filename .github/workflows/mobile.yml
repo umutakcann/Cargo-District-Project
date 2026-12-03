@@ -1,0 +1,106 @@
+# Mobil derleme hattı. BU İŞ AKIŞI HENÜZ ÇALIŞTIRILMADI: geliştirme ortamında Google Maven ve
+# macOS bulunmadığı için derlemeler burada yapılamadı. İlk çalıştırmada çıktıları doğrulayın.
+#
+# Gerekli GitHub gizli anahtarları (Settings → Secrets and variables → Actions):
+#   Android imzalama: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+#   Yayın kimlikleri (gizli değil ama depo dışında tutulur): ADMOB_ANDROID_APP_ID, ADMOB_IOS_APP_ID,
+#     VITE_ADMOB_ANDROID_INTERSTITIAL, VITE_ADMOB_ANDROID_REWARDED, VITE_ADMOB_IOS_INTERSTITIAL, VITE_ADMOB_IOS_REWARDED,
+#     VITE_RC_ANDROID_KEY, VITE_RC_IOS_KEY, VITE_SUPPORT_EMAIL, VITE_PRIVACY_URL
+#   iOS imzalama (TestFlight): APPLE_TEAM_ID, App Store Connect API anahtarı (ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64)
+name: mobile
+
+on:
+  workflow_dispatch:
+    inputs:
+      production_ads:
+        description: 'Gerçek AdMob birimlerini kullan (1) / test birimleri (0)'
+        default: '0'
+  push:
+    tags: ['v*']
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  android:
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      VITE_ADS_PRODUCTION: ${{ inputs.production_ads || '0' }}
+      VITE_ADMOB_ANDROID_INTERSTITIAL: ${{ secrets.VITE_ADMOB_ANDROID_INTERSTITIAL }}
+      VITE_ADMOB_ANDROID_REWARDED: ${{ secrets.VITE_ADMOB_ANDROID_REWARDED }}
+      VITE_RC_ANDROID_KEY: ${{ secrets.VITE_RC_ANDROID_KEY }}
+      VITE_SUPPORT_EMAIL: ${{ secrets.VITE_SUPPORT_EMAIL }}
+      VITE_PRIVACY_URL: ${{ secrets.VITE_PRIVACY_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: android-actions/setup-android@v3
+      - run: npm ci
+      - run: npm run build && npx cap sync android
+      - name: Keystore
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > android/upload.jks
+          cat > android/keystore.properties <<PROPS
+          storeFile=../upload.jks
+          storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}
+          keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}
+          PROPS
+      - name: AAB
+        working-directory: android
+        run: ./gradlew bundleRelease -PVERSION_CODE=${{ github.run_number }} -PVERSION_NAME=$(node -p "require('../package.json').version") -PADMOB_APP_ID=${{ secrets.ADMOB_ANDROID_APP_ID || 'ca-app-pub-3940256099942544~3347511713' }}
+      - name: Billing kitaplığı sürümünü göster (Play Billing gerekliliği kontrolü)
+        working-directory: android
+        run: ./gradlew :app:dependencies --configuration releaseRuntimeClasspath | grep -i "billing" || true
+      - uses: actions/upload-artifact@v4
+        with: { name: android-aab, path: android/app/build/outputs/bundle/release/*.aab }
+
+  ios:
+    needs: test
+    runs-on: macos-latest # Capacitor 8 için Xcode 26+ gerekir; çalıştırıcının Xcode sürümünü doğrulayın
+    env:
+      VITE_ADS_PRODUCTION: ${{ inputs.production_ads || '0' }}
+      VITE_ADMOB_IOS_INTERSTITIAL: ${{ secrets.VITE_ADMOB_IOS_INTERSTITIAL }}
+      VITE_ADMOB_IOS_REWARDED: ${{ secrets.VITE_ADMOB_IOS_REWARDED }}
+      VITE_RC_IOS_KEY: ${{ secrets.VITE_RC_IOS_KEY }}
+      VITE_SUPPORT_EMAIL: ${{ secrets.VITE_SUPPORT_EMAIL }}
+      VITE_PRIVACY_URL: ${{ secrets.VITE_PRIVACY_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: sudo xcode-select -s /Applications/Xcode_26.app || xcodebuild -version
+      - run: xcodebuild -version
+      - run: npm ci
+      - run: npm run build && npx cap sync ios
+      - name: Simülatör derlemesi (imzasız, doğrulama amaçlı)
+        working-directory: ios/App
+        run: xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' build CODE_SIGNING_ALLOWED=NO
+      - name: Arşiv (imzalı, TestFlight için)
+        if: ${{ secrets.APPLE_TEAM_ID != '' }}
+        working-directory: ios/App
+        run: |
+          echo "${{ secrets.ASC_KEY_P8_BASE64 }}" | base64 -d > AuthKey.p8
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -archivePath build/App.xcarchive archive \
+            DEVELOPMENT_TEAM=${{ secrets.APPLE_TEAM_ID }} CODE_SIGN_STYLE=Automatic \
+            ADMOB_APP_ID=${{ secrets.ADMOB_IOS_APP_ID }} CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            -allowProvisioningUpdates -authenticationKeyPath $PWD/AuthKey.p8 \
+            -authenticationKeyID ${{ secrets.ASC_KEY_ID }} -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }}
+          xcodebuild -exportArchive -archivePath build/App.xcarchive -exportPath build/export -exportOptionsPlist ExportOptions.plist \
+            -allowProvisioningUpdates -authenticationKeyPath $PWD/AuthKey.p8 \
+            -authenticationKeyID ${{ secrets.ASC_KEY_ID }} -authenticationKeyIssuerID ${{ secrets.ASC_ISSUER_ID }}
+      - uses: actions/upload-artifact@v4
+        if: ${{ secrets.APPLE_TEAM_ID != '' }}
+        with: { name: ios-ipa, path: ios/App/build/export/*.ipa }

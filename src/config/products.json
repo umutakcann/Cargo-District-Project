@@ -1,0 +1,96 @@
+{
+  "$comment": "Ürün kataloğu. Fiyat İÇERMEZ: fiyatlar her zaman mağazanın yerelleştirilmiş fiyatından okunur. Platform ürün kimlikleri Play Console / App Store Connect ile birebir aynı olmalı. 'entitlement' RevenueCat projesindeki entitlement kimliğidir.",
+  "products": [
+    {
+      "id": "remove_ads",
+      "type": "non_consumable",
+      "entitlement": "no_ads",
+      "storeIds": {
+        "android": "cd_remove_ads",
+        "ios": "cd.remove_ads"
+      },
+      "available": true,
+      "grants": [
+        "no_ads"
+      ]
+    },
+    {
+      "id": "founder_pack",
+      "type": "non_consumable",
+      "entitlement": "founder",
+      "storeIds": {
+        "android": "cd_founder_pack",
+        "ios": "cd.founder_pack"
+      },
+      "available": true,
+      "grants": [
+        "founder"
+      ]
+    },
+    {
+      "id": "fleet_industrial",
+      "type": "non_consumable",
+      "entitlement": "fleet_industrial",
+      "storeIds": {
+        "android": "cd_fleet_industrial",
+        "ios": "cd.fleet_industrial"
+      },
+      "available": true,
+      "grants": [
+        "fleet_industrial"
+      ]
+    },
+    {
+      "id": "theme_mediterranean",
+      "type": "non_consumable",
+      "entitlement": "theme_mediterranean",
+      "storeIds": {
+        "android": "cd_theme_mediterranean",
+        "ios": "cd.theme_mediterranean"
+      },
+      "available": true,
+      "grants": [
+        "theme_mediterranean"
+      ]
+    },
+    {
+      "id": "fleet_modern",
+      "type": "non_consumable",
+      "entitlement": "fleet_modern",
+      "storeIds": {
+        "android": "cd_fleet_modern",
+        "ios": "cd.fleet_modern"
+      },
+      "available": true,
+      "grants": [
+        "fleet_modern"
+      ]
+    },
+    {
+      "id": "fleet_retro",
+      "type": "non_consumable",
+      "entitlement": "fleet_retro",
+      "storeIds": {
+        "android": "cd_fleet_retro",
+        "ios": "cd.fleet_retro"
+      },
+      "available": false,
+      "grants": [
+        "fleet_retro"
+      ]
+    },
+    {
+      "id": "region_harbor",
+      "type": "non_consumable",
+      "entitlement": "region_harbor",
+      "storeIds": {
+        "android": "cd_region_harbor",
+        "ios": "cd.region_harbor"
+      },
+      "available": false,
+      "grants": [
+        "region_harbor"
+      ]
+    }
+  ]
+}

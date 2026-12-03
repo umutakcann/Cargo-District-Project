@@ -1,0 +1,37 @@
+Cargo District 3.17.0 — 26.11.2026
+Build 26 / kayıt biçimi 14
+Temel: kullanıcının Cargo_District_SON_KAYNAK_HAFIF(1).zip dosyası. Canlı oyun adresi güncellenmedi, mağazaya gönderilmedi.
+
+YAPILAN
+- package.json / lock / release / iOS sürümleri aynı 3.17.0 (26) değerinde. Android bu kaynakları okur.
+- Mevcut Claude v12 kayıtları v14'e geçer: harita düzeni ve varlıklar değiştirilmez.
+- v13 düzen 1–4 kayıtları kabul edilir. parHours alanı olmayan eski v13 sözleşmelerinde eski yarı-süre erken bonus kuralı rota alanı üzerinden korunur.
+- v13 düzen 5 kayıtları reddedilir: iki ayrı dal aynı düzen numarasını farklı haritalara vermiştir. Sessizce yanlış haritaya geçiş yapılmaz. Girdi dosyası silinmez veya yeniden yazılmaz. Bu kayıtları eski uygulamada saklayın; özel dönüştürücü gereklidir.
+- Yeni v14 kayıtları bu sürümde yeniden açılır; eski uygulamalar tarafından okunmayabilir.
+- Ondalıklı/geçersiz sürüm sayıları artık sürüm hatasıyla reddedilir. Kontrol toplamı ve gelecekteki sürüm engeli korunur.
+- Yeni oyunun haritası, tek aracı, ekonomi değerleri ve görselleri bu teslimde değiştirilmedi.
+
+TESTLER
+npm run typecheck: geçti.
+npm test -- --maxWorkers=4: 54 dosya, 404/404 geçti.
+npm run build:single: geçti.
+node scripts/version-sync.mjs --check: 3.17.0 (26), geçti.
+Eklenen saveBranches317.test.ts: v12 klasik/küçük şehir, temsilî v13 klasik geçişi, tekrar yükleme, çakışan v13 düzen 5 reddi, bozuk checksum ve gelecekteki sürüm reddi.
+Test girdileri güncel simülasyondan geçmiş sürüm etiketi ve ilgili alanlarla üretilen TEMSİLİ kayıtlardır. Kullanıcının gerçek oyun kaydı bu görevde verilmedi; gerçek kayıt koleksiyonu doğrulanmış değildir.
+releaseReadiness26.test.ts önceki görevde eklenen üç gerçek tek-araçlı simülasyon teslimat testini içerir; burada tekrar geçti. Para/stok/anında teslimat kısayolu kullanılmadı.
+Telefon tarayıcısı, native Android/iOS derlemesi ve uçtan uca UI testleri çalıştırılmadı. İnşaat/kamera/su/ses davranışı için yeni görsel doğrulama yok.
+
+KULLANIM
+Oyna/cargo-district.html: derlenmiş web oyunu.
+Kaynak: VS Code'da açın; npm ci ardından npm run dev.
+Kaynak/docs/V317_KAYIT_UYUMLULUGU.txt: bu rapor.
+İçe aktarmadan önce kaydınızı dışa aktarın. Yeni sürümü eski klasörün üzerine değil ayrı klasöre çıkarın. Önceki teslimler korunur.
+Bu hafif paket geçmiş görsel arşivini içermez. Oynanabilir dosya kendi oyun varlıklarını içerir; kaynak varlıkları Kaynak/src altında korunmuştur.
+
+DEVİR
+İstek: sürüm/kayıt temelini sağlamlaştırarak geliştirmeye devam.
+Roller: orchestrator, engineer, test-engineer, release, reality-checker sırayla; ayrı ajan yok.
+Değişen uygulama dosyaları: src/sim/sim.ts, src/sim/save.ts, package.json, package-lock.json, release.json, ios/App/App.xcodeproj/project.pbxproj.
+Testler: tests/saveBranches317.test.ts ve önceki incelemenin tests/releaseReadiness26.test.ts.
+Son kapı: EKSİK VAR — çakışan v13 düzen 5 dönüştürücüsü ve gerçek kayıt/cihaz testi bekliyor.
+Sonraki dilim: gerçek yeni oyunda ilk 15 dakika için kısa görev akışı ve uzun oturum ekonomisi. Üretim servisleri ve önceki 12 yayın hatası bu teslimin kapsamında giderilmedi.

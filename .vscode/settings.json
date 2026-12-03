@@ -1,0 +1,6 @@
+{
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "files.eol": "\n",
+  "files.exclude": { "dist": true, "dist-single": true, "test-results": true, "node_modules": true },
+  "search.exclude": { "src/assets/*.json": true, "package-lock.json": true }
+}

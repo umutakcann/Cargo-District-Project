@@ -1,0 +1,208 @@
+{
+ "surum": "3.6.0 (build 20)",
+ "not": "Chromium + SwiftShader; GERÇEK CİHAZ TESTİ DEĞİLDİR. 1. çalıştırma: git farkına göre seçilen 18 paket (sürüm numarası 3.5.0 iken derlenmiş aynı kod). 2. çalıştırma: 3.6.0 sürüm numarasıyla son derleme. living_city'deki tek hata 3.5.0'ın kendi HTML'inde de aynı biçimde tekrarlandı (bkz. V36_EKONOMI.md).",
+ "calistirma1_degisen_paketler": {
+  "date": "2026-11-01T15:39:20.078Z",
+  "commit": "31c50ab",
+  "dirty": true,
+  "git": "var",
+  "build": "2026-11-01T14:26:04.348Z",
+  "environment": "Chromium + SwiftShader (emülasyon; gerçek cihaz değil)",
+  "suites": [
+   {
+    "suite": "ui_blocking",
+    "exit": 0,
+    "passed": 25,
+    "total": 25,
+    "seconds": 36,
+    "log": "test-results/e2e/ui_blocking.log",
+    "fails": []
+   },
+   {
+    "suite": "boot_resilience",
+    "exit": 0,
+    "passed": 12,
+    "total": 12,
+    "seconds": 38,
+    "log": "test-results/e2e/boot_resilience.log",
+    "fails": []
+   },
+   {
+    "suite": "truck_forklift",
+    "exit": 0,
+    "passed": 13,
+    "total": 13,
+    "seconds": 232,
+    "log": "test-results/e2e/truck_forklift.log",
+    "fails": []
+   },
+   {
+    "suite": "v20_actions",
+    "exit": 0,
+    "passed": 46,
+    "total": 46,
+    "seconds": 609,
+    "log": "test-results/e2e/v20_actions.log",
+    "fails": []
+   },
+   {
+    "suite": "ui_v20",
+    "exit": 0,
+    "passed": 132,
+    "total": 132,
+    "seconds": 580,
+    "log": "test-results/e2e/ui_v20.log",
+    "fails": []
+   },
+   {
+    "suite": "bolum1_success",
+    "exit": 0,
+    "passed": 63,
+    "total": 63,
+    "seconds": 326,
+    "log": "test-results/e2e/bolum1_success.log",
+    "fails": []
+   },
+   {
+    "suite": "bolum2_success",
+    "exit": 0,
+    "passed": 66,
+    "total": 66,
+    "seconds": 597,
+    "log": "test-results/e2e/bolum2_success.log",
+    "fails": []
+   },
+   {
+    "suite": "paket1_v18",
+    "exit": 0,
+    "passed": 25,
+    "total": 25,
+    "seconds": 125,
+    "log": "test-results/e2e/paket1_v18.log",
+    "fails": []
+   },
+   {
+    "suite": "paket1_acceptance",
+    "exit": 0,
+    "passed": 32,
+    "total": 32,
+    "seconds": 295,
+    "log": "test-results/e2e/paket1_acceptance.log",
+    "fails": []
+   },
+   {
+    "suite": "touch_regression",
+    "exit": 0,
+    "passed": 26,
+    "total": 26,
+    "seconds": 172,
+    "log": "test-results/e2e/touch_regression.log",
+    "fails": []
+   },
+   {
+    "suite": "rotation_scenarios",
+    "exit": 0,
+    "passed": 21,
+    "total": 21,
+    "seconds": 119,
+    "log": "test-results/e2e/rotation_scenarios.log",
+    "fails": []
+   },
+   {
+    "suite": "mobile_stability",
+    "exit": 0,
+    "passed": 16,
+    "total": 16,
+    "seconds": 131,
+    "log": "test-results/e2e/mobile_stability.log",
+    "fails": []
+   },
+   {
+    "suite": "mobile_v19",
+    "exit": 0,
+    "passed": 14,
+    "total": 14,
+    "seconds": 214,
+    "log": "test-results/e2e/mobile_v19.log",
+    "fails": []
+   },
+   {
+    "suite": "camera_gestures",
+    "exit": 0,
+    "passed": 12,
+    "total": 12,
+    "seconds": 172,
+    "log": "test-results/e2e/camera_gestures.log",
+    "fails": []
+   },
+   {
+    "suite": "save_slots",
+    "exit": 0,
+    "passed": 20,
+    "total": 20,
+    "seconds": 220,
+    "log": "test-results/e2e/save_slots.log",
+    "fails": []
+   },
+   {
+    "suite": "audio_scape",
+    "exit": 0,
+    "passed": 6,
+    "total": 6,
+    "seconds": 43,
+    "log": "test-results/e2e/audio_scape.log",
+    "fails": []
+   },
+   {
+    "suite": "living_city",
+    "exit": 1,
+    "passed": 22,
+    "total": 23,
+    "seconds": 266,
+    "log": "test-results/e2e/living_city.log",
+    "fails": [
+     "FAIL yükledikten sonra sözleşme, araç durumu, yük ve konum aynı {\"before\": {\"c\": {\"status\": \"in_transit\", \"delivered\": 0, \"vehicleId\": \"v1\"}, \"v\": {\"id\": \"v1\", \"state\": \"to_delivery\", \"cargo\": 10, \"product\": \"raw_food\", \"x\": 19.74, \"y\": 15.5, \"contractId\": \"c3\"}, \"day\": null, \"cash\": 7981.855999999971}, \"after\": {\"c\": {\"status\": \"in_transit\", \"delivered\": 0, \"vehicleId\": \"v1\"}, \"v\": {\"id\": \"v1\", \"state\": \"to_delivery\", \"cargo\": 10, \"product\": \"raw_food\", \"x\": 20.22, \"y\": 15.5, \"contractId\": \"c3\"}, \"day\": null, \"cash\": 7981.56799999997}, \"key\": \"cd.slot.mvxzmck07qys.0\"}"
+    ]
+   },
+   {
+    "suite": "economy_v36",
+    "exit": 0,
+    "passed": 38,
+    "total": 38,
+    "seconds": 222,
+    "log": "test-results/e2e/economy_v36.log",
+    "fails": []
+   }
+  ],
+  "ok": false
+ },
+ "calistirma2_son_derleme": {
+  "date": "2026-11-01T15:53:16.403Z",
+  "commit": "31c50ab",
+  "dirty": true,
+  "git": "var",
+  "build": "2026-11-01T15:49:05.521Z",
+  "environment": "Chromium + SwiftShader (emülasyon; gerçek cihaz değil)",
+  "suites": [
+   {
+    "suite": "economy_v36",
+    "exit": 0,
+    "passed": 38,
+    "total": 38,
+    "seconds": 210,
+    "log": "test-results/e2e/economy_v36.log",
+    "fails": []
+   },
+   {
+    "suite": "boot_resilience",
+    "exit": 0,
+    "passed": 12,
+    "total": 12,
+    "seconds": 40,
+    "log": "test-results/e2e/boot_resilience.log",
+    "fails": []
+   }
+  ],
+  "ok": true
+ }
+}

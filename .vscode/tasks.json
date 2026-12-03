@@ -1,0 +1,11 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Oyunu geliştirme modunda aç (canlı yenileme)", "type": "npm", "script": "dev", "isBackground": true, "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": { "owner": "vite", "pattern": { "regexp": "^$" }, "background": { "activeBegins": "^.*VITE.*$", "activeEnds": "^.*Local:.*$" } } },
+    { "label": "Tür denetimi", "type": "npm", "script": "typecheck", "problemMatcher": ["$tsc"] },
+    { "label": "Birim testleri", "type": "npm", "script": "test", "group": "test", "problemMatcher": [] },
+    { "label": "Tek dosyalık HTML üret (Oyna klasörü için)", "type": "npm", "script": "build:single", "problemMatcher": [] },
+    { "label": "Tarayıcı testleri (hepsi, uzun sürer)", "type": "shell", "command": "npm run build:single && npm run e2e -- --all", "problemMatcher": [] }
+  ]
+}

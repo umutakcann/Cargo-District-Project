@@ -1,0 +1,32 @@
+# PC paketleme (electron-builder). Komutlar: npm run desktop:win | desktop:mac | desktop:linux
+appId: com.example.cargodistrict.desktop   # yayın öncesi değiştir
+productName: Cargo District
+copyright: Copyright © Cargo District
+directories:
+  output: release
+files:
+  - dist-desktop/**
+  - electron/**
+  - assets/icon-only.png
+  - package.json
+  - "!node_modules/**"   # oyun tek dosyalık derlemede; bağımlılıklar pakete gerekmez
+asar: true
+win:
+  icon: assets/icon-only.png
+  target:
+    - target: nsis     # kurulum programı (Setup.exe) — Windows'ta derlenmesi önerilir
+    - target: zip      # kurulumsuz, klasörden çalışan sürüm
+  signAndEditExecutable: false   # kod imzalama sertifikası yok; Windows SmartScreen uyarısı görülebilir
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: Cargo District
+mac:
+  icon: assets/icon-only.png
+  category: public.app-category.strategy-games
+  target: [dmg]
+linux:
+  icon: assets/icon-only.png
+  category: Game
+  target: [AppImage]

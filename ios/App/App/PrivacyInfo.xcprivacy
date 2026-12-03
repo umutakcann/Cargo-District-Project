@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Uygulamanın kendi gizlilik bildirimi. Üçüncü taraf SDK'lar (Google Mobile Ads, RevenueCat,
+  Capacitor) kendi PrivacyInfo dosyalarını getirir; Xcode arşivde bunları birleştirir.
+  - NSPrivacyTracking: false — varsayılan yapılandırmada ATT istenmez, IDFA kullanılmaz.
+  - UserDefaults (CA92.1): @capacitor/preferences ile kayıt ve ayarların saklanması.
+  Yayın öncesi: Xcode > Product > Archive sonrası "Generate Privacy Report" ile birleşik rapor kontrol edilmeli.
+-->
+<plist version="1.0">
+<dict>
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array/>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>CA92.1</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

@@ -1,0 +1,67 @@
+{
+ "version": "3.5.0",
+ "build": 19,
+ "environment": "Chromium + SwiftShader (emülasyon; gerçek cihaz değil)",
+ "date": "2026-10-29T21:02:34.259Z",
+ "note": "1. çalıştırmada boot_resilience 7/8 kaldı (WebGL yokken Kargo Jam hata kartı göstermiyordu); düzeltildi, 2. çalıştırmada 12/12.",
+ "suites": [
+  {
+   "suite": "save_slots",
+   "exit": 0,
+   "passed": 20,
+   "total": 20,
+   "seconds": 200,
+   "run": "1 (WebGL düzeltmesinden önce; düzeltme yalnız main.tsx'in WebGL'siz Jam yolunu değiştirir)",
+   "fails": []
+  },
+  {
+   "suite": "world_v34",
+   "exit": 0,
+   "passed": 18,
+   "total": 18,
+   "seconds": 617,
+   "run": "1 (WebGL düzeltmesinden önce; düzeltme yalnız main.tsx'in WebGL'siz Jam yolunu değiştirir)",
+   "fails": []
+  },
+  {
+   "suite": "living_city",
+   "exit": 0,
+   "passed": 23,
+   "total": 23,
+   "seconds": 212,
+   "run": "1 (WebGL düzeltmesinden önce; düzeltme yalnız main.tsx'in WebGL'siz Jam yolunu değiştirir)",
+   "fails": []
+  },
+  {
+   "suite": "boot_resilience",
+   "exit": 0,
+   "passed": 12,
+   "total": 12,
+   "seconds": 35,
+   "log": "test-results/e2e/boot_resilience.log",
+   "fails": [],
+   "run": "2 (son derleme)"
+  },
+  {
+   "suite": "jam_v1",
+   "exit": 0,
+   "passed": 16,
+   "total": 16,
+   "seconds": 202,
+   "log": "test-results/e2e/jam_v1.log",
+   "fails": [],
+   "run": "2 (son derleme)"
+  },
+  {
+   "suite": "ui_blocking",
+   "exit": 0,
+   "passed": 25,
+   "total": 25,
+   "seconds": 37,
+   "log": "test-results/e2e/ui_blocking.log",
+   "fails": [],
+   "run": "2 (son derleme)"
+  }
+ ],
+ "ok": true
+}

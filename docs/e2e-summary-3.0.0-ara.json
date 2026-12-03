@@ -1,0 +1,74 @@
+{
+  "date": "2026-10-21T22:25:49.073Z",
+  "commit": "b7a30e0",
+  "dirty": true,
+  "git": "var",
+  "build": "2026-10-21T21:51:53.705Z",
+  "environment": "Chromium + SwiftShader (emülasyon; gerçek cihaz değil)",
+  "suites": [
+    {
+      "suite": "boot_resilience",
+      "exit": 0,
+      "passed": 12,
+      "total": 12,
+      "seconds": 38,
+      "log": "test-results/e2e/boot_resilience.log",
+      "fails": []
+    },
+    {
+      "suite": "truck_forklift",
+      "exit": 0,
+      "passed": 13,
+      "total": 13,
+      "seconds": 259,
+      "log": "test-results/e2e/truck_forklift.log",
+      "fails": []
+    },
+    {
+      "suite": "camera_gestures",
+      "exit": 0,
+      "passed": 12,
+      "total": 12,
+      "seconds": 267,
+      "log": "test-results/e2e/camera_gestures.log",
+      "fails": []
+    },
+    {
+      "suite": "depot_district",
+      "exit": 0,
+      "passed": 8,
+      "total": 8,
+      "seconds": 199,
+      "log": "test-results/e2e/depot_district.log",
+      "fails": []
+    },
+    {
+      "suite": "v20_actions",
+      "exit": 0,
+      "passed": 46,
+      "total": 46,
+      "seconds": 618,
+      "log": "test-results/e2e/v20_actions.log",
+      "fails": []
+    },
+    {
+      "suite": "bolum1_success",
+      "exit": 0,
+      "passed": 63,
+      "total": 63,
+      "seconds": 398,
+      "log": "test-results/e2e/bolum1_success.log",
+      "fails": []
+    },
+    {
+      "suite": "mobile_v19",
+      "exit": 0,
+      "passed": 14,
+      "total": 14,
+      "seconds": 245,
+      "log": "test-results/e2e/mobile_v19.log",
+      "fails": []
+    }
+  ],
+  "ok": true
+}

@@ -1,0 +1,24 @@
+:root{--sea-shell:#fff5dc;--sea-night:#102c40;--sea-edge:#477382;--sea-mint:#48e0ce}
+.main-menu.v32.night{background:#143145 url('../assets/coast/harbor.webp') center/cover no-repeat}
+.main-menu.night .mm-shade{background:linear-gradient(90deg,#061926ed,rgba(6,25,38,.82) 23%,transparent 65%)}
+.main-menu.night .mm-brand h1{font-family:Georgia,serif;color:var(--sea-shell);letter-spacing:.025em;text-shadow:0 2px 10px #082437}
+.main-menu.night .brand-skyline{color:var(--sea-shell)}
+.main-menu.night .mm-btn,.cities-panel .slot-card{background:#102c40f5;border:1px solid var(--sea-edge);color:#fff9ec;border-radius:8px}
+.main-menu.night .mm-btn.primary,.cities-panel .btn.primary,.hud .btn.primary:not(:disabled){background:linear-gradient(160deg,#6aefdc,#27c0b3);border-color:#93efe0;color:#082c34;box-shadow:none}
+.cities-panel .slot-card.selected{border:2px solid var(--sea-mint)}
+.cities-panel .slot-card .slot-main,.cities-panel .slot-card .slot-name{color:#fff5dc}
+.cities-panel .slot-card :is(.slot-stats,.slot-meta){color:#c0dcdd}
+.hud.screen-game :is(.topbar,.dock),.hud :is(.dialog-head,.sheet-head),.ops-header,.cp-head{background:linear-gradient(120deg,#102e42,#091e30);color:#fff5dc;border-color:#467482;box-shadow:0 2px 8px #08263855}
+.hud.screen-game .topbar :is(.tb-value,.icon-btn,.cash),.hud.screen-game .dock .dock-btn,.hud.screen-game .dock .dock-label,.hud :is(.dialog-head,.sheet-head) :is(h2,.icon-btn){color:#fff5dc}
+.hud.screen-game .topbar .cash.negative{color:#ffb2a8}
+.hud.screen-game .topbar .tb-label{color:#bfd8db}
+.hud.screen-game .dock .dock-btn.active,.hud.screen-game .dock .dock-btn.dock-build:not(.active){background:#17535b;box-shadow:inset 0 0 0 1px #65cdbd;transform:none}
+.hud.screen-game .dock .dock-btn.dock-build .dock-label{color:#fff5dc}
+.hud :is(.dialog-head,.sheet-head) h2,.ops-panel h2,.cp-head h2,.store .product h3{font-family:Georgia,serif}
+.hud.screen-game .bar-fill,.hud .tab.active{accent-color:#078a85}
+.ops-panel{background:#faf6ea;color:#122f40;border-color:#5a8087}
+.ops-panel progress{accent-color:#087e78}
+.store .product{overflow:hidden;border-radius:11px;border:1px solid #699196}
+.store .product .coast-cover{width:100%;height:clamp(88px,18vh,170px);object-fit:cover;object-position:center 52%;display:block}
+.store .product-body details{margin:8px 0}.store .product-body summary{cursor:pointer;display:list-item;min-height:44px;line-height:44px;font-weight:700}
+@media(max-height:500px){.main-menu.night .mm-left{overflow-y:auto;overscroll-behavior:contain}.main-menu.night .mm-list{gap:5px}.main-menu.night .mm-btn{min-height:44px}.main-menu.night .mm-brand h1 .w1,.main-menu.night .mm-brand h1 .w2{display:inline}.main-menu.night .brand-skyline{max-height:30px}}

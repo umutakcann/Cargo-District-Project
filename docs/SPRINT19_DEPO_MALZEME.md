@@ -1,0 +1,3 @@
+28.11.2026 · 3.22.0 (31) · Sprint 19 ara teslimi
+Depo yükseltmelerinde her malzeme siparişinin kaynağı, bekleyen miktarı, araç yükü ve araç durumu gösterilir. Gönder düğmesi yalnızca ilgili siparişe uygun bir araç atar. Kaynağı henüz ayrılmamış miktar ayrıca gösterilir. Stok ve kayıt şeması değişmedi.
+Plan, uygulama, test ve teslim kontrolleri sırayla yapıldı; ayrı ajan çalıştırılmadı. Yeni testin başlangıç parası ve seviyesi sabit; malzeme normal araçla taşınıyor. 430/430 test geçti, tip kontrolü, sürüm kontrolü ve tek HTML derlemesi başarılı. Tarayıcı dokunma, fiziksel iPhone ve mağaza derlemesi doğrulanmadı. Sonraki kabul: telefonda yükseltme → malzeme gönder → aracı bul akışı.

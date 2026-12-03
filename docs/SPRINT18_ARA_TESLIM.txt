@@ -1,0 +1,81 @@
+CARGO DISTRICT — SPRINT 18 / İLK ARA TESLİM
+26.11.2026 · 3.18.0 · build 27 · kayıt biçimi 14
+
+AMAÇ
+Yeni oyuncuya önce ilk gerçek sevkiyatı öğretmek, kazanılan parayı açıklamak ve
+satın alınan araçların geliş durumunu anlaşılır kılmak. Bu paket Sprint 18'in
+ilk dilimidir; bütün sprintin ve mağaza yayınının tamamlandığı anlamına gelmez.
+
+UYGULANANLAR
+- Yeni şehirde 4 adımlı rehber: Sözleşmeler → kabul → araç ata → gerçek teslimat.
+- Rehber bittiğinde mevcut yol/ev/dağıtım görevleri devam eder.
+- Rehber atlama ve aşama değişiminde kayıt isteği tetiklenir.
+- Rehberin aşaması kayıt açılınca korunur. Eski şehirler zorla rehbere alınmaz.
+- Süresi dolan başlangıç işi rehberi yeniden iş kabul etme adımına döndürür.
+- İlk açıklama, depo/çiftlik/işleme tesisi/market rollerini anlatır.
+- Yeni araç satın alma kartında teslim süresi; filoda ve atamada kalan geliş süresi.
+- Geliş süresi bitmemiş aracı satma ve depoya gönderme işlemleri engellenir.
+- Sözleşmeler'de son tamamlanan harici teslimatın ödeme, gerçek bonus, kayıtlı
+  masraf ve sefer katkısı. Son iş bitiş zamanına göre seçilir.
+- Dönüş masrafının artabileceği ve günlük giderlerin ayrıca tutulduğu açık yazılır.
+- Türkçe ve İngilizce metinler birlikte eklendi.
+
+KAPSAM DURUMU
+CD18-01 Başlangıç açıklığı: kısmi. İşletme rolleri açıklandı; kilitli alanların
+        harita üzerindeki fırsat görünümü ve bina yerleşimi yeniden tasarlanmadı.
+CD18-02 İlk sevkiyat: kodda ve saf simülasyon entegrasyon testinde var.
+CD18-03 Araç gelişi: kodda ve kayıt/engellenen işlem testinde var.
+CD18-04 Kazanç özeti: kodda ve gerçek teslimat/geri dönüş hesabı testinde var.
+CD18-05 İlk yol/ev: mevcut görev akışı korundu; yeni tek araçlı uçtan uca şehir
+        kurma testi ve telefon dokunma kontrolü henüz yapılmadı.
+CD18-06 Market/hat: mevcut varsayılanlar korundu; bu dilimde yeni tasarım yok.
+CD18-07 Yaşayan depo: mevcut sahne korundu; yeni model/animasyon bu pakette yok.
+CD18-08 Mobil/kayıt: rehber ve araç kaydı saf simülasyonda test edildi;
+        fiziksel iPhone, dokunma ve uzun oturum ölçülmedi.
+
+TEST KANITI
+npm run typecheck: başarılı.
+npm test -- --maxWorkers=4: 55 dosya, 412/412 başarılı.
+npm run build:single: başarılı; tek HTML derlemesi.
+node scripts/version-sync.mjs --check: 3.18.0 (27), tutarlı.
+git diff --check: başarılı.
+Yeni 8 test: gerçek ilk sevkiyat ortasında kaydet/yükle, süresi dolan işten
+rehberin kurtulması, atlama ve eski kayıt, yeni araç gelişinin kayıtta korunması
+ve engellenen eylemler, teslimat/bonus/dönüş maliyeti ve 3 uzun ekonomi senaryosu.
+Gerçek ilk teslimat testinde para ekleme, stok yenileme veya işi anında bitirme
+yok. Otomatik sürücü simülasyon adımlarıyla oynar; insan oynanışı ölçülmez.
+
+TEK ARAÇLI EKONOMİ (seed 7, 1x simülasyon, otomatik oyuncu)
+                      15 dk            30 dk           60 dk
+Dikkatli / 5 sn karar  $10403 / 11 iş   $12853 / 24 iş  $27600 / 39 iş
+Yavaş / 25 sn karar    $9835 / 10 iş    $8694 / 20 iş   $25130 / 38 iş
+Pasif                  $7650 / 0 iş     $7300 / 0 iş    $6250 / 0 iş
+5 sn karar profilinde 1 iş başarısız; diğer ikisinde 0. Bunlar tek seed ve
+belirli stratejilerin ölçümüdür; tüm oyuncularda denge/elde tutma garantisi değildir.
+Bot kazanabildiğinde normal satın alma kurallarıyla filoyu büyütebilir.
+
+ÇALIŞTIRILMAYAN / DOĞRULANMAYAN
+Tarayıcıda tam oynanış, hareket ve dokunma: mevcut ortam WebGL grafik bağlamı
+oluşturamadı. Bu nedenle yeni sahne ekran görüntüsü veya görsel kalite iddiası yok.
+Fiziksel telefon, 30 FPS, pil/ısınma/ses, insan testleri, Android/iOS native
+derlemesi, gerçek mağaza satın alma/reklam ve mağazaya gönderim yapılmadı.
+Eski gerçek kullanıcı kayıt dosyası sağlanmadı; otomatik kayıt örnekleri test edildi.
+Önceki 3.17 kayıt uyumluluğu sınırlaması geçerli: belirsiz eski v13/layout5
+farklı harita dalı güvenlik için reddedilir; v14 ve desteklenen eski dallar korunur.
+
+DEVİR KAYDI
+Roller sırayla uygulandı; ayrı ajan çalıştırılmadı: plan, oyun tasarımı,
+uygulama, test, mobil kod incelemesi, sürüm ve gerçeklik kontrolü.
+Yeni kayıt alanı yok; mevcut tutorial ve chapter.flags kullanıldı. Şema 14 kaldı.
+Para, bonus, araç teslim süresi ve ekonomi değerleri değiştirilmedi.
+Karar: ARA TESLİM; SPRINTTE EKSİK VAR. Mağaza yayını için hazır denmedi.
+Sonraki iş: tek araçla yol → ev → malzeme → market → ilk hat seferinin
+kaynak eklemeden test edilmesi; ardından depo sahnesi ve gerçek telefon kontrolü.
+
+DOSYALARI AÇMA
+Cargo_District_3.18_Oyna.html tek dosyalı tarayıcı demosudur.
+Kaynak/ klasörü düzenlenebilir TypeScript + Three.js + React projesidir.
+Bilgisayarda: Node.js kurulu iken Kaynak içinde npm ci, ardından npm run dev.
+iPhone'da dosya önizleme yerine mevcut oyun web bağlantısını kullan.
+Canlı adresin aynı kalması tarayıcı kaydının aynı alan adında kalmasını sağlar;
+bu, tarayıcının site verilerini temizlemesine karşı bir bulut kayıt garantisi değildir.

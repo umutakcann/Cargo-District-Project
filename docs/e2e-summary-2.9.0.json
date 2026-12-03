@@ -1,0 +1,182 @@
+{
+  "date": "2026-10-21T00:08:16.547Z",
+  "commit": "aa2cc60",
+  "dirty": true,
+  "git": "var",
+  "build": "2026-10-20T22:42:46.536Z",
+  "environment": "Chromium + SwiftShader (emülasyon; gerçek cihaz değil)",
+  "suites": [
+    {
+      "suite": "ui_blocking",
+      "exit": 0,
+      "passed": 25,
+      "total": 25,
+      "seconds": 42,
+      "log": "test-results/e2e/ui_blocking.log",
+      "fails": []
+    },
+    {
+      "suite": "boot_resilience",
+      "exit": 0,
+      "passed": 12,
+      "total": 12,
+      "seconds": 33,
+      "log": "test-results/e2e/boot_resilience.log",
+      "fails": []
+    },
+    {
+      "suite": "truck_forklift",
+      "exit": 0,
+      "passed": 13,
+      "total": 13,
+      "seconds": 206,
+      "log": "test-results/e2e/truck_forklift.log",
+      "fails": []
+    },
+    {
+      "suite": "water_motion",
+      "exit": 0,
+      "passed": 36,
+      "total": 36,
+      "seconds": 639,
+      "log": "test-results/e2e/water_motion.log",
+      "fails": []
+    },
+    {
+      "suite": "v20_actions",
+      "exit": 0,
+      "passed": 46,
+      "total": 46,
+      "seconds": 480,
+      "log": "test-results/e2e/v20_actions.log",
+      "fails": []
+    },
+    {
+      "suite": "v20_life",
+      "exit": 0,
+      "passed": 22,
+      "total": 22,
+      "seconds": 503,
+      "log": "test-results/e2e/v20_life.log",
+      "fails": []
+    },
+    {
+      "suite": "ui_v20",
+      "exit": 0,
+      "passed": 132,
+      "total": 132,
+      "seconds": 538,
+      "log": "test-results/e2e/ui_v20.log",
+      "fails": []
+    },
+    {
+      "suite": "bolum1_success",
+      "exit": 0,
+      "passed": 63,
+      "total": 63,
+      "seconds": 336,
+      "log": "test-results/e2e/bolum1_success.log",
+      "fails": []
+    },
+    {
+      "suite": "bolum2_success",
+      "exit": 0,
+      "passed": 66,
+      "total": 66,
+      "seconds": 573,
+      "log": "test-results/e2e/bolum2_success.log",
+      "fails": []
+    },
+    {
+      "suite": "paket1_v18",
+      "exit": 0,
+      "passed": 25,
+      "total": 25,
+      "seconds": 112,
+      "log": "test-results/e2e/paket1_v18.log",
+      "fails": []
+    },
+    {
+      "suite": "paket1_acceptance",
+      "exit": 0,
+      "passed": 32,
+      "total": 32,
+      "seconds": 307,
+      "log": "test-results/e2e/paket1_acceptance.log",
+      "fails": []
+    },
+    {
+      "suite": "phase1_city",
+      "exit": 0,
+      "passed": 26,
+      "total": 26,
+      "seconds": 240,
+      "log": "test-results/e2e/phase1_city.log",
+      "fails": []
+    },
+    {
+      "suite": "touch_regression",
+      "exit": 0,
+      "passed": 26,
+      "total": 26,
+      "seconds": 166,
+      "log": "test-results/e2e/touch_regression.log",
+      "fails": []
+    },
+    {
+      "suite": "rotation_scenarios",
+      "exit": 0,
+      "passed": 21,
+      "total": 21,
+      "seconds": 107,
+      "log": "test-results/e2e/rotation_scenarios.log",
+      "fails": []
+    },
+    {
+      "suite": "collections_v19",
+      "exit": 0,
+      "passed": 24,
+      "total": 24,
+      "seconds": 233,
+      "log": "test-results/e2e/collections_v19.log",
+      "fails": []
+    },
+    {
+      "suite": "mobile_stability",
+      "exit": 0,
+      "passed": 16,
+      "total": 16,
+      "seconds": 138,
+      "log": "test-results/e2e/mobile_stability.log",
+      "fails": []
+    },
+    {
+      "suite": "mobile_v19",
+      "exit": 0,
+      "passed": 14,
+      "total": 14,
+      "seconds": 200,
+      "log": "test-results/e2e/mobile_v19.log",
+      "fails": []
+    },
+    {
+      "suite": "camera_gestures",
+      "exit": 0,
+      "passed": 12,
+      "total": 12,
+      "seconds": 205,
+      "log": "test-results/e2e/camera_gestures.log",
+      "fails": []
+    },
+    {
+      "suite": "parking_lots",
+      "exit": 0,
+      "passed": 8,
+      "total": 8,
+      "seconds": 70,
+      "log": "test-results/e2e/parking_lots.log",
+      "fails": []
+    }
+  ],
+  "ok": true
+}

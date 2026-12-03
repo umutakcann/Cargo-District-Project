@@ -1,0 +1,119 @@
+{
+  "date": "2026-10-22T05:34:53.892Z",
+  "commit": "6522dd4",
+  "dirty": true,
+  "git": "var",
+  "build": "2026-10-22T04:37:56.069Z",
+  "environment": "Chromium + SwiftShader (emülasyon; gerçek cihaz değil)",
+  "suites": [
+    {
+      "suite": "ui_blocking",
+      "exit": 0,
+      "passed": 25,
+      "total": 25,
+      "seconds": 56,
+      "log": "test-results/e2e/ui_blocking.log",
+      "fails": []
+    },
+    {
+      "suite": "boot_resilience",
+      "exit": 0,
+      "passed": 12,
+      "total": 12,
+      "seconds": 39,
+      "log": "test-results/e2e/boot_resilience.log",
+      "fails": []
+    },
+    {
+      "suite": "truck_forklift",
+      "exit": 0,
+      "passed": 13,
+      "total": 13,
+      "seconds": 250,
+      "log": "test-results/e2e/truck_forklift.log",
+      "fails": []
+    },
+    {
+      "suite": "ui_v20",
+      "exit": 0,
+      "passed": 132,
+      "total": 132,
+      "seconds": 662,
+      "log": "test-results/e2e/ui_v20.log",
+      "fails": []
+    },
+    {
+      "suite": "bolum1_success",
+      "exit": 0,
+      "passed": 63,
+      "total": 63,
+      "seconds": 404,
+      "log": "test-results/e2e/bolum1_success.log",
+      "fails": []
+    },
+    {
+      "suite": "bolum2_success",
+      "exit": 0,
+      "passed": 66,
+      "total": 66,
+      "seconds": 711,
+      "log": "test-results/e2e/bolum2_success.log",
+      "fails": []
+    },
+    {
+      "suite": "phase1_city",
+      "exit": 0,
+      "passed": 26,
+      "total": 26,
+      "seconds": 300,
+      "log": "test-results/e2e/phase1_city.log",
+      "fails": []
+    },
+    {
+      "suite": "touch_regression",
+      "exit": 0,
+      "passed": 26,
+      "total": 26,
+      "seconds": 213,
+      "log": "test-results/e2e/touch_regression.log",
+      "fails": []
+    },
+    {
+      "suite": "camera_gestures",
+      "exit": 0,
+      "passed": 12,
+      "total": 12,
+      "seconds": 280,
+      "log": "test-results/e2e/camera_gestures.log",
+      "fails": []
+    },
+    {
+      "suite": "parking_lots",
+      "exit": 0,
+      "passed": 8,
+      "total": 8,
+      "seconds": 96,
+      "log": "test-results/e2e/parking_lots.log",
+      "fails": []
+    },
+    {
+      "suite": "depot_district",
+      "exit": 0,
+      "passed": 8,
+      "total": 8,
+      "seconds": 208,
+      "log": "test-results/e2e/depot_district.log",
+      "fails": []
+    },
+    {
+      "suite": "audio_scape",
+      "exit": 0,
+      "passed": 6,
+      "total": 6,
+      "seconds": 48,
+      "log": "test-results/e2e/audio_scape.log",
+      "fails": []
+    }
+  ],
+  "ok": true
+}

@@ -1,0 +1,97 @@
+CARGO DISTRICT — 3.19.0 / KURULUŞ BAŞLANGICI
+26.11.2026 · build 28 · kayıt biçimi 15 · yeni harita düzeni 6
+
+YENİ ŞEHİRDEKİ AKIŞ
+1. Rehber başlangıç arazisini, bölgesel müşterileri ve genişlemeyi anlatır.
+2. İlk depo önceden yapılmış değildir. Oyuncu kendi arazisine yerleştirir ve
+   döndürerek giriş yönünü seçer. Başlangıç paketi bir depo, bir minibüs ve 40
+   inşaat malzemesi içerir; ikinci defa bedava depo/araç verilmez.
+3. İlk parselin içindeki hazır yollar kaldırılmıştır. Oyuncu depo girişinden
+   bölgesel bağlantıya kendi yolunu çizer ve onaylar; yol maliyeti normal kesilir.
+4. Yol çiftliğe bağlanınca kısa teslimat rehberi başlar, ardından mevcut yol,
+   konut, market ve hat görevleri devam eder. Rehber istenirse geçilebilir.
+5. İlk depo konmadan simülasyon saati ve ekonomi ilerlemez.
+
+ARAZİ
+Yeni düzende merkezdeki parseller de satın alınabilir parsel sistemine dahil.
+Yeni parsel mevcut araziye komşu olmalıdır; seviye, bütçe ve doğu için köprü
+koşulları geçerlidir. Fiyat satın alınan parsel sayısıyla artar.
+Satın alınmamış yerde yeni yol/bina yapılamaz; mevcut bölge yolu sahip olmadan
+yükseltilemez. Bölgesel müşteri yolları başlangıç arazisinin DIŞINDA korunur.
+Bütün dünya yollarının silindiği söylenmez; oyuncunun parseli boş başlar.
+
+ARAÇLAR VE ŞEHİR HAYATI
+Klasik, minivan, muscle, pickup, polis ve sport modellerinin pişirilmiş
+geometrileri yanlış ön eksenine sahipti. Yakın/uzak modeller ortak +X ön
+konumuna normalleştirildi; trafikte ve otoparkta aynı model kullanılır.
+İçe aktarma aracının +Z/-Z dönüşü de düzeltildi; yeni çıktılar eksen etiketiyle
+çifte düzeltmeden korunur. Sedan, SUV ve hatchback geometri yönü korunur.
+Yeni şehirde sivil trafik yalnız sahip olunan, depoya bağlı yolları kullanır.
+Araç talebi bağlı yol sayısı, gerçek yerleşmiş nüfus ve market/eğlence
+binalarından türetilir; kalite/kalabalık üst sınırını aşmaz. Depo tek başına
+nüfus sayılmaz. Lojistik minibüsü sivil araç kotasından bağımsızdır.
+Yeni şehirde hazır blokların etrafında rastgele dolaşan sabit yayalar kapalıdır.
+Yaya yolculukları bağlı oyuncu konutları ve hedefleriyle mevcut mahalle sistemi
+üzerinden, gerçek sakin sayısına göre oluşur. Gidilecek uygun hedef yoksa
+sahte bir yolculuk gösterilmez. Bu görsel trafik gelir veya nüfus üretmez.
+
+KAYIT UYUMLULUĞU
+3.18 kayıtları şema 14'ten 15'e taşınır; harita düzeni, bina, para, stok,
+araç, arazi, yol ve öğretici korunur. Eski şehirler boş başlangıca çevrilmez.
+Yeni kuruluş akışını görmek için ana menüden YENİ ŞEHİR seçilir. Eski kayıt
+silinmez. Araç geometri düzeltmesi eski şehirlerde de uygulanır.
+Önceki belirsiz v13/layout5 harita dalı sınırlaması geçerlidir; otomatik
+olarak başka araziye çevrilmez. Gerçek eski kullanıcı kaydı sağlanmadığı için
+uyumluluk otomatik temsili kayıtlarla doğrulanmıştır.
+
+DOĞRULAMA
+npm run typecheck: başarılı.
+npm test -- --maxWorkers=4: 56 dosya / 424 test başarılı.
+npm run build:single: başarılı; tek HTML.
+node scripts/version-sync.mjs --check: 3.19.0 (28).
+git diff --check: başarılı.
+Yeni dosya tests/founding319.test.ts: 12 test.
+- 3 seed: boş arazi → ilk depo → normal ücretli yol → gerçek teslimat → kayıt.
+- Komşu arazi satın alma bir kez kesilir; satın almadan yol/bina engellenir.
+- 3.18 kaydının harita, yol, araç, para ve öğreticisini koruyan geçiş.
+- Gerçek sakin ve bağlı yollarla sivil talep, kalite üst sınırları.
+- Tek başlangıç minibüsüyle ev ve markete malzeme taşıma, ardından varsayılan
+  dağıtım hattında en az bir gerçek sefer; arada kaydet/yükle.
+- Dört modelde her iki LOD'un arka kırmızı ışıkları doğru arka yönde.
+- Asıl AmbientLife nesnesinde 28 araçla 120 adım boyunca hareket doğrultusu ve
+  model dönüş matrisi uyumu; kota sıfırsa geometrinin gizlenmesi.
+Son test WebGL olmadan Three.js dönüşüm verisini çalıştırır; görüntü testi değildir.
+
+TEST KISAYOLLARI
+Kuruluş, yol, teslimat, ev/market inşaatı ve ilk hat testinde para/araç/stoğa
+müdahale veya anında tamamlama yok; otomatik sürücü normal simülasyon adımlarıyla
+oynar. Talep formülü testinde açıkça etiketli 60 sakinlik yapay bina kullanılır;
+bu, gerçek nüfus büyüme testi veya insan oynanış verisi değildir.
+
+SINIRLAR VE AÇIK İŞLER
+Bu ortamda WebGL grafik bağlamı açılamadığı için yeni ekranın tarayıcıdaki
+görsel/dokunma akışı ve iPhone'daki görünümü doğrulanmadı. Fiziksel telefon,
+FPS/bellek/pil, ses ve uzun oturum, mağaza reklam/satın alma ve native derleme
+yapılmadı. Testlerin geçmesi mağaza yayını veya top liste garantisi değildir.
+Depo iç mekânının yeni model/animasyon tasarımı bu paketin kapsamına eklenmedi;
+önceki çalışan sahne korunur. İnsan testleri ve gerçek cihaz kapısı açık kalır.
+
+DEVİR KAYDI
+İstek: sonraki akış, ters araçlar, oyuncunun ilk deposu ve yolları kurması,
+komşu arazilerle genişleme, şehirle orantılı sivil hayat.
+Roller sırayla uygulandı: plan, oyun tasarımı, uygulama, teknik sanat, test,
+mobil kod incelemesi, performans kod incelemesi, sürüm, gerçeklik kontrolü.
+Ayrı ajan çalıştırılmadı.
+Durum: kodda var + simülasyon/Three.js veri testinde doğrulandı.
+Cihazda doğrulandı / mağazaya gönderildi denmez.
+Kaynak değişiklikleri: sim/founding, sim/cityLife, sim/city/world/sim/save/types,
+game/game, ui/Guide/BuildUI, render/ambient/importedCars/renderer, i18n TR+EN,
+prepare-car aracı, sürüm ve ilgili testler.
+Sonraki kapı: iPhone'da Yeni Şehir → depo döndür/yerleştir → ilk yol → teslimat
+→ kayıt açma ve yükselen kalabalığın görsel yön kontrolü.
+
+DOSYALAR
+Oyna/Cargo_District_3.19_Oyna.html: tek dosyalı tarayıcı oyunu.
+Kaynak/: düzenlenebilir TypeScript / React / Three.js kaynakları.
+Bilgisayarda Kaynak içinde npm ci, ardından npm run dev.
+iPhone'da dosya önizlemesi yerine mevcut web oyun bağlantısını kullan.
