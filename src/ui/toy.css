@@ -421,3 +421,12 @@
    Panelin içinde açık yazı rengi geri verilir (panelin sabit açık renkleriyle uyumlu). */
 .hud.screen-game .cities-panel, .cities-backdrop .cities-panel { --paper: #eef3f9; --muted: #9fb2c6; color: var(--paper); }
 .hud.screen-game .cities-panel .slot-name { color: #f4f8fc; }
+
+/* 3.24 kuruluş rehberi köşede: harita ortası (depo, yol ucu, nişangâh) açık kalır; balon sabit (zıplama yok) */
+.guide.corner .guide-coach { left: calc(var(--rail-w) + 14px + var(--sa-l)); top: calc(var(--top-h) + var(--sa-t) + 66px); bottom: auto; right: auto; max-width: min(300px, 36vw); align-items: flex-start; animation: none; }
+.guide.corner .guide-coach .foreman { width: 58px; height: 67px; }
+.guide.corner .guide-bubble { margin: 0 0 6px; padding: 8px 12px; font-size: 13.5px; }
+.guide.corner .guide-bubble::after { left: -8px; top: 18px; bottom: auto; }
+.guide.corner .guide-text { min-height: 0; }
+.guide.corner .guide-actions { margin-top: 6px; }
+.guide.corner .guide-actions .toy-btn { min-height: 44px; font-size: 15px; padding: 0 14px; }

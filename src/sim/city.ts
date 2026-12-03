@@ -1,4 +1,4 @@
-import { firstDepotPending } from './founding';
+import { firstDepotPending, suggestFoundingDepot } from './founding';
 import { activeFlight } from './logistics';
 import { computeTraffic, congestionAt } from './traffic';
 import { PRODUCTS } from '../config/balance';
@@ -558,6 +558,13 @@ export function roadLine(a: Point, b: Point, flip: boolean): Point[] {
 
 const MAX_ROAD_TILES = 60;
 
+/** 3.24: iki uç köşeli (L) güzergâh gerektiriyorsa ve seçili yön geçersizken diğer yön geçerliyse diğer yönü döndürür. */
+export function preferredRoadFlip(sim: Sim, a: Point, b: Point, kind: RoadKindId, flip: boolean): boolean {
+  if (a.x === b.x || a.y === b.y) return flip;
+  if (planRoad(sim, a, b, kind, flip).ok) return flip;
+  return planRoad(sim, a, b, kind, !flip).ok ? !flip : flip;
+}
+
 export function planRoad(sim: Sim, a: Point, b: Point, kind: RoadKindId, flip = false, upgradeOnly = false): RoadPlan {
   const R = ROADS[kind];
   const n = sim.map.size;
@@ -782,6 +789,11 @@ export function retryStuck(sim: Sim) {
  */
 export function suggestPlacement(sim: Sim, def: BuildDefId, parcelIds?: number[]): { x: number; y: number; rot: Rot; w: number; h: number } | null {
   const m = sim.map;
+  // 3.24: ilk depo için kuruluş önerisi (bölge yoluna tek düz yolla bağlanan, kıyı tarafındaki yer)
+  if (def === 'depot' && !parcelIds && firstDepotPending(sim)) {
+    const f = suggestFoundingDepot(sim, (s, d, x, y, rot) => checkPlacement(s, d, x, y, rot), (x, y) => !!tileBlockReason(sim, x, y, true));
+    if (f) return f;
+  }
   const ids = parcelIds ?? sim.state.land.owned;
   const areas = m.parcels.filter((p) => ids.includes(p.id));
   const cands: Point[] = [];

@@ -1,6 +1,7 @@
 import { contractReceipt } from '../sim/receipt';
 import { ResidentTag } from './Residents';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { deliveryIntroOn } from '../sim/deliveryIntro';
 import { ArrowRight, ChevronDown, Clock, Gift, Package, RefreshCw, Route, Zap } from './icons';
 import { BUSINESS_DEFS, CONTRACTS, PRODUCTS, REWARDS, SIM_SECONDS_PER_GAME_HOUR, VEHICLE_TYPES, type VehicleTypeId } from '../config/balance';
 import { duration, hours, km, money, signed, t, tm } from '../i18n';
@@ -49,6 +50,9 @@ export function ContractsPanel() {
     history: cs.filter((c) => c.status === 'completed' || c.status === 'failed').slice().reverse().slice(0, 15),
   };
   const lastDelivery = cs.filter(c => !c.internal && c.status === 'completed').reduce<Contract | null>((last, c) => !last || (c.finishedAt ?? 0) > (last.finishedAt ?? 0) ? c : last, null);
+  // 3.24: rehberli ilk teslimatta kabul edilen iş kendiliğinden Aktif sekmesinde açılır (araç ataması tek ekranda)
+  const introAccepted = deliveryIntroOn(game.sim.state) && game.sim.state.tutorial.active && lists.active.some((c) => c.status === 'accepted');
+  useEffect(() => { if (introAccepted && tab === 'open') setTab('active'); }, [introAccepted]);
   const refresh = game.rewardedStatus('refresh_offers');
   const left = REWARDS.refreshPerDay - game.sim.state.progress.refreshesToday;
   return (

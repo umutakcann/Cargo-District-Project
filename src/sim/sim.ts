@@ -140,6 +140,8 @@ export class Sim {
     state.buildings = state.buildings.filter(b => !(b.kind === 'depot' && b.owned));
     state.smallStart = true;
     state.chapter.flags.push('founding319');
+    // 3.24: yeni şehirler kıyıdan başlar (yalnız görsel kıyı/iskele; eski şehirlerde bayrak yok → değişmez)
+    state.chapter.flags.push('coast324');
     return new Sim(state, map);
   }
 

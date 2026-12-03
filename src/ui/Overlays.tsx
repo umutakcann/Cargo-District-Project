@@ -1,5 +1,6 @@
 import { DemolishDialog, UpgradeDialog } from './BuildingDialogs';
 import { DailyIntro, DailyResult } from './DailyRoute';
+import { FirstReceipt } from './FirstReceipt';
 import { DEV_TOOLS_ALLOWED } from '../config/buildProfile';
 import { useEffect, useState } from 'react';
 import { Copy, FolderOpen, Gift, Home, Info, Mail, Pause, Play, RefreshCw, Save, Settings as Cog, ShieldCheck, ShoppingBag, Smartphone, Trash2, Wrench } from './icons';
@@ -368,6 +369,7 @@ function Modals() {
   if (m.kind === 'upgrade') return <UpgradeDialog id={m.id} />;
   if (m.kind === 'offline') return <OfflineDialog />;
   if (m.kind === 'daily-intro') return <DailyIntro />;
+  if (m.kind === 'first-receipt') return <FirstReceipt contractId={m.contractId} />;
   if (m.kind === 'daily-result') return <DailyResult result={m.result} best={m.best} record={m.record} streak={m.streak} />;
   return (
     <Dialog title={tm(m.title)} onClose={() => game.closeModal()} actions={<button className="btn primary" onClick={() => game.closeModal()}>{t('common.ok')}</button>}>

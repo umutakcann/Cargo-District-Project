@@ -16,6 +16,7 @@ import { currentGoal, goalProgress } from '../sim/goals';
 import { CHAPTER1, CHAPTER2, currentTask, taskIndex, taskProgress } from '../sim/chapter';
 import { TUTORIAL_STEPS, type Speed } from '../game/game';
 import { useGame } from './context';
+import { foundingPhase } from '../sim/founding';
 import { FreePlayChip } from './FreePlay';
 import { freePlayOpen } from '../sim/freeplay';
 import { Bar } from './components';
@@ -123,6 +124,8 @@ export function ObjectiveChip() {
       <Bar value={objectives.reduce((n,o)=>n+Math.min(1,o.cur/o.target),0)} max={objectives.length} label={t('lab.active')}/></span>
     </button>;
   }
+  // 3.24: kuruluş sürerken tek görev: depo → yol (rehber balonu ile aynı adım; çelişen bölüm görevi gösterilmez)
+  if (foundingPhase(game.sim)) return <FoundingChip />;
   const task = currentTask(game.sim);
   if (task) return <ChapterChip />;
   if (freePlayOpen(game.sim)) return <FreePlayChip />;
@@ -137,6 +140,26 @@ export function ObjectiveChip() {
         <Bar value={pr.cur} max={pr.target} label={tm({ k: `goal.${g.id}` })} />
       </span>
     </button>
+  );
+}
+
+/** 3.24 kuruluş görevi: tek adım, gerçek maliyet; Göster aracı açar ve kamerayı önerilen yere götürür. */
+function FoundingChip() {
+  const game = useGame();
+  const depot = foundingPhase(game.sim) === 'depot';
+  const plan = game.ui.roadPlan;
+  const title = t(depot ? 'found324.chipDepot' : 'found324.chipRoad');
+  return (
+    <div className="objective chapter ch1 founding" role="group" aria-label={title} data-test="founding-chip">
+      <button className="obj-main" onClick={() => game.focusFounding()}>
+        <Target size={16} aria-hidden />
+        <span className="obj-text">
+          <span className="obj-kicker">{t('found324.kicker', { n: depot ? 1 : 2 })} · {depot ? t('found324.free') : plan ? t('found324.roadCost', { cost: money(plan.cost) }) : t('ch1.road.title')}</span>
+          <span className="obj-title">{title}</span>
+        </span>
+      </button>
+      <button className="btn small primary obj-go" onClick={() => game.focusFounding()} data-test="chapter-go">{t('ch1.show')}</button>
+    </div>
   );
 }
 

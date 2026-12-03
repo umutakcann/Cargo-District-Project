@@ -1435,3 +1435,11 @@ button.chip.on { background: rgba(42, 212, 196, 0.2); border-color: var(--signal
 .depot-control select{min-width:0;margin:0}
 .ops-stock-key{display:inline-block;width:.65em;height:.65em;margin-inline-end:.4em;border-radius:2px;vertical-align:.04em}
 .works-order{display:grid;gap:5px;margin-block:8px;padding:8px;border-left:3px solid #46aea4;overflow-wrap:anywhere}.works-order button{min-height:44px;white-space:normal}
+
+/* 3.24 ilk teslimat makbuzu */
+.first-receipt .facts .total { border-top: 1px solid rgba(127,127,127,.35); padding-top: 4px; font-weight: 800; }
+.first-receipt .invest-title { margin: 10px 0 6px; font-size: 15px; }
+.first-receipt .invest-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.first-receipt .invest { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(72, 224, 206, .08); }
+.first-receipt .invest > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.first-receipt .invest .btn { min-height: 44px; min-width: 64px; flex: none; }

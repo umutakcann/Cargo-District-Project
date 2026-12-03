@@ -32,7 +32,7 @@ import { restyle as restyleCityObject, removeObject, restoreObject } from '../si
 import { acceptContract, assignVehicle, canAccept, canAssign, canClaimSponsor, canRefreshOffers, claimSponsorBonus, recommendVehicleType, refreshOffers, sponsorAmount, type Check } from '../sim/contracts';
 import { upgradeDepot, type UpgradeKind } from '../sim/build';
 import {
-  applyRoad, applyRoadRemoval, buyParcel, tileBlockReason, cancelConstruction, checkPlacement, defOf, demolish, footprint, moveBuilding, moveInfo, parcelInfo, placeBuilding, planRoad, planRoadRemoval, startBridge,
+  applyRoad, applyRoadRemoval, buyParcel, tileBlockReason, cancelConstruction, checkPlacement, defOf, demolish, footprint, moveBuilding, moveInfo, parcelInfo, placeBuilding, planRoad, preferredRoadFlip, planRoadRemoval, startBridge,
   suggestPlacement, suggestRoadStart, undoInfo, undoLast, type PlacementInfo, type RoadPlan, type Rot,
   siteActivity,
 } from '../sim/city';
@@ -83,6 +83,8 @@ export type Modal =
   | { kind: 'offline' }
   /** 3.12 Günün Rotası: başlangıç açıklaması ve bitiş sonucu */
   | { kind: 'daily-intro' }
+  /** 3.24 ilk teslimat makbuzu: kayıtlı sonuçlar (brüt ödeme, masraf, net) + sıradaki yatırım seçimi */
+  | { kind: 'first-receipt'; contractId: string }
   | { kind: 'daily-result'; result: DailyScore; best: number; record: boolean; streak: number };
 
 /** Oyuncunun kapatabileceği olay kartları (gün özeti, hedef, seviye). Oyunu durdurmaz. */
@@ -1936,6 +1938,9 @@ export class Game {
       return;
     }
     const b = tool.b ?? tool.a;
+    // 3.24: iki uç arasındaki L güzergâhı geçersiz ama diğer köşeden dönen güzergâh geçerliyse onu seç
+    // (oyuncu "çevir" düğmesini aramadan bağlayabilsin; elle çevirme yine çalışır).
+    if (tool.kind === 'road' && tool.b) tool.flip = preferredRoadFlip(this.sim, tool.a, tool.b, tool.road, tool.flip);
     const plan = tool.kind === 'road' ? planRoad(this.sim, tool.a, b, tool.road, tool.flip)
       : tool.kind === 'upgrade' ? planRoad(this.sim, tool.a, b, 'main', tool.flip, true)
       : planRoadRemoval(this.sim, tool.a, b, tool.flip);
@@ -2479,7 +2484,25 @@ export class Game {
 
   // ------------------------------------------------------------------ oyun eylemleri
   accept(id: string) { return this.report(acceptContract(this.sim, id)); }
-  assign(contractId: string, vehicleId: string) { return this.report(assignVehicle(this.sim, contractId, vehicleId)); }
+  assign(contractId: string, vehicleId: string) {
+    const r = this.report(assignVehicle(this.sim, contractId, vehicleId));
+    // 3.24: rehberli ilk teslimatta panel kapanır, kamera minibüsü izler: yükün gerçekten yola çıktığı görülür
+    if (r.ok && deliveryIntroOn(this.sim.state) && this.sim.state.tutorial.active && this.sim.state.progress.totalDeliveries === 0) {
+      this.setPanel('none');
+      this.ui.selection = { type: 'vehicle', id: vehicleId };
+      this.renderer?.setSelection?.(this.ui.selection);
+      this.follow(vehicleId);
+    }
+    return r;
+  }
+  /** 3.24 makbuzdaki "sıradaki yatırım" seçimi: yalnız ilgili aracı açar; para harcamaz */
+  investChoice(kind: 'house' | 'land' | 'contracts') {
+    this.closeModal();
+    if (kind === 'contracts') { this.setPanel('contracts'); return; }
+    if (kind === 'land') { this.goToLand(); return; }
+    const task = CHAPTER1.find((x) => x.id === 'houseSite');
+    if (task) this.chapterFocus(task);
+  }
   buy(type: VehicleTypeId, depotId: string) { return this.report(buyVehicle(this.sim, type, depotId)); }
   sell(id: string) {
     const r = this.report(sellVehicle(this.sim, id));
@@ -2845,13 +2868,30 @@ export class Game {
       if (spot) this.renderer?.cam.focus(spot.x + spot.w / 2, spot.y + spot.h / 2);
       else this.goToLand();
     } else if (phase === 'roads') {
-      this.setTool({ kind: 'road', road: 'local', a: null, b: null, flip: false });
       const d = this.sim.ownedDepots()[0];
       const exit = foundingRoadExit(this.sim);
+      // 3.24: başlangıç ucu depo girişinde hazır; oyuncu yalnız bölge yolunun ucuna dokunur, önizler ve onaylar
+      this.setTool({ kind: 'road', road: 'local', a: null, b: null, flip: false });
+      if (d) { const tool = this.ui.tool; if (tool?.kind === 'road') { tool.a = { ...d.access }; this.refreshRoadPlan(); } }
       if (d) this.renderer?.cam.focus(exit ? (d.access.x + exit.x) / 2 + .5 : d.access.x + .5, exit ? (d.access.y + exit.y) / 2 + .5 : d.access.y + .5);
     }
   }
+  /** 3.24: ilk teslimat makbuzu, sözleşmeyi taşıyan araç dönüşünü bitirince (masraf kesinleşince) bir kez açılır. */
+  private pendingReceipt: string | null = null;
+  private tickReceipt() {
+    const id = this.pendingReceipt;
+    if (!id || this.ui.modal) return;
+    const busy = this.sim.state.vehicles.some((v) => v.state === 'returning' && (v.contractId === id || v.contractId == null));
+    if (busy) return;
+    this.pendingReceipt = null;
+    this.ui.following = null;
+    this.renderer?.followVehicle(null);
+    this.ui.modal = { kind: 'first-receipt', contractId: id };
+    this.sfx('cash');
+    this.bump();
+  }
   private updateTutorial() {
+    this.tickReceipt();
     if (foundingPhase(this.sim) === 'roads' && foundingConnected(this.sim)) {
       this.sim.state.chapter.flags.push('foundingConnected');
       if (!this.sim.state.chapter.flags.includes('guideOff')) {
@@ -2868,7 +2908,11 @@ export class Game {
       if (tickDeliveryIntro(s, this.ui.panel === 'contracts')) {
         if (t.completed) {
           this.services.analytics.track('tutorial_completed', { sim_seconds: Math.round(s.time) });
-          this.info('success', msg('intro318.done'));
+          // 3.24: ilk teslimatın makbuzu kendiliğinden açılır (reklam yok); kayıtlı sözleşme sonucundan okunur
+          // Dönüş yolunun masrafı da sözleşmeye yazılır: makbuz araç depoya dönüp hesap kesinleşince açılır (tickReceipt).
+          const done = s.contracts.filter((c) => !c.internal && c.status === 'completed').sort((a, b) => (b.finishedAt ?? 0) - (a.finishedAt ?? 0))[0];
+          if (done) this.pendingReceipt = done.id;
+          else this.info('success', msg('intro318.done'));
         }
         this.scheduleSave(true);
         this.bump();

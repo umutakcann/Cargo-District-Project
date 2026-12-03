@@ -351,7 +351,9 @@ export class GameRenderer {
       }
       this.foundingActive = !!foundingPhase(sim);
       const exit = this.foundingActive ? foundingRoadExit(sim) : null;
-      this.world = new WorldRenderer(sim.map, this.opts.quality.decorDensity, this.foundingActive ? (exit ? exit.y * sim.map.size + exit.x : -1) : null);
+      const plot = sim.state.chapter.flags.includes('coast324') ? sim.map.parcels.find((p) => p.starter) : null;
+      const rx = foundingRoadExit(sim);
+      this.world = new WorldRenderer(sim.map, this.opts.quality.decorDensity, this.foundingActive ? (exit ? exit.y * sim.map.size + exit.x : -1) : null, plot && plot.x0 === 0 ? { y0: plot.y0, y1: plot.y1, exitY: rx?.y ?? (plot.y0 + plot.y1) / 2 } : null);
       this.world.identityOf = (b) => identityOf(this.sim, b);
       this.world.lookOf = (b) => this.lookOf(b);
       this.world.companyColor = COMPANY_COLORS[this.opts.appearance.companyColor ?? 0] ?? COMPANY_COLORS[0];
@@ -1273,6 +1275,7 @@ export class GameRenderer {
     this.world.water.update(this.waterClock, this.nightLevel, false);
     // 3.4 kıyı: tekneler ve fener ışığı su saatine bağlı (duraklatmada durur, azaltılmış harekette donar)
     this.world.coast?.update(this.world.water.waveTime.value, this.nightLevel);
+    this.world.coastWest?.update(this.world.water.waveTime.value, this.nightLevel);
     this.world.water.seaU.cdSunDir.value.copy(this.sun.position).sub(this.sun.target.position).normalize();
     if (this.ripples) {
       if (this.rippleSpotsFor !== this.world) { this.ripples.setSpots(this.world.waterSpots); this.rippleSpotsFor = this.world; }

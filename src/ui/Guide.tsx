@@ -258,10 +258,20 @@ export function GuideCoach() {
   const hole = rect ? { x: rect.x - pad, y: rect.y - pad, w: rect.w + pad * 2, h: rect.h + pad * 2 } : null;
   const blocking = view.block && !!hole;
   // karakter hedefin karşı tarafında durur
-  const leftSide = hole ? hole.x + hole.w / 2 > W * 0.5 : false;
+  let leftSide = hole ? hole.x + hole.w / 2 > W * 0.5 : false;
+  // 3.24: balon hedefin üstüne binmez (önceden sağdaki balonun "Öğreticiyi geç" bağlantısı "Ata" düğmesini örtüyordu).
+  // Hedefin iki yanındaki boşluk ölçülür; balon daha geniş tarafa ve o boşluğa sığacak genişlikte yerleşir.
+  let coachMax: number | undefined;
+  let forceTop = false;
+  if (hole && !view.top && mode !== 'founding') {
+    const rail = 84, rightGap = W - (hole.x + hole.w) - 66 - 12, leftGap = hole.x - rail - 12;
+    leftSide = leftGap > rightGap;
+    coachMax = Math.max(leftGap, rightGap);
+    if (coachMax < 250) { forceTop = hole.y > H * 0.45; coachMax = undefined; }
+  }
   const blocked = () => setNudge((n) => n + 1);
   return (
-    <div className={`guide ${view.top ? 'top on-right' : leftSide ? 'on-left' : 'on-right'} ${reduced ? 'still' : ''} ${blocking ? 'blocking' : ''}`} aria-label={t('guide.aria')} data-test="guide">
+    <div className={`guide ${mode === 'founding' ? 'corner' : view.top || forceTop ? 'top on-right' : leftSide ? 'on-left' : 'on-right'} ${reduced ? 'still' : ''} ${blocking ? 'blocking' : ''}`} aria-label={t('guide.aria')} data-test="guide">
       {blocking && hole && (
         <>
           <div className="guide-dim" style={{ left: 0, top: 0, width: W, height: Math.max(0, hole.y) }} onPointerDown={blocked} />
@@ -272,7 +282,7 @@ export function GuideCoach() {
       )}
       {hole && <div className="guide-ring" style={{ left: hole.x, top: hole.y, width: hole.w, height: hole.h }} aria-hidden />}
       {hole && <GuideArrow hole={hole} leftSide={leftSide} />}
-      <div className={`guide-coach ${nudge ? 'nudge' : ''}`} key={nudge}>
+      <div className={`guide-coach ${nudge ? 'nudge' : ''}`} key={nudge} style={coachMax ? { maxWidth: coachMax } : undefined}>
         <Foreman size={104} speaking={!reduced} />
         <div className="guide-bubble">
           <div className="guide-name">{t('guide.name')} {view.count && <span>· {view.count}</span>}</div>

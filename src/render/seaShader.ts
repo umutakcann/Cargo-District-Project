@@ -22,6 +22,8 @@ export interface SeaUniforms {
   cdRockCount: { value: number };
   cdSunDir: { value: THREE.Vector3 };
   cdNight: { value: number };
+  /** 3.24 aynalı kıyı: (eksen, işaret). Doğu kıyısı (0, 1) = birim dönüşüm; batı kıyısı (P, -1): kıyı hesabı x' = P - x */
+  cdMirror: { value: THREE.Vector2 };
 }
 export const MAX_ROCKS = 32;
 
@@ -33,6 +35,7 @@ export function seaUniforms(): SeaUniforms {
     cdRockCount: { value: 0 },
     cdSunDir: { value: new THREE.Vector3(-0.35, 0.85, 0.4).normalize() },
     cdNight: { value: 0 },
+    cdMirror: { value: new THREE.Vector2(0, 1) },
   };
 }
 
@@ -70,13 +73,13 @@ export function applySeaShader(material: THREE.MeshStandardMaterial, clock: { va
     Object.assign(shader.uniforms, u, { cdSeaTime: clock });
     // 3.4: yüzey zamanla kabarır/çekilir (kumsalda su çizgisi ileri geri gider). Düzlem x ekseninde döndürülmüş
     // olduğundan yerel z dünya y'sidir; kabarma dünya z'sine ve zamana bağlıdır.
-    shader.vertexShader = `varying vec3 cdSeaW; uniform float cdSeaTime; uniform vec3 cdQuay;\n${glslCoast()}\n` + shader.vertexShader
+    shader.vertexShader = `varying vec3 cdSeaW; uniform float cdSeaTime; uniform vec3 cdQuay; uniform vec2 cdMirror;\n${glslCoast()}\n` + shader.vertexShader
       .replace('#include <begin_vertex>', `#include <begin_vertex>
       { vec4 cdW0 = modelMatrix * vec4(transformed, 1.0); transformed.z += cdSwash(cdW0.z, cdSeaTime); }`)
       .replace('#include <project_vertex>', `#include <project_vertex>
-      cdSeaW = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
+      cdSeaW = (modelMatrix * vec4(transformed, 1.0)).xyz; cdSeaW.x = cdMirror.x + cdMirror.y * cdSeaW.x;`);
     shader.fragmentShader = `varying vec3 cdSeaW;
-      uniform float cdSeaTime; uniform float cdShoreX; uniform vec3 cdQuay; uniform vec3 cdRocks[${MAX_ROCKS}]; uniform int cdRockCount; uniform vec3 cdSunDir; uniform float cdNight;
+      uniform float cdSeaTime; uniform float cdShoreX; uniform vec3 cdQuay; uniform vec3 cdRocks[${MAX_ROCKS}]; uniform int cdRockCount; uniform vec3 cdSunDir; uniform float cdNight; uniform vec2 cdMirror;
       // ana dalgalar (yükseklik + eğim)
       void cdMain(vec2 p, float t, out float h, out vec2 g){ h=0.0; g=vec2(0.0);
         ${glslWaves(SEA_WAVES)}
@@ -135,14 +138,14 @@ export function applySeaShader(material: THREE.MeshStandardMaterial, clock: { va
     // normal: ana dalga + dalgacık eğimi (dünya uzayı) → görüş uzayı
     shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       { float h2=cdH; vec2 g2=cdG; cdRip(cdP, cdT, h2, g2);
-        vec3 nW = normalize(vec3(-g2.x*0.075, 1.0, -g2.y*0.075));
+        vec3 nW = normalize(vec3(-g2.x*0.075*cdMirror.y, 1.0, -g2.y*0.075));
         normal = normalize((viewMatrix * vec4(nW, 0.0)).xyz); }
     `);
     // güneş parıltısı: dar yansıma lobu (gece kapalı), köpükte yok
     shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       { float h3=cdH; vec2 g3=cdG; cdRip(cdP, cdT, h3, g3);
-        vec3 nW = normalize(vec3(-g3.x*0.09, 1.0, -g3.y*0.09));
-        vec3 V = normalize(cameraPosition - cdSeaW);
+        vec3 nW = normalize(vec3(-g3.x*0.09*cdMirror.y, 1.0, -g3.y*0.09));
+        vec3 V = normalize(cameraPosition - vec3(cdMirror.x + cdMirror.y * cdSeaW.x, cdSeaW.yz));
         vec3 R = reflect(-V, nW);
         float s = pow(max(dot(R, normalize(cdSunDir)), 0.0), 1800.0);
         // seyrek pırıltı maskesi: dalgayla kayan küçük benekler (geniş beyaz şerit oluşmasın)

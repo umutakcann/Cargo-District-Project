@@ -112,6 +112,10 @@ function waveTexture() {
 /** 3.15: deniz/nehir hareket hızı çarpanı (1 = 3.14). */
 export const WATER_TIME_SCALE = 2.4;
 
+const WAVE_GLSL=`uniform float cdWaveTime;
+      float cdHeight(vec2 p){float shore=smoothstep(-13.0,-10.5,p.x);
+        return shore*(0.10+0.065*sin(p.x*1.15+p.y*.27-cdWaveTime*1.35)+0.03*sin(p.y*1.8-p.x*.35+cdWaveTime*.95));}
+    `;
 export class WaterSet {
   canal: THREE.MeshStandardMaterial;
   pond: THREE.MeshStandardMaterial;
@@ -143,22 +147,7 @@ export class WaterSet {
     // 2.8: dalga çukuru hiçbir zaman zemin düzleminin (y -0.01) altına inmez. Önceki ±0.205 genlik deniz yüzeyini
     // çukurlarda zeminin altına indiriyor, kıyıya yakın açık denizde yeşil zemin dönemsel olarak suyun üstünde görünüyordu
     // (tests/e2e/water_motion.py kare kırpımlarında yakalandı). Yeni aralık shore*[0.005, 0.195]: daha ölçülü, kesişmesiz.
-    const waveGLSL=`uniform float cdWaveTime;
-      float cdHeight(vec2 p){float shore=smoothstep(-13.0,-10.5,p.x);
-        return shore*(0.10+0.065*sin(p.x*1.15+p.y*.27-cdWaveTime*1.35)+0.03*sin(p.y*1.8-p.x*.35+cdWaveTime*.95));}
-    `;
-    for(const material of [this.sea,this.seaWaves]){
-      material.onBeforeCompile=shader=>{
-        shader.uniforms.cdWaveTime=this.waveTime;
-        shader.vertexShader=waveGLSL+shader.vertexShader;
-        shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed.z += cdHeight(position.xy);');
-        shader.vertexShader=shader.vertexShader.replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
-          float dx=(cdHeight(position.xy+vec2(.03,0.))-cdHeight(position.xy-vec2(.03,0.)))/.06;
-          float dy=(cdHeight(position.xy+vec2(0.,.03))-cdHeight(position.xy-vec2(0.,.03)))/.06;
-          objectNormal=normalize(vec3(-dx,-dy,1.));`);
-      };
-      material.customProgramCacheKey=()=> 'cargo-ocean-v23-'+material.type;
-    }
+    for(const material of [this.sea,this.seaWaves]) this.waveify(material);
     this.sea.roughness=.24;this.sea.metalness=.12;
     this.seaWaves.opacity=.25;
     this.foam = new THREE.MeshBasicMaterial({ color: 0xf4fbff, transparent: true, opacity: 0.5, depthWrite: false });
@@ -173,6 +162,30 @@ export class WaterSet {
     applyLakeWater(this.canal, this.waveTime, { scale: 1.6, flow: [0, .7], speed: 1, shallow: [.10, .58, .60], deep: [.02, .26, .40], strength: .55 });
     addCaustics(this.pond, this.waveTime, 3.0, .28, .30);
     addCaustics(this.pondDepth, this.waveTime, 3.0, .24, .30);
+  }
+
+  private waveify(material: THREE.Material) {
+    material.onBeforeCompile=shader=>{
+      shader.uniforms.cdWaveTime=this.waveTime;
+      shader.vertexShader=WAVE_GLSL+shader.vertexShader;
+      shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed.z += cdHeight(position.xy);');
+      shader.vertexShader=shader.vertexShader.replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
+        float dx=(cdHeight(position.xy+vec2(.03,0.))-cdHeight(position.xy-vec2(.03,0.)))/.06;
+        float dy=(cdHeight(position.xy+vec2(0.,.03))-cdHeight(position.xy-vec2(0.,.03)))/.06;
+        objectNormal=normalize(vec3(-dx,-dy,1.));`);
+    };
+    material.customProgramCacheKey=()=> 'cargo-ocean-v23-'+material.type;
+  }
+  /** 3.24: ikinci (aynalı) kıyı için kendi kıyı değişkenleriyle aynı deniz malzemesi. Saat ve gece ortaktır. */
+  private extraSeaU: SeaUniforms[] = [];
+  makeSea(u: SeaUniforms) {
+    const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3, metalness: 0.05, emissive: 0x08202e });
+    this.waveify(m);
+    applySeaShader(m, this.waveTime, u);
+    m.roughness = .62; m.metalness = 0;
+    this.all.push(m);
+    this.extraSeaU.push(u);
+    return m;
   }
 
   /**
@@ -190,6 +203,7 @@ export class WaterSet {
     }
     // gece: hafif sıcak yüzey aydınlığı ve lamba parıltıları (ölçülü)
     this.seaU.cdNight.value = night;
+    for (const u of this.extraSeaU) u.cdNight.value = night;
     const e = 1 + night * 0.35;
     for (const m of this.all) m.emissiveIntensity = e;
     this.glint.opacity = night * 0.5;

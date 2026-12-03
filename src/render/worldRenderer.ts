@@ -14,6 +14,9 @@ import { layoutParking, splitByTiles, type ParkingLayout, type Rect } from './pa
 import { CAR_LENGTH_RATIO, CAR_MODELS, carGeometry, carMaterial } from './importedCars';
 import { propGeometry, propInstances, propMaterial } from './importedProps';
 import { Coast, SEA_LEVEL, shoreX, type CoastSpec } from './coast';
+import { seaUniforms } from './seaShader';
+import { buildDepotMed } from './depotMed';
+import { facadeById } from '../config/cosmetics';
 import { junctionSignals } from './junctions';
 import { buildHomeFamily, buildMarketFamily, buildParkV2, depotYard, familyAt } from './families';
 import { buildClinic, buildFireFx, buildFireStation, buildFunCenter, buildPlaza, buildPolice, buildSchool, hashStr, identityDecor } from './cityModels';
@@ -21,10 +24,14 @@ import { buildClinic, buildFireFx, buildFireStation, buildFunCenter, buildPlaza,
 /** Statik dünya: zemin, yollar, parseller, dekor (instancing) ve işletme binaları. */
 /** 3.4: deniz yüzeyinin dinlenme yüksekliği (coast.ts SEA_LEVEL; kabarma köşe gölgelendiricisinde) */
 const SEA_LEVEL_Y = SEA_LEVEL;
+/** 3.24 kuruluş iskelesinin rıhtım çizgisi (harita batı kenarından uzaklık, birim) */
+export const WEST_QUAY = 6;
 
 export class WorldRenderer {
   /** 3.4 doğal kıyı ve deniz trafiği (liman yoksa null) */
   coast: Coast | null = null;
+  /** 3.24 kuruluş kıyısı (başlangıç parselinin batısı; aynalı kıyı, yalnız görsel) */
+  coastWest: Coast | null = null;
   root = new THREE.Group();
   buildingGroups = new Map<string, THREE.Group>();
   private buildingSig = new Map<string, string>();
@@ -49,7 +56,7 @@ export class WorldRenderer {
   decorRoot = new THREE.Group();
   private decorGroups = new Map<string, { g: THREE.Group; sig: string }>();
 
-  constructor(private map: MapData, private decorDensity = 1, private foundingExit: number | null = null) {
+  constructor(private map: MapData, private decorDensity = 1, private foundingExit: number | null = null, private westCoast: { y0: number; y1: number; exitY: number } | null = null) {
     this.lotMaterial = new THREE.MeshStandardMaterial({ color: LOT_COLOR, roughness: 1, flatShading: true });
     this.buildGround();
     this.buildBlocks();
@@ -61,7 +68,7 @@ export class WorldRenderer {
   }
 
   private buildGround() {
-    const g = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), new THREE.MeshStandardMaterial({ color: 0x7db24c, roughness: 1 }));
+    const g = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), new THREE.MeshStandardMaterial({ color: this.westCoast ? 0x8db25a : 0x7db24c, roughness: 1 }));
     g.rotation.x = -Math.PI / 2;
     g.position.set(this.map.size / 2, -0.01, this.map.size / 2);
     g.receiveShadow = true;
@@ -1088,7 +1095,8 @@ export class WorldRenderer {
     let eastRoadY0 = -1;
     for (let y = 0; y < n; y++) if (this.tile(n - 1, y) === 'road') eastRoadY0 = y;
     const coastSpec: CoastSpec | null = eastRoadY0 >= 0 ? { quayX: n + 13 + 0.6, z0: eastRoadY0 - 6, z1: eastRoadY0 + 8 } : null;
-    const seaward = (x: number, y: number, margin: number) => !!coastSpec && x > shoreX(y, coastSpec) - margin;
+    const westSpec: CoastSpec | null = this.westCoast ? { quayX: WEST_QUAY, z0: this.westCoast.y0 - 1, z1: this.westCoast.y1 + 2 } : null;
+    const seaward = (x: number, y: number, margin: number) => (!!coastSpec && x > shoreX(y, coastSpec) - margin) || (!!westSpec && -x > shoreX(y, westSpec) - margin - 2.5);
     // yol uzantıları
     const ext: THREE.Matrix4[] = [];
     const dash: THREE.Matrix4[] = [];
@@ -1154,7 +1162,7 @@ export class WorldRenderer {
       const x = side === 0 ? rng.range(-EXT + 2, -3) : rng.range(-EXT + 2, n + 2);
       const y = side === 1 ? rng.range(n + 3, n + EXT - 2) : side === 2 ? rng.range(-EXT + 2, -3) : rng.range(-EXT + 2, n + EXT - 2);
       const w = rng.int(2, 4), h = rng.int(2, 3);
-      if (inMap(x, y) || inHarbor(x, y) || seaward(x + w / 2, y, 3) || nearRoadExt(x, y) || Math.abs(x - canalX) < 3) continue;
+      if (inMap(x, y) || inHarbor(x, y) || seaward(x + w / 2, y, 3) || seaward(x - w / 2, y, 3) || nearRoadExt(x, y) || Math.abs(x - canalX) < 3) continue;
       fields.push({ x, y, w, h, c: rng.pick([0x9fbf4a, 0xc9b25a, 0x7da343, 0xb7c464, 0xd6b85a]) });
     }
     const col = new THREE.Color();
@@ -1274,6 +1282,107 @@ export class WorldRenderer {
       this.root.add(g);
       this.teaserPos = new THREE.Vector3(cx, 1.6, cy);
     }
+    if (westSpec) this.buildWestCoast(westSpec, rng);
+  }
+
+  /**
+   * 3.24 kuruluş kıyısı (yalnız görsel; simülasyon, arazi ve kayıt etkilenmez). Başlangıç parselinin batısında, harita
+   * dışında: küçük taş iskele, balıkçı tekneleri, Akdeniz evleri ve pazar; açıkta kıyı, kumsal, kaya, fener, gemiler.
+   * Doğu kıyısının kodu (Coast + deniz gölgelendiricisi) ayna dönüşümüyle yeniden kullanılır: kıyı "doğu çerçevesinde"
+   * kurulur (e = -x), grup x ekseninde aynalanır; gölgelendirici cdMirror ile aynı çerçevede hesaplar.
+   */
+  private buildWestCoast(spec: CoastSpec, rng: Rng) {
+    const n = this.map.size;
+    const W = this.westCoast!;
+    const mg = new THREE.Group();
+    mg.name = 'coast-west';
+    mg.scale.x = -1; // dünya x = -e
+    const zMin = -150, zMax = n + 150, SW = 200, SH = zMax - zMin;
+    const u = seaUniforms();
+    u.cdShoreX.value = spec.quayX;
+    u.cdQuay.value.set(spec.quayX, spec.z0, spec.z1);
+    u.cdMirror.value.set(0, -1);
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(SW, SH, 1, Math.round(SH * 2)), this.water.makeSea(u));
+    sea.rotation.x = -Math.PI / 2;
+    sea.position.set(spec.quayX - 6 + SW / 2, SEA_LEVEL_Y, (zMin + zMax) / 2);
+    sea.receiveShadow = true;
+    sea.name = 'sea-west';
+    mg.add(sea);
+    const coast = new Coast(spec, zMin + 20, zMax - 20, () => rng.next(), this.decorDensity < 0.5);
+    this.coastWest = coast;
+    mg.add(coast.root);
+    const cy = (spec.z0 + spec.z1) / 2, H = spec.z1 - spec.z0;
+    const rocks = coast.rocks.slice().sort((a, b) => Math.abs(a.z - cy) - Math.abs(b.z - cy));
+    for (const r of rocks) if (u.cdRockCount.value < u.cdRocks.value.length) u.cdRocks.value[u.cdRockCount.value++].set(r.x, r.s * 0.45, r.z);
+    // iskele taş rıhtımı + köpük çizgisi
+    const quay = new THREE.Mesh(GEO.box, mat(0xd2c7ae));
+    quay.position.set(spec.quayX - 0.05, 0.0, cy); quay.scale.set(0.14, 0.16, H);
+    mg.add(quay);
+    const foam = new THREE.Mesh(GEO.box, this.water.foam);
+    foam.position.set(spec.quayX + 0.15, SEA_LEVEL_Y + 0.004, cy); foam.scale.set(0.16, 0.01, H);
+    mg.add(foam);
+    this.root.add(mg);
+
+    // ---- iskele meydanı (dünya koordinatı; yazılı tabelalar aynalanmasın)
+    const g = new THREE.Group();
+    g.name = 'founding-quay';
+    const x1 = -0.02, x0 = -spec.quayX + 0.05; // harita kenarından rıhtıma
+    const apron = new THREE.Mesh(GEO.box, mat(0xddd2b8, { rough: 0.95 }));
+    apron.position.set((x0 + x1) / 2, 0.006, cy); apron.scale.set(x1 - x0, 0.012, H);
+    apron.receiveShadow = true;
+    g.add(apron);
+    // taş döşeme derzleri (açık/koyu şeritler)
+    const seams: THREE.Matrix4[] = [];
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion();
+    for (let z = spec.z0 + 0.5; z < spec.z1; z += 1) seams.push(new THREE.Matrix4().compose(new THREE.Vector3((x0 + x1) / 2, 0.0135, z), q, new THREE.Vector3(x1 - x0 - 0.2, 0.002, 0.03)));
+    const sm = new THREE.InstancedMesh(GEO.box, mat(0xc4b89c), seams.length);
+    seams.forEach((mm, i) => sm.setMatrixAt(i, mm));
+    g.add(sm);
+    // rıhtım babaları
+    const bol: THREE.Matrix4[] = [];
+    for (let z = spec.z0 + 1; z < spec.z1; z += 2.2) bol.push(new THREE.Matrix4().compose(new THREE.Vector3(x0 + 0.25, 0.08, z), q, new THREE.Vector3(0.12, 0.16, 0.12)));
+    const bm = new THREE.InstancedMesh(GEO.cyl6, mat(0x2b3a44), bol.length);
+    bol.forEach((mm, i) => bm.setMatrixAt(i, mm));
+    g.add(bm);
+    // binalar: kuzey ve güney uçta Akdeniz evleri, ortada (yol çıkışının hizasında) pazar ve yük alanı
+    const ex = W.exitY + 0.5;
+    const spots: { z: number; kind: 'home' | 'market'; seed: number }[] = [];
+    for (let z = spec.z0 + 1.2; z < spec.z1 - 1; z += 2.1) {
+      if (Math.abs(z - ex) < 3.2) continue;
+      spots.push({ z, kind: 'home', seed: (this.map.seed ^ Math.round(z * 97)) >>> 0 });
+    }
+    spots.push({ z: ex - 2.6, kind: 'market', seed: 1 });
+    for (const sp of spots) {
+      const b = sp.kind === 'home' ? buildHomeMed(2, 2, 1 + (sp.seed % 2), 2, sp.seed) : buildMarketMed(2, 2, 0, 2);
+      b.position.set(-1.25, 0, sp.z);
+      b.rotation.y = -Math.PI / 2; // giriş denize (−x) bakar
+      b.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = this.decorDensity >= 0.7; o.receiveShadow = true; } });
+      g.add(b);
+    }
+    // yük alanı: konteyner, palet, sandık + küçük vinç
+    g.add(propInstances('container_a', [{ x: -3.6, z: ex + 1.4, rot: 0, scale: 1.1 }]));
+    g.add(propInstances('container_b', [{ x: -3.6, z: ex + 2.8, rot: 0, scale: 1.1 }, { x: -3.6, y: 0.42, z: ex + 2.1, rot: 0, scale: 1.1 }]));
+    g.add(propInstances('pallet', [{ x: -2.4, z: ex + 0.2, rot: 0.2, scale: 0.6 }, { x: -2.0, z: ex + 0.9, rot: 1.3, scale: 0.6 }]));
+    g.add(propInstances('crate', [{ x: -2.4, y: 0.08, z: ex + 0.2, rot: 0.2, scale: 0.35 }, { x: -4.6, z: ex - 0.6, rot: 0.6, scale: 0.4 }, { x: -4.4, z: ex - 1.1, rot: 0.1, scale: 0.35 }]));
+    const crane = mat(0xe2b33a);
+    const cz = ex + 2.1, cxx = x0 + 0.5;
+    for (const [lx, lz] of [[-0.35, -0.35], [0.35, -0.35], [-0.35, 0.35], [0.35, 0.35]]) {
+      const leg = new THREE.Mesh(GEO.box, crane); leg.position.set(cxx + lx, 1.0, cz + lz); leg.scale.set(0.09, 2.0, 0.09); leg.castShadow = true; g.add(leg);
+    }
+    const boom = new THREE.Mesh(GEO.box, crane); boom.position.set(cxx - 1.3, 2.05, cz); boom.scale.set(3.6, 0.14, 0.22); boom.castShadow = true; g.add(boom);
+    // demirli balıkçı tekneleri (rıhtım önünde)
+    g.add(propInstances('boat_fishing', [
+      { x: x0 - 0.9, y: SEA_LEVEL_Y - 0.02, z: spec.z0 + 2.5, rot: Math.PI / 2, scale: 0.75 },
+      { x: x0 - 0.9, y: SEA_LEVEL_Y - 0.02, z: spec.z1 - 3, rot: -Math.PI / 2, scale: 0.7 },
+    ]));
+    g.add(propInstances('boat_sail', [{ x: x0 - 1.4, y: SEA_LEVEL_Y - 0.02, z: cy + 4.5, rot: Math.PI / 2, scale: 0.9 }]));
+    // iskele lambaları
+    const lamps: { x: number; z: number; rot: number; scale: number }[] = [];
+    for (let z = spec.z0 + 2; z < spec.z1 - 1; z += 4) lamps.push({ x: x0 + 0.5, z, rot: 0, scale: 0.55 });
+    g.add(propInstances('lamp', lamps, 'near', false));
+    void m;
+    this.root.add(g);
+    for (let k = 0; k < 6; k++) this.waterSpots.push(new THREE.Vector3(x0 - 2 - (k % 3) * 1.5, -0.02, cy - 4 + Math.floor(k / 3) * 8));
   }
 
   setDepotStyle(style: DepotStyle, logo: T.Texture | null, sig: string) {
@@ -1404,7 +1513,9 @@ export class WorldRenderer {
           g = buildDepotModern(W, D, b.capacityLevel, this.companyColor, this.logo, (b.growth?.stage ?? 0) >= 1, rm, decal);
         } else {
           this.rampMats.delete(b.id);
-          g = buildDepot(W, D, b.capacityLevel, this.depotStyle ?? DEFAULT_DEPOT, this.logo, (b.growth?.stage ?? 0) >= 1);
+          // 3.24: kıyıdan başlayan şehirlerde varsayılan depo Akdeniz deposudur (ücretli "modern" görünüm aynen kalır)
+          g = this.westCoast && (!this.depotStyle || this.depotStyle === facadeById('standard')) ? buildDepotMed(W, D, b.capacityLevel, (b.growth?.stage ?? 0) >= 1)
+            : buildDepot(W, D, b.capacityLevel, this.depotStyle ?? DEFAULT_DEPOT, this.logo, (b.growth?.stage ?? 0) >= 1);
           depotYard(g, W, D, (this.depotStyle ?? DEFAULT_DEPOT).sign);
         }
       }
