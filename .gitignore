@@ -18,3 +18,4 @@ dist-desktop
 test-results/
 screenshots/
 __pycache__/
+teslim/
