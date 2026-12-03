@@ -60,3 +60,6 @@ kodla birlikte güncellenir. Bir bilgi zaten başka bir belgede varsa burada yal
 - SYS-HAVAKARA-327 · `src/sim/logistics.ts › airVsLand`; UI-15 `Operations.tsx › AirVsLand`. Test: `tests/regional327.test.ts` (kara→depo→hava aktarması, ara kayıt, tek ödeme).
 - UI-16 Liman: işlevsel zincir yok → açıkça "görsel" etiketi; ertelendi.
 - Kayıt: `docs/sprints/SP-D_3.27.0_BOLGESEL.md`, kanıt `docs/kanit/3.27.0/`.
+
+## 3.28.0 · Aşama E
+- QA-328-SES · `tests/atmosphere328.test.ts` (tek başlatma, askı birikimi, anında sessiz). Kanıt: `docs/kanit/3.28.0/E_grid.png`. Kayıt: `docs/sprints/SP-E_3.28.0_ATMOSFER.md`.
