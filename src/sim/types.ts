@@ -511,7 +511,8 @@ export interface GameState {
   tutorial: TutorialState;
   rngState: number;
   /** v3: satın alınmış arazi parselleri */
-  land: { owned: number[] };
+  /** 3.26: since = parselin satın alındığı andaki şehir ölçümü (önce/sonra kartı). Eski kayıtlarda yok. */
+  land: { owned: number[]; since?: Record<number, import('./neighborhood').CitySnap> };
   /** v3: oyuncunun yol düzenlemeleri (hücre → son yol türü; 0 = kaldırıldı). Harita seed'den üretilip bunlar uygulanır. */
   roadEdits: { i: number; k: 0 | 1 | 2 }[];
   /** v3: şehir kurma öğreticisi */

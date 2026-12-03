@@ -437,3 +437,4 @@
 .guide.corner :is(.toy-link, .toy-btn) { white-space: nowrap; }
 .guide.corner .toy-link { font-size: 12px; }
 .guide.corner .guide-actions .toy-btn { padding: 0 12px; font-size: 14px; }
+.guide.tucked .guide-bubble { display: none; } .guide.tucked .guide-coach { max-width: 80px; }

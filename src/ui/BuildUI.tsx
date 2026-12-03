@@ -11,9 +11,10 @@ import { vehicleName } from '../sim/fleet';
 import type { ReactNode } from 'react';
 import { BUILDS, CATALOG, FRESH, ROADS, TRAFFIC, type BuildDefId } from '../config/city';
 import { currentTask } from '../sim/chapter';
-import { money, t, tm } from '../i18n';
+import { money, t, tm, type TKey } from '../i18n';
 import { BUILD_TUTORIAL_STEPS, type BuildTab } from '../game/game';
 import { parcelInfo } from '../sim/city';
+import { parcelImpact } from '../sim/neighborhood';
 import { buildLock } from '../sim/services';
 import { useGame } from './context';
 import { DECOR_ITEMS, decorById } from '../config/cosmetics';
@@ -305,6 +306,7 @@ function LandBar() {
           <div><dt>{t('land.flags')}</dt><dd>{flags.length ? flags.join(' · ') : t('land.none')}</dd></div>
         </dl>
         {flags.length > 0 && <div className="hint">{t('land.flagsNote')}</div>}
+        {info.owned && !p.starter && <ParcelImpact id={p.id} />}
         {!info.owned && !info.can.ok && 'reason' in info.can && <div className="build-status bad"><X size={14} aria-hidden /> {tm(info.can.reason)}</div>}
       </div>
       <div className="build-actions">
@@ -482,4 +484,22 @@ function DecorBar() {
       <button aria-label={t('tool.cancel')} className="btn" onClick={() => game.setTool(null)} data-test="decor-done"><X size={18} /> <span className="lbl">{t('decor.done')}</span></button>
     </ToolFrame>
   );
+}
+
+/** 3.26 · Mahalle önce/şimdi: satın alma anındaki şehir ölçümü ile canlı değer; parselin kendi katkısı ayrı. */
+function ParcelImpact({ id }: { id: number }) {
+  const sim = useGame().sim, { before, now, here } = parcelImpact(sim, id);
+  const row = (k: string, b: number | null, n: number, fmt: (v: number) => string = String) => <tr key={k}>
+    <th scope="row">{t(`hood.${k}` as TKey)}</th><td>{b === null ? '—' : fmt(b)}</td><td>{fmt(n)}</td>
+    <td className={b === null || n === b ? '' : n > b ? 'pos' : 'neg'}>{b === null ? '' : `${n - b >= 0 ? '+' : ''}${fmt(n - b)}`}</td></tr>;
+  return <div className="hood-impact" data-test="parcel-impact">
+    <b>{t('hood.title')}</b>
+    <p className="small">{t('hood.here', { houses: here.houses, residents: here.residents, sites: here.sites, linked: here.linked, roads: here.connected })}</p>
+    <table><thead><tr><th /><th>{t('hood.before')}</th><th>{t('hood.now')}</th><th>Δ</th></tr></thead><tbody>
+      {row('pop', before?.pop ?? null, now.pop)}{row('houses', before?.houses ?? null, now.houses)}
+      {row('served', before?.served ?? null, now.served)}{row('tax', before?.tax ?? null, now.tax, v => money(v))}{row('cars', before?.cars ?? null, now.cars)}
+    </tbody></table>
+    {!before && <p className="small muted">{t('hood.noBefore')}</p>}
+    {here.houses + here.sites > 0 && here.linked < here.houses && <p className="small reason">{t('hood.unlinked')}</p>}
+  </div>;
 }

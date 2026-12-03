@@ -2043,6 +2043,17 @@ export const tr = {
   'site.actCrew': 'Durum: ekip çalışıyor.',
   'site.actOnboard': 'Durum: malzeme yolda — araçta {n} birim.',
   'site.actPickup': 'Durum: araç malzemeyi almaya gidiyor (araçta henüz yük yok).',
+  'hood.title': 'Mahalle: satın almadan önce / şimdi',
+  'hood.here': 'Bu parselde: {houses} ev ({residents} kişi), {sites} şantiye, depoya bağlı ev {linked}, bağlı yol {roads} hücre.',
+  'hood.before': 'Önce',
+  'hood.now': 'Şimdi',
+  'hood.pop': 'Şehir nüfusu',
+  'hood.houses': 'Ev',
+  'hood.served': 'Pazarı olan ev',
+  'hood.tax': 'Günlük vergi',
+  'hood.cars': 'Yoldaki sivil araç',
+  'hood.noBefore': 'Bu parsel 3.26\'dan önce alındı; satın alma anı ölçülmemiş.',
+  'hood.unlinked': 'Bazı evler depoya bağlı yolda değil: malzeme ve pazar ulaşamaz.',
 };
 
 export type Dict = Record<keyof typeof tr, string>;

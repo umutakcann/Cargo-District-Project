@@ -1,4 +1,5 @@
 import { firstDepotPending, suggestFoundingDepot } from './founding';
+import { dropParcelSnapshot, snapshotParcel } from './neighborhood';
 import { activeFlight } from './logistics';
 import { computeTraffic, congestionAt } from './traffic';
 import { PRODUCTS } from '../config/balance';
@@ -509,6 +510,7 @@ export function buyParcel(sim: Sim, id: number): Check {
   if (!info.can.ok) return info.can;
   sim.expense(info.price, 'land');
   sim.state.land.owned.push(id);
+  snapshotParcel(sim, id);
   recordUndo(sim, { kind: 'land', parcel: id, amount: info.price });
   sim.emit({ type: 'land_bought', parcel: id });
   sim.notify('success', msg('n.landBought', { amount: info.price }), `land-${id}`, 0);
@@ -961,6 +963,7 @@ export function undoLast(sim: Sim): Check {
     sim.invalidateRoutes();
   } else {
     sim.state.land.owned = sim.state.land.owned.filter((x) => x !== e.parcel);
+    dropParcelSnapshot(sim, e.parcel);
     sim.revertExpense(e.amount, 'land');
   }
   sim.notify('info', msg('n.undone'), 'undo', 0);

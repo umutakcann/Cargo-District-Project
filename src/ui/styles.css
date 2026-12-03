@@ -1460,3 +1460,11 @@ button.chip.on { background: rgba(42, 212, 196, 0.2); border-color: var(--signal
 @media (prefers-reduced-motion: reduce) { .trace-steps .ts-active i { animation: none; } }
 .depot-control small[data-test="dock-trace"] { display: block; opacity: .85; }
 .trace p.muted, .trace .muted { color: rgba(255,245,220,.82); }
+
+/* 3.26 mahalle önce/şimdi */
+.hood-impact { margin-top: 8px; padding: 10px; border-radius: 10px; background: #faf6ea; color: #122f40; }
+.hood-impact table { width: 100%; border-collapse: collapse; font-size: .85em; margin-top: 6px; }
+.hood-impact th, .hood-impact td { padding: 3px 4px; text-align: right; }
+.hood-impact th[scope=row] { text-align: left; font-weight: 600; }
+.hood-impact .pos { color: #1c7a4a; font-weight: 700; } .hood-impact .neg { color: #b23a2a; font-weight: 700; }
+.hood-impact .muted { color: #4a5b66; }

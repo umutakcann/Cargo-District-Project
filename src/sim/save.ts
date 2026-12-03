@@ -1,4 +1,5 @@
 import { emptyVentures, validVentures } from './ventures';
+import { sanitizeSince } from './neighborhood';
 import { validDepotWorks, isDepotSupply } from './depotWorks';
 import { emptyLogistics, normalizeLogistics } from './logistics';
 import { ensureGrowth } from './growth';
@@ -84,6 +85,7 @@ export function deserialize(json: string): LoadResult {
   state.layout = state.layout === 6 ? 6 : state.layout === 5 ? 5 : state.layout === 4 ? 4 : state.layout === 3 ? 3 : state.layout === 2 ? 2 : 1;
   const { map } = generateWorld(state.seed, state.layout);
   state.land ??= { owned: [] };
+  { const since = sanitizeSince(state.land.since); if (since) state.land.since = since; else delete state.land.since; }
   state.roadEdits = Array.isArray(state.roadEdits) ? state.roadEdits.filter((e) => Number.isInteger(e?.i) && (e.k === 0 || e.k === 1 || e.k === 2)) : [];
   state.buildTutorial ??= { step: 0, active: false, completed: false };
   state.lines = Array.isArray(state.lines) ? state.lines : [];

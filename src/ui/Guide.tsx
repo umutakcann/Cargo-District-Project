@@ -272,9 +272,15 @@ export function GuideCoach() {
   // 3.25: hedefsiz balon açık bir panelin (ör. Sözleşmeler) üstüne binmez; panelin sağındaki boşluğa daralır.
   const sheet = !hole && mode !== 'founding' && game.ui.panel !== 'none' ? document.querySelector('.sheet')?.getBoundingClientRect() : null;
   if (sheet && sheet.right < W * 0.75) { leftSide = false; coachMax = Math.max(200, W - sheet.right - 66 - 12); }
+  // 3.26: hedefsiz balon inşa/arazi kartıyla aynı yarıda durmaz (kart üstteyse balon alta, alttaysa üste).
+  const bar = !hole && mode !== 'founding' ? document.querySelector('.build-bar')?.getBoundingClientRect() : null;
+  let barSide: 'top' | 'bottom' | null = null;
+  if (bar && bar.height > 0) barSide = bar.top + bar.height / 2 < H / 2 ? 'bottom' : 'top';
+  // kart ekranın yarısından uzunsa iki yarı da dolu: balon gizlenir, yalnız ustabaşı köşede kalır (kart kapanınca döner)
+  const tucked = !!bar && bar.height > H * 0.55 && !blocking;
   const blocked = () => setNudge((n) => n + 1);
   return (
-    <div className={`guide ${mode === 'founding' ? 'corner' : view.top || forceTop ? 'top on-right' : leftSide ? 'on-left' : 'on-right'} ${reduced ? 'still' : ''} ${blocking ? 'blocking' : ''}`} aria-label={t('guide.aria')} data-test="guide">
+    <div className={`guide ${mode === 'founding' ? 'corner' : barSide ? (barSide === 'top' ? 'top on-right' : 'on-right') : view.top || forceTop ? 'top on-right' : leftSide ? 'on-left' : 'on-right'} ${reduced ? 'still' : ''} ${blocking ? 'blocking' : ''} ${tucked ? 'tucked' : ''}`} aria-label={t('guide.aria')} data-test="guide">
       {blocking && hole && (
         <>
           <div className="guide-dim" style={{ left: 0, top: 0, width: W, height: Math.max(0, hole.y) }} onPointerDown={blocked} />

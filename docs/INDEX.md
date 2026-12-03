@@ -49,3 +49,9 @@ kodla birlikte güncellenir. Bir bilgi zaten başka bir belgede varsa burada yal
 - BUG-325-01 · şantiyede araç boşken "malzeme yolda" → `siteInbound` + `siteActivityText`.
 - BUG-325-02 · rehber balonu açık panelin üstüne biniyordu → Guide.tsx panel boşluğu.
 - Kayıt: `docs/sprints/SP-B_3.25.0_YASAYAN_DEPO.md`, kanıt `docs/kanit/3.25.0/`.
+
+## 3.26.0 · Aşama C
+- SYS-MAHALLE-326 · `src/sim/neighborhood.ts` (cityMetrics, parcelMetrics, land.since). SAVE-326: isteğe bağlı `land.since`, sanitize + geri alma. Test: `tests/neighborhood326.test.ts`.
+- UI-06/18 · `BuildUI.tsx › ParcelImpact` (Arazi kartı).
+- BUG-326-01 · rehber balonu arazi kartıyla çakışma.
+- Kayıt: `docs/sprints/SP-C_3.26.0_BUYUYEN_SEHIR.md`, kanıt `docs/kanit/3.26.0/`.
