@@ -1895,10 +1895,10 @@ export const tr = {
   'ad.reward.offline': 'Çevrimdışı gelirin ikiye katlanır: {amount}.',
 
   // 3.8 rehber karakter (öğretici)
-  "guide.name": "Ned",
-  "guide.role": "Depo şefi",
+  "guide.name": 'Artie Sterling',
+  "guide.role": 'Lojistik Koordinatörü',
   "guide.aria": "Rehber",
-  "guide.intro1": "Hoş geldin! Ben Ned, Merkez Depo’nun şefiyim. Otuz yıldır bu şehirde yük taşıyorum.",
+  "guide.intro1": 'Merhaba patron! Ben Artie Sterling, lojistik koordinatörün. Bu şehirde her yük benim telsizimden geçer.',
   "guide.intro2": "Bu şehir taşımayla büyür: ürünler çiftlikten tesise, tesisten markete gider. Taşıma bizim işimiz, kazanç da bizim.",
   "guide.intro3": "İlk işi birlikte yapalım. Ben gösteririm, sen dokun.",
   "guide.start": "Başlayalım",
@@ -1969,7 +1969,7 @@ export const tr = {
   'card.tip.early': 'Hiç erken teslim bonusu alınmadı. Daha hızlı araç ya da yakın işler bonus getirir.',
   'card.tip.good': 'Sağlam bir gün: işler zamanında, giderler kontrol altında.',
   'r.vehicleArriving': 'Araç yolda, yaklaşık {s} sn sonra depoda olacak.',
-  'intro318.hello': 'Hoş geldin! Bir depo ve bir minibüsle başlıyoruz. Önce ilk müşterimizin yükünü teslim edelim.',
+  'intro318.hello': 'Merhaba patron, ben Artie. Bir depo ve bir minibüsle başlıyoruz. Önce ilk müşterimizin yükünü teslim edelim.',
   'intro318.business': 'Çiftlik hammadde sağlar; işleme tesisi ürün üretir; market teslimat bekler. Önce sözleşmeyi al, sonra minibüsünü görevlendir.',
   'intro318.start': 'Teslimatı izleyip kazancını göreceğiz. Ardından yol, ev ve kendi dağıtım ağını kuracağız. İstersen rehberi her an geçebilirsin.',
   'intro318.deliver': 'Minibüs yükü alıyor ve müşteriye götürüyor; kasadaki renkli plaka yükün türü. Depoya dönünce makbuz açılır.',
@@ -1985,7 +1985,7 @@ export const tr = {
   'intro318.costNote': 'Dönüş yolunda masraf artabilir. Günlük işletme giderleri bu özete dahil değildir; şirket hesabında ayrıca gösterilir.',
   'intro318.acceptTab': 'Yeni iş almak için Teklifler sekmesini açalım.',
   'intro318.flow': 'Depon filonun üssü. Çiftlik → işleme tesisi → market zincirinde sevkiyat yaparak gelir kazan. Yeni şirketler seviyenle açılır.',
-  'found319.hello': 'Hoş geldin! Bu kıyı parseli artık senin. İskelenin yanındaki boş araziden bir lojistik şehri kuracağız.',
+  'found319.hello': 'Hattayım patron, ben Artie Sterling, lojistik koordinatörün. Bu kıyı parseli artık senin: iskelenin yanındaki boş araziden bir liman kentinin lojistiğini kuracağız.',
   'found319.tour': 'Doğudaki çiftlik, işleme tesisi ve market ilk müşterilerin. Onlara giden bölge yolu arazinin kenarında bitiyor.',
   'found319.start': 'Üç adım: depoyu koy, bölge yoluna bağla, ilk yükü gönder. Kazandığın parayla sonraki yatırımı sen seçeceksin.',
   'found319.depot': 'İlk deponu iskelenin yanına koy. Giriş oku bölge yoluna baksın; onayla.',
@@ -2094,6 +2094,14 @@ export const tr = {
   'port.compare': 'Gemi: {units} birim, birim değeri ×{mul}.',
   'port.busy': 'İki kamyon zaten rıhtım yolunda; birinin varmasını bekle.',
   'port.kicker': 'Kıyı rıhtımı',
+  'guide.comms': 'Kargo Bölgesi · İletişim Merkezi',
+  'news.kicker': 'Telsiz',
+  'news.ok': 'Tamam',
+  'news.show': 'Göster',
+  'news.port': 'Patron, rıhtım bizi bekliyor! Depodan rıhtıma kamyonla yük indir; gemi tek seferde 60 birime kadar taşır. Liman sekmesinden açabiliriz.',
+  'news.air': 'Hava kargo yetkimiz çıktı. Depodan 20 birimlik acil yükleri uçakla gönderebiliriz; birim başına en kazançlı yol bu.',
+  'news.portFirst': 'İlk gemi döndü, ödeme kasada! Rıhtımda 60 birim birikirse gemi kendiliğinden kalkar.',
+  'news.airFirst': 'İlk uçak indi, ödeme geldi. Düzenli uçuş için Hava kargo\'da otomatik rota kurabilirsin.',
 };
 
 export type Dict = Record<keyof typeof tr, string>;

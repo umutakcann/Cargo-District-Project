@@ -1,4 +1,5 @@
 import { dispatchFromDepot, prioritizeDepotVehicle } from '../sim/depotControl';
+import { markNewsSeen, type NewsAction } from '../sim/narratorNews';
 import { firstSessionShield } from './adShield';
 import { foundingPhase, foundingConnected, foundingRoadExit } from '../sim/founding';
 import { deliveryIntroOn, startDeliveryIntro, tickDeliveryIntro } from '../sim/deliveryIntro';
@@ -2860,6 +2861,15 @@ export class Game {
   private captureCamStart() {
     const c = this.renderer?.cam;
     if (c) this.camStart = { x: c.target.x, z: c.target.z, zoom: c.zoom, yaw: c.yaw };
+  }
+  /** 3.31 anlatıcı haberi: kapat (bir kez görülür) ya da ilgili ekranı aç. */
+  newsDone(id: string, go: NewsAction = null) {
+    markNewsSeen(this.sim, id); this.sfx('tap');
+    if (go) {
+      const depotId = go === 'port' ? this.sim.state.port?.depotId ?? this.sim.ownedDepots()[0]?.id : this.sim.ownedDepots()[0]?.id;
+      if (depotId) { this.openOperations(depotId); this.operationsView(go); }
+    }
+    this.scheduleSave(true); this.bump();
   }
   focusFounding() {
     const phase = foundingPhase(this.sim);

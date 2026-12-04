@@ -71,3 +71,7 @@ kodla birlikte güncellenir. Bir bilgi zaten başka bir belgede varsa burada yal
 - SYS-LIMAN-330 · `src/sim/port.ts` (openPort, stageToQuay, sail, tickPort, sanitizePort); UI-16 `PortPanel.tsx` (Operasyonlar › Liman). Test: `tests/port330.test.ts`.
 - PERF-330 · düşük kalitede sade batı denizi (`worldRenderer.buildWestCoast › liteSeaGeometry`).
 - Kayıt: `docs/sprints/SP-G_3.30.0_LIMAN.md`, kanıt `docs/kanit/3.30.0/`.
+
+## 3.31.0 · Anlatıcı Artie Sterling
+- UI-NARRATOR-331 · `src/ui/Guide.tsx › Narrator, GuideIntro (comms-card), NewsCard`; SYS-NEWS-331 `src/sim/narratorNews.ts`. Test: `tests/narrator331.test.ts`.
+- Görseller: `src/assets/narrator/` (≈27 KB). Kayıt: `docs/sprints/SP-H_3.31.0_ANLATICI.md`, kanıt `docs/kanit/3.31.0/`.

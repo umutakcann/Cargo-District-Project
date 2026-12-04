@@ -447,3 +447,70 @@
 .hud.screen-game .objective .obj-go { min-height: 44px; min-width: 44px; }
 .hud.screen-game .objective .obj-main { min-height: 44px; }
 .guide .guide-actions .toy-link { min-height: 44px; display: inline-flex; align-items: center; }
+
+/* ===== 3.31 · Anlatıcı Artie Sterling: iletişim merkezi görünümü (panel #102C40, metin #FFF5DC, eylem #48E0CE) ===== */
+.narrator {
+  position: relative; flex: none; border-radius: 12px; overflow: hidden; align-self: flex-end;
+  background: linear-gradient(160deg, #1d4a66, #0c2233);
+  box-shadow: 0 0 0 2px #48e0ce, 0 0 12px rgba(72, 224, 206, 0.55), 0 6px 12px rgba(5, 18, 28, 0.45);
+}
+.narrator img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.narrator-signal { position: absolute; right: 4px; bottom: 4px; width: 9px; height: 9px; border-radius: 50%; background: #48e0ce; box-shadow: 0 0 0 2px #102c40; opacity: .5; }
+.narrator.speaking .narrator-signal { animation: narrator-signal 0.6s ease-in-out 6 alternate; }
+@keyframes narrator-signal { from { opacity: .35; } to { opacity: 1; box-shadow: 0 0 0 2px #102c40, 0 0 8px #48e0ce; } }
+
+.guide .guide-coach { gap: 8px; }
+.guide .guide-bubble {
+  color: #fff5dc; background: linear-gradient(180deg, rgba(23, 58, 82, 0.97), rgba(16, 44, 64, 0.97));
+  box-shadow: inset 0 0 0 1.5px rgba(72, 224, 206, 0.85), 0 0 14px rgba(72, 224, 206, 0.35), 0 8px 18px rgba(5, 18, 28, 0.45);
+  border-radius: 12px; margin-bottom: 0;
+}
+.guide .guide-bubble::after { display: none; }
+.guide .guide-name { color: #48e0ce; font: 800 15px/1.1 var(--toy-font); letter-spacing: .01em; }
+.guide .guide-name span { color: rgba(255, 245, 220, 0.72); }
+.guide .guide-bubble .toy-link { color: rgba(255, 245, 220, 0.8); min-height: 44px; }
+.guide .guide-bubble .toy-btn.primary, .comms-card .toy-btn.primary { background: #48e0ce; color: #0c2233; box-shadow: 0 3px 0 #1f8f84, 0 6px 12px rgba(5, 18, 28, 0.35); }
+.guide .guide-dots i { background: rgba(255, 245, 220, 0.25); }
+.guide .guide-dots i.on { background: #48e0ce; }
+.guide.corner .guide-bubble { margin: 0; }
+
+/* tanışma: iletişim kartı (yüklenen kart tasarımı, CSS ile; görsel yalnız portre ve bulanık liman) */
+.comms-card {
+  position: fixed; left: 50%; bottom: calc(12px + var(--sa-b)); transform: translateX(-50%); width: min(640px, 94vw);
+  max-height: calc(100vh - 24px - var(--sa-b) - var(--sa-t)); display: flex; flex-direction: column; overflow: hidden;
+  pointer-events: auto; border-radius: 14px; color: #fff5dc; background: #0e2738;
+  box-shadow: inset 0 0 0 2px #59d6f2, 0 0 22px rgba(89, 214, 242, 0.55), 0 14px 30px rgba(3, 12, 20, 0.6);
+  animation: guide-in 0.35s ease-out;
+}
+.comms-head { padding: 9px 16px 7px; font: 800 12.5px/1 var(--toy-font); letter-spacing: .08em; text-transform: uppercase; color: #59d6f2; border-bottom: 1px solid rgba(89, 214, 242, 0.25); }
+.comms-body { display: flex; min-height: 0; }
+.comms-portrait {
+  flex: 0 0 38%; position: relative; background-size: cover; background-position: center; min-height: 220px; max-height: 300px;
+  border-right: 1px solid rgba(89, 214, 242, 0.25);
+}
+.comms-portrait::after { content: ''; position: absolute; inset: auto 0 0 0; height: 32%; background: linear-gradient(transparent, rgba(14, 39, 56, 0.85)); }
+.comms-portrait img { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); height: 100%; width: auto; max-width: none; }
+.comms-talk { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 12px 16px 10px; min-width: 0; }
+.comms-id { display: flex; align-items: center; gap: 10px; }
+.comms-id strong { display: block; font: 800 18px/1.1 var(--toy-font); color: #48e0ce; }
+.comms-id small { display: block; font: 600 13px/1.2 var(--toy-text); color: rgba(255, 245, 220, 0.75); }
+.comms-card .guide-text { font: 600 16px/1.4 var(--toy-text); min-height: 4.2em; }
+.comms-card .toy-link { color: rgba(255, 245, 220, 0.8); min-height: 44px; }
+.comms-card .guide-dots i { background: rgba(255, 245, 220, 0.25); }
+.comms-card .guide-dots i.on { background: #48e0ce; }
+.comms-card .comms-id .narrator { display: none; }
+@media (max-height: 420px) {
+  .comms-portrait { min-height: 0; max-height: none; flex-basis: 34%; }
+  .comms-card { width: min(600px, 84vw); }
+  .comms-card .guide-text { font-size: 14.5px; min-height: 3.6em; }
+  .comms-head { padding: 7px 14px 5px; }
+  .comms-talk { padding: 8px 14px 6px; gap: 4px; }
+}
+@media (max-width: 520px) {
+  .comms-portrait { display: none; }
+  .comms-card .comms-id .narrator { display: block; }
+}
+.guide.still .comms-card { animation: none; }
+@media (prefers-reduced-motion: reduce) { .comms-card, .narrator.speaking .narrator-signal { animation: none !important; } }
+.guide .guide-bubble .toy-link, .comms-card .toy-link { min-width: 44px; }
+.guide.corner.news .guide-coach { max-width: min(440px, 56vw); }

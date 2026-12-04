@@ -6,6 +6,10 @@ import { TUTORIAL_STEPS } from '../game/game';
 import { CHAPTER1, currentTask, taskIndex } from '../sim/chapter';
 import { t, type TKey } from '../i18n';
 import { useGame } from './context';
+import artieBust from '../assets/narrator/artie-bust.webp';
+import artieHalf from '../assets/narrator/artie-half.webp';
+import commsCity from '../assets/narrator/comms-city.webp';
+import { pendingNews } from '../sim/narratorNews';
 
 /**
  * 3.8 Rehber karakterli öğretici: Ned (depo şefi; 3.11 öncesi adı Necmi Usta).
@@ -18,59 +22,17 @@ import { useGame } from './context';
  * - "Öğreticiyi geç" her an görünür. Hareketi azalt açıksa yazı animasyonu ve nabız yok.
  */
 
-/** Ned (rehber) — kodla çizilmiş karakter (görsel dosyası değil). Hafif titrek çizgi SVG süzgeciyle (el çizimi hissi). */
-export function Foreman({ mood = 'talk', speaking = false, size = 150 }: { mood?: 'talk' | 'happy'; speaking?: boolean; size?: number }) {
-  const ink = '#3b2a1a';
+/**
+ * 3.31 · Anlatıcı: Artie Sterling (lojistik koordinatörü). Önceki kodla çizilmiş Ned'in yerini alır.
+ * Görseller küçük WebP (büst 192 px ≈ 8 KB, bel üstü 336 px ≈ 17 KB, arka plan ≈ 2 KB); tek dosya HTML'e gömülür.
+ * Konuşurken ağız animasyonu yok (fotoğraf gerçekçi görsel): telsiz sinyali yanıp söner.
+ */
+export function Narrator({ speaking = false, size = 64 }: { speaking?: boolean; size?: number }) {
   return (
-    <svg className={`foreman ${speaking ? 'speaking' : ''}`} width={size} height={size * 1.15} viewBox="0 0 160 184" aria-hidden>
-      <defs>
-        <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" />
-          <feDisplacementMap in="SourceGraphic" scale="2.2" />
-        </filter>
-      </defs>
-      <g filter="url(#wobble)" stroke={ink} strokeWidth="3.2" strokeLinejoin="round" strokeLinecap="round">
-        {/* gövde: gömlek + turuncu yelek + reflektör şeritler */}
-        <path d="M22 184 C24 150 44 132 80 130 C116 132 136 150 138 184 Z" fill="#5d86b5" />
-        <path d="M34 184 C36 156 50 140 66 136 L74 184 Z" fill="#f08a2c" />
-        <path d="M126 184 C124 156 110 140 94 136 L86 184 Z" fill="#f08a2c" />
-        <path d="M38 160 L70 162 M37 172 L72 174 M122 160 L90 162 M123 172 L88 174" stroke="#f6f0d8" strokeWidth="4.5" />
-        <path d="M66 136 L80 150 L94 136" fill="none" />
-        {/* boyun */}
-        <path d="M68 116 L68 132 C74 138 86 138 92 132 L92 116 Z" fill="#e9b48c" />
-        {/* kulaklar */}
-        <ellipse cx="40" cy="84" rx="8" ry="11" fill="#efbf98" />
-        <ellipse cx="120" cy="84" rx="8" ry="11" fill="#efbf98" />
-        {/* yüz */}
-        <path d="M42 70 C42 46 58 36 80 36 C102 36 118 46 118 70 L118 92 C118 112 102 124 80 124 C58 124 42 112 42 92 Z" fill="#f2c6a0" />
-        {/* yanaklar */}
-        <circle cx="56" cy="96" r="7" fill="#ee9a8a" stroke="none" opacity="0.7" />
-        <circle cx="104" cy="96" r="7" fill="#ee9a8a" stroke="none" opacity="0.7" />
-        {/* kaşlar */}
-        <path d="M54 70 C60 64 68 64 72 68 M88 68 C92 64 100 64 106 70" fill="none" strokeWidth="4.5" stroke="#6b5a4c" />
-        {/* gözler */}
-        {mood === 'happy'
-          ? <path d="M58 82 C61 77 67 77 70 82 M90 82 C93 77 99 77 102 82" fill="none" strokeWidth="3.6" />
-          : <><ellipse cx="64" cy="81" rx="4" ry="5" fill={ink} stroke="none" /><ellipse cx="96" cy="81" rx="4" ry="5" fill={ink} stroke="none" /></>}
-        {/* burun */}
-        <path d="M80 84 C76 92 77 97 82 97" fill="none" />
-        {/* bıyık */}
-        <path d="M56 104 C62 96 74 96 80 101 C86 96 98 96 104 104 C98 110 88 108 80 104 C72 108 62 110 56 104 Z" fill="#8a7461" />
-        {/* ağız */}
-        <path className="mouth-open" d="M72 110 C74 118 86 118 88 110 Z" fill="#8f3b32" />
-        <path className="mouth-closed" d="M72 111 C76 115 84 115 88 111" fill="none" />
-        {/* baret */}
-        <path d="M38 62 C38 30 58 16 80 16 C102 16 122 30 122 62 Z" fill="#f4c430" />
-        <path d="M30 62 L130 62 C132 70 128 72 124 72 L36 72 C32 72 28 70 30 62 Z" fill="#e8b11f" />
-        <path d="M72 18 L72 60 M88 18 L88 60" fill="none" stroke="#c99512" strokeWidth="3" />
-        <rect x="70" y="40" width="20" height="12" rx="2" fill="#2f9e92" />
-        {/* pano */}
-        <path d="M102 150 L132 146 L136 182 L106 184 Z" fill="#c8945a" />
-        <path d="M108 156 L128 153 L131 178 L111 180 Z" fill="#fbf5e8" />
-        <path d="M113 162 L126 160 M113 168 L125 166 M114 174 L122 173" fill="none" strokeWidth="2" />
-        <rect x="113" y="143" width="12" height="7" rx="2" fill="#9aa3a8" />
-      </g>
-    </svg>
+    <div className={`narrator ${speaking ? 'speaking' : ''}`} style={{ width: size, height: size }} aria-hidden>
+      <img src={artieBust} alt="" width={size} height={size} decoding="async" draggable={false} />
+      <i className="narrator-signal" />
+    </div>
   );
 }
 
@@ -200,15 +162,20 @@ function GuideIntro() {
   return (
     <div className="guide guide-intro" role="dialog" aria-modal aria-label={t('guide.aria')} data-test="guide-intro">
       <div className="guide-dim full" />
-      <div className="guide-stage">
-        <Foreman size={190} speaking={!reduced} mood={last ? 'happy' : 'talk'} />
-        <div className="guide-bubble big">
-          <div className="guide-name">{t('guide.name')} <span>· {t('guide.role')}</span></div>
-          <Speech text={t(lines[i])} reduced={reduced} />
-          <div className="guide-actions">
-            <button className="toy-link" onClick={() => game.guideSkip()} data-test="guide-skip">{t('guide.skip')}</button>
-            <span className="guide-dots" aria-hidden>{lines.map((_, k) => <i key={k} className={k <= i ? 'on' : ''} />)}</span>
-            <button className="toy-btn primary" onClick={() => game.guideNext()} data-test="guide-next" autoFocus>{t(last ? 'guide.start' : 'guide.next')}</button>
+      <div className={`comms-card ${reduced ? '' : 'speaking'}`}>
+        <div className="comms-head">{t('guide.comms')}</div>
+        <div className="comms-body">
+          <div className="comms-portrait" style={{ backgroundImage: `url(${commsCity})` }}>
+            <img src={artieHalf} alt="" decoding="async" draggable={false} />
+          </div>
+          <div className="comms-talk">
+            <div className="comms-id"><Narrator size={44} speaking={!reduced} /><div><strong>{t('guide.name')}</strong><small>{t('guide.role')}</small></div></div>
+            <Speech text={t(lines[i])} reduced={reduced} />
+            <div className="guide-actions">
+              <button className="toy-link" onClick={() => game.guideSkip()} data-test="guide-skip">{t('guide.skip')}</button>
+              <span className="guide-dots" aria-hidden>{lines.map((_, k) => <i key={k} className={k <= i ? 'on' : ''} />)}</span>
+              <button className="toy-btn primary" onClick={() => game.guideNext()} data-test="guide-next" autoFocus>{t(last ? 'guide.start' : 'guide.next')}</button>
+            </div>
           </div>
         </div>
       </div>
@@ -222,6 +189,7 @@ export function GuideCoach() {
   const [nudge, setNudge] = useState(0);
   const viewRef = useRef<StepView | null>(null);
   const mode = guideOn(game);
+  const news = pendingNews(game.sim);
   const active = !!mode;
   const drawingRoad = game.ui.tool?.kind === 'road';
   const hidden = drawingRoad || !active || !!game.ui.modal || game.ui.overlay !== 'none' || game.sim.state.buildTutorial.active || game.ui.cards.length > 0 || !!game.ui.operations;
@@ -251,6 +219,8 @@ export function GuideCoach() {
   }, [view?.text, view?.selector]);
 
   if (!drawingRoad && active && game.ui.guideIntro != null && !game.ui.modal && game.ui.cards.length === 0) return <GuideIntro />;
+  // 3.31: yeni öğe haberi (kuruluş/öğretici dışında; panel, kart, işlem ekranı veya yol çizimi açıkken beklemede)
+  if (news && mode !== 'founding' && mode !== 'tutorial' && !drawingRoad && !game.ui.modal && game.ui.overlay === 'none' && game.ui.cards.length === 0 && !game.ui.operations && game.ui.panel === 'none' && !game.sim.state.buildTutorial.active) return <NewsCard id={news.id} text={t(news.text as TKey)} action={news.action} />;
   if (!view) return null;
   const reduced = !!game.settings?.reducedMotion;
   const W = window.innerWidth, H = window.innerHeight;
@@ -292,13 +262,34 @@ export function GuideCoach() {
       {hole && <div className="guide-ring" style={{ left: hole.x, top: hole.y, width: hole.w, height: hole.h }} aria-hidden />}
       {hole && <GuideArrow hole={hole} leftSide={leftSide} />}
       <div className={`guide-coach ${nudge ? 'nudge' : ''}`} key={nudge} style={coachMax ? { maxWidth: coachMax } : undefined}>
-        <Foreman size={104} speaking={!reduced} />
+        <Narrator size={60} speaking={!reduced} />
         <div className="guide-bubble">
           <div className="guide-name">{t('guide.name')} {view.count && <span>· {view.count}</span>}</div>
           <Speech text={nudge && blocking ? t('guide.blocked') : view.text} reduced={reduced} />
           <div className="guide-actions">
             <button className="toy-link" onClick={() => game.guideSkip()} data-test="guide-skip">{t('guide.skip')}</button>
             {mode === 'founding' && <button className="toy-btn primary" data-test="founding-focus" onClick={() => game.focusFounding()}>{t(foundingPhase(game.sim) === 'depot' ? 'found319.place' : 'found319.draw')}</button>}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** 3.31 · Artie'nin kısa haberi: köşede, oyunu durdurmaz; "Göster" ilgili işlem ekranını açar. */
+function NewsCard({ id, text, action }: { id: string; text: string; action: 'air' | 'port' | null }) {
+  const game = useGame();
+  const reduced = !!game.settings?.reducedMotion;
+  return (
+    <div className={`guide corner news ${reduced ? 'still' : ''}`} aria-label={t('guide.aria')} data-test="narrator-news">
+      <div className="guide-coach">
+        <Narrator size={60} speaking={!reduced} />
+        <div className="guide-bubble">
+          <div className="guide-name">{t('guide.name')} <span>· {t('news.kicker')}</span></div>
+          <Speech text={text} reduced={reduced} />
+          <div className="guide-actions">
+            <button className="toy-link" data-test="news-close" onClick={() => game.newsDone(id)}>{t('news.ok')}</button>
+            {action && <button className="toy-btn primary" data-test="news-go" onClick={() => game.newsDone(id, action)}>{t('news.show')}</button>}
           </div>
         </div>
       </div>
