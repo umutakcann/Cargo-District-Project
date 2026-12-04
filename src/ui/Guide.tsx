@@ -222,6 +222,8 @@ export function GuideCoach() {
   // 3.31: yeni öğe haberi (kuruluş/öğretici dışında; panel, kart, işlem ekranı veya yol çizimi açıkken beklemede)
   if (news && mode !== 'founding' && mode !== 'tutorial' && !drawingRoad && !game.ui.modal && game.ui.overlay === 'none' && game.ui.cards.length === 0 && !game.ui.operations && game.ui.panel === 'none' && !game.sim.state.buildTutorial.active) return <NewsCard id={news.id} text={t(news.text as TKey)} action={news.action} />;
   if (!view) return null;
+  // 3.33: tarla aracında bölüm görevinin yol/inşa talimatı tarla kartını örtmesin (görev kartı üstte görünmeye devam eder)
+  if (game.ui.tool?.kind === 'field') return null;
   const reduced = !!game.settings?.reducedMotion;
   const W = window.innerWidth, H = window.innerHeight;
   const pad = 6;
@@ -277,7 +279,7 @@ export function GuideCoach() {
 }
 
 /** 3.31 · Artie'nin kısa haberi: köşede, oyunu durdurmaz; "Göster" ilgili işlem ekranını açar. */
-function NewsCard({ id, text, action }: { id: string; text: string; action: 'air' | 'port' | null }) {
+function NewsCard({ id, text, action }: { id: string; text: string; action: import('../sim/narratorNews').NewsAction }) {
   const game = useGame();
   const reduced = !!game.settings?.reducedMotion;
   return (

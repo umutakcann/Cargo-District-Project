@@ -78,3 +78,6 @@ kodla birlikte güncellenir. Bir bilgi zaten başka bir belgede varsa burada yal
 
 ## 3.32.0 · Tarla ve arazi görünümü
 - VIS-TARLA-332 · `worldRenderer.fieldTone`, `FIELD_TONES`; çayır lekeleri, harita dışı tarlalar, park zemini. Kayıt: `docs/sprints/SP-I_3.32.0_TARLA.md`, kanıt `docs/kanit/3.32.0/`.
+
+## 3.33.0 · Oyuncu tarlaları
+- SYS-FIELD-333 · `src/sim/fields.ts` (plantField, tickFields, placeSampleField, stripAutoFields), çizim `src/render/fieldsView.ts`, UI `BuildUI.tsx › FieldBar` (İnşa › Tarım). Test: `tests/fields333.test.ts`. Kayıt: `docs/sprints/SP-J_3.33.0_TARLA_OYUNCU.md`, kanıt `docs/kanit/3.33.0/`.

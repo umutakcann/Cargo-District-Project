@@ -16,6 +16,8 @@ it('Artie stays quiet during founding and tutorial, then announces each new feat
   s.state.tutorial = { active: true, completed: false, step: 0 };
   expect(pendingNews(s)).toBeNull(); // ilk teslimat öğreticisi
   s.state.tutorial = { active: false, completed: true, step: 0 };
+  expect(pendingNews(s)?.id).toBe('fields'); // 3.33: oyuncu tarlalı şehirde önce tarlalar anlatılır
+  markNewsSeen(s, 'fields');
   expect(pendingNews(s)?.id).toBe('port');
   markNewsSeen(s, 'port'); markNewsSeen(s, 'port');
   expect(s.state.chapter.flags.filter(f => f === 'news:port')).toHaveLength(1);
@@ -33,6 +35,7 @@ it('level 1 cities get no feature news; non-coastal cities never hear about the 
   const s = Sim.newGameFounding(9);
   const p = suggestPlacement(s, 'depot')!; placeBuilding(s, 'depot', p.x, p.y, p.rot);
   s.state.chapter.flags.push('foundingConnected'); s.state.tutorial = { active: false, completed: true, step: 0 };
+  markNewsSeen(s, 'fields');
   expect(pendingNews(s)).toBeNull();
   s.state.progress.level = 2; s.state.chapter.flags = s.state.chapter.flags.filter(f => f !== 'coast324');
   expect(pendingNews(s)?.id).toBe('air');

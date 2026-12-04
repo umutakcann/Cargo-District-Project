@@ -2,6 +2,7 @@ import { emptyVentures } from './ventures';
 import { tickDepotWorks } from './depotWorks';
 import { emptyLogistics, tickLogistics } from './logistics';
 import { tickPort } from './port';
+import { PLAYER_FIELDS_FLAG, placeSampleField, stripAutoFields, tickFields } from './fields';
 import { emptyLooks } from './looks';
 import { ensureGrowth, grown } from './growth';
 import {
@@ -110,6 +111,7 @@ export class Sim {
     this.state = state;
     this.map = map;
     this.rng = new Rng(state.rngState);
+    stripAutoFields(state, map);
   }
 
   /** Eski başlangıç (2 araç, tam şehir görünür): eski dengeyi ölçen testler için. Yeni oyun Sim.newGame() küçük başlar. */
@@ -143,7 +145,11 @@ export class Sim {
     state.chapter.flags.push('founding319');
     // 3.24: yeni şehirler kıyıdan başlar (yalnız görsel kıyı/iskele; eski şehirlerde bayrak yok → değişmez)
     state.chapter.flags.push('coast324');
-    return new Sim(state, map);
+    // 3.33: tarlaları oyuncu kurar; haritada yalnız bir örnek tarla
+    state.chapter.flags.push(PLAYER_FIELDS_FLAG);
+    const sim = new Sim(state, map);
+    placeSampleField(sim);
+    return sim;
   }
 
   // ---------- zaman ----------
@@ -160,6 +166,7 @@ export class Sim {
     tickDepotWorks(this, dt);
     tickLogistics(this);
     tickPort(this);
+    tickFields(this);
     const curDay = Math.floor(s.time / SIM_SECONDS_PER_DAY);
     if (curDay > prevDay) dailyRollover(this);
     checkGoals(this);

@@ -56,6 +56,7 @@ export function tileBlockReason(sim: Sim, x: number, y: number, forRoad = false,
   if (t === 'road' && !forRoad) return 'r.onRoad';
   if (m.blocked[y * n + x]) return 'r.blockedTile';
   if (coveredBy(sim, x, y, ignoreId)) return 'r.overlap';
+  if (sim.state.fields?.some(f => x >= f.x && x < f.x + 3 && y >= f.y && y < f.y + 3)) return 'r.onField';
   // şehir merkezi kamu arazisidir: boş hücrelere yol yapılabilir; bina yalnızca arsalara (lot) veya kendi arazine
   const c = m.city;
   const inCity = x >= c.x0 && x <= c.x1 && y >= c.y0 && y <= c.y1;

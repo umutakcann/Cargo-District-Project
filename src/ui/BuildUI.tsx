@@ -1,7 +1,7 @@
 import { firstDepotPending } from '../sim/founding';
 import {
   ArrowUpCircle, Check, CornerDownRight, Eraser, Factory, Flame, GraduationCap, HeartPulse, House, Landmark, Lock, Map as MapIcon, Milestone,
-  RotateCw, Shield, Flower2, Move, Trash2, Hand, ShoppingBasket, Trees, Undo2, Warehouse, X, Ticket, Route, Truck, Recycle, Eye, EyeOff,
+  RotateCw, Shield, Flower2, Sprout, Move, Trash2, Hand, ShoppingBasket, Trees, Undo2, Warehouse, X, Ticket, Route, Truck, Recycle, Eye, EyeOff,
 } from './icons';
 import { PRODUCTS, VEHICLE_TYPES } from '../config/balance';
 import { productsBetween } from '../sim/lines';
@@ -19,6 +19,7 @@ import { buildLock } from '../sim/services';
 import { useGame } from './context';
 import { DECOR_ITEMS, decorById } from '../config/cosmetics';
 import { decorPreview } from '../render/preview';
+import { CROPS, CROP_IDS, fieldAccess, fieldEta, fieldStage, harvestProgress, harvestWait } from '../sim/fields';
 
 export const BUILD_ICON: Record<BuildDefId, ReactNode> = {
   house: <House size={22} aria-hidden />,
@@ -43,6 +44,7 @@ export function BuildUI() {
   if (tool.kind === 'land') return <LandBar />;
   if (tool.kind === 'line') return <LineBar />;
   if (tool.kind === 'decor') return <DecorBar />;
+  if (tool.kind === 'field') return <FieldBar />;
   return <RoadBar />;
 }
 
@@ -55,6 +57,7 @@ function BuildMenu() {
     { id: 'homes', label: t('build.tab.homes'), icon: <House size={16} aria-hidden /> },
     { id: 'services', label: t('build.tab.services'), icon: <Trees size={16} aria-hidden /> },
     { id: 'logistics', label: t('build.tab.logistics'), icon: <Factory size={16} aria-hidden /> },
+    { id: 'farm', label: t('field.tab'), icon: <Sprout size={16} aria-hidden /> },
     { id: 'land', label: t('build.tab.land'), icon: <MapIcon size={16} aria-hidden /> },
     { id: 'decor', label: t('build.tab.decor'), icon: <Flower2 size={16} aria-hidden /> },
   ];
@@ -483,6 +486,59 @@ function DecorBar() {
       {!sel && item && <button className="btn" onClick={() => { tool.rot = (tool.rot + 1) % 4; game.bump(); }}><RotateCw size={18} /> <span className="lbl">{t('decor.rotate')}</span></button>}
       <button aria-label={t('tool.cancel')} className="btn" onClick={() => game.setTool(null)} data-test="decor-done"><X size={18} /> <span className="lbl">{t('decor.done')}</span></button>
     </ToolFrame>
+  );
+}
+
+/** 3.33 · Tarla aracı: ürün seç → haritada köşeye dokun (3×3 önizleme) → Ek. Mevcut tarlaya dokununca kartı açılır. */
+function FieldBar() {
+  const game = useGame(), sim = game.sim, tool = game.ui.tool;
+  if (tool?.kind !== 'field') return null;
+  const now = sim.state.time;
+  const sel = tool.selected ? sim.state.fields?.find((f) => f.id === tool.selected) ?? null : null;
+  const why = game.fieldPreviewReason();
+  const noAccess = tool.at && !why && !fieldAccess(sim, tool.at);
+  let status: ReactNode = null, tone: 'ok' | 'bad' | 'warn' | '' = '';
+  if (tool.note) { status = tm(tool.note); tone = 'bad'; }
+  else if (sel) status = null;
+  else if (!tool.crop) status = t('field.hint');
+  else if (!tool.at) status = t('field.pick');
+  else if (why) { status = tm(why); tone = 'bad'; }
+  else if (noAccess) { status = t('field.noRoad'); tone = 'warn'; }
+  else { status = `${t(`crop.${tool.crop}` as TKey)} · ${money(CROPS[tool.crop].cost)}`; tone = 'ok'; }
+  return (
+    <div className="build-bar field-bar" role="region" aria-label={t('field.title')} data-test="field-bar">
+      <TutStrip />
+      <div className="build-info">
+        <div className="build-title"><Sprout size={18} aria-hidden /> {sel ? <>{t(`crop.${sel.crop}` as TKey)}{sel.sample && <span className="badge">{t('field.sample')}</span>}</> : t('field.title')}</div>
+        {!sel && <div className="field-crops" role="radiogroup" aria-label={t('field.title')}>
+          {CROP_IDS.map((c) => {
+            const d = CROPS[c], locked = sim.level < d.unlockLevel;
+            return <button key={c} role="radio" aria-checked={tool.crop === c} disabled={locked} className={`field-crop ${tool.crop === c ? 'active' : ''}`} onClick={() => game.fieldAction('crop', c)} data-test={`crop-${c}`}>
+              <b>{locked && <Lock size={14} aria-hidden />} {t(`crop.${c}` as TKey)}</b>
+              <span>{locked ? t('build.locked', { level: d.unlockLevel }) : `${money(d.cost)} · ${d.yield}`}</span>
+            </button>;
+          })}
+        </div>}
+        {sel && (() => {
+          const st = fieldStage(sel, now), p = harvestProgress(sel, now), w = harvestWait(sim, sel), d = CROPS[sel.crop];
+          const line = sel.haul ? t('field.hauling', { s: Math.max(0, Math.ceil(sel.haul.duration - now + sel.haul.startedAt)) })
+            : p != null ? t('field.harvesting', { p: Math.round(p * 100) })
+            : st >= 3 && w ? tm(w)
+            : st >= 3 ? t('field.ready') : t('field.eta', { s: Math.ceil(fieldEta(sel, now)) });
+          return <dl className="facts field-facts" data-test="field-card">
+            <div><dt>{t(`stage.${st}` as TKey)}</dt><dd data-test="field-line">{line}</dd></div>
+            <div><dt>{t('field.harvests', { n: sel.harvests })}</dt><dd>{t('field.yield', { units: d.yield, min: ((d.stageSec * 3 + 18) / 60).toFixed(1), seed: money(d.seed) })}</dd></div>
+          </dl>;
+        })()}
+        {status && <div className={`build-status ${tone}`} data-test="build-status">{status}</div>}
+        {sel && <div className="hint">{t('field.removeNote')}</div>}
+      </div>
+      <div className="build-actions">
+        {sel && <button className="btn danger" onClick={() => game.fieldAction('remove')} data-test="field-remove"><Trash2 size={18} /> <span className="lbl">{t('field.remove')}</span></button>}
+        {!sel && tool.at && tool.crop && <button className="btn primary" disabled={!!why} onClick={() => game.fieldAction('plant')} data-test="field-plant"><Check size={18} /> <span className="lbl">{t('field.plant')} · {money(CROPS[tool.crop].cost)}</span></button>}
+        <button aria-label={t('tool.cancel')} className="btn" onClick={() => (sel || tool.at) ? game.fieldAction('deselect') : game.setBuildTab('homes')} data-test="field-done"><X size={18} /> <span className="lbl">{t('tool.cancel')}</span></button>
+      </div>
+    </div>
   );
 }
 

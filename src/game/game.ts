@@ -50,6 +50,7 @@ import { PRODUCTS } from '../config/balance';
 import { buyVehicle, sellVehicle, sendHome } from '../sim/fleet';
 import { COLLECTIONS, applyLivery, applyTheme, decorAt, eligible, moveDecor, onPlaced, placeDecor, pruneDecor, removeDecor, renderLivery, renderLook, rotateDecor, setThemeDefault, type CosmeticsHost, type LookPreview, type ThemeId } from './cosmetics';
 import { decorAllowed } from '../sim/looks';
+import { FIELD_SIZE, fieldAt, fieldPlaceReason, plantField, removeField, type CropId } from '../sim/fields';
 import { buildingActions, hasActionMenu, type ActionId } from './actions';
 import { cancelHouseUpgrade, startHouseUpgrade } from '../sim/upgrade';
 import { Sim } from '../sim/sim';
@@ -113,9 +114,11 @@ export type BuildTool =
   /** v1.8: haritada dokunarak dağıtım hattı (kaynak → hedef) */
   | { kind: 'line'; sourceId: string | null; destId: string | null; product: CargoId | null; vehicleId: string | null; backhaul: boolean; note: Msg | null }
   /** v1.9: dekor yerleştir / seç / taşı / döndür / kaldır (yalnızca görsel) */
-  | { kind: 'decor'; item: string | null; rot: number; selected: string | null; moving: boolean; note: Msg | null };
+  | { kind: 'decor'; item: string | null; rot: number; selected: string | null; moving: boolean; note: Msg | null }
+  /** 3.33: oyuncu tarlası (3×3). İlk dokunuş önizler, "Ek" onaylar; mevcut tarlaya dokunmak onu seçer. */
+  | { kind: 'field'; crop: CropId | null; at: Point | null; selected: string | null; note: Msg | null };
 
-export type BuildTab = 'roads' | 'homes' | 'services' | 'logistics' | 'land' | 'decor';
+export type BuildTab = 'roads' | 'homes' | 'services' | 'logistics' | 'farm' | 'land' | 'decor';
 /** Yerleştirme önizlemesinde hizmet kapsamı */
 export interface CoverageInfo { houses: number; range: number; access: 'road' | 'walk' }
 
@@ -364,6 +367,64 @@ export class Game {
     this.setMode('build');
     this.ui.buildTab = 'decor';
     this.setTool({ kind: 'decor', item, rot: 0, selected: null, moving: false, note: null });
+  }
+  // 3.33 · tarla aracı
+  startField(crop: CropId | null) {
+    this.setMode('build');
+    this.ui.buildTab = 'farm';
+    this.setTool({ kind: 'field', crop, at: null, selected: null, note: null });
+  }
+  private fieldBlock = (x: number, y: number) => tileBlockReason(this.sim, x, y);
+  /** Önizleme sebebi (yol bitişiği yalnız uyarı: tarla yolsuz da büyür ama hasat bekler). */
+  fieldPreviewReason() {
+    const tool = this.ui.tool;
+    if (tool?.kind !== 'field' || !tool.crop || !tool.at) return null;
+    return fieldPlaceReason(this.sim, tool.crop, tool.at.x, tool.at.y, this.fieldBlock);
+  }
+  private fieldTap(t: Point) {
+    const tool = this.ui.tool;
+    if (tool?.kind !== 'field') return;
+    tool.note = null;
+    const hit = fieldAt(this.sim, t.x, t.y);
+    if (hit) { tool.selected = hit.id; tool.at = null; this.sfx('tap'); }
+    else if (tool.crop) {
+      const n = this.sim.map.size;
+      tool.at = { x: Math.max(0, Math.min(n - FIELD_SIZE, t.x - 1)), y: Math.max(0, Math.min(n - FIELD_SIZE, t.y - 1)) };
+      tool.selected = null; this.sfx('tap');
+    } else tool.selected = null;
+    this.refreshFieldMarks();
+    this.bump();
+  }
+  fieldAction(a: 'plant' | 'remove' | 'deselect' | 'crop', crop?: CropId) {
+    const tool = this.ui.tool;
+    if (tool?.kind !== 'field') return;
+    tool.note = null;
+    if (a === 'crop' && crop) { tool.crop = crop; tool.selected = null; }
+    else if (a === 'plant' && tool.crop && tool.at) {
+      const r = plantField(this.sim, tool.crop, tool.at.x, tool.at.y, this.fieldBlock);
+      if (!r.ok) tool.note = r.reason ?? null;
+      else { tool.at = null; tool.selected = r.id ?? null; this.sfx('build'); this.haptic('light'); this.scheduleSave(true); }
+    } else if (a === 'remove' && tool.selected) { removeField(this.sim, tool.selected); tool.selected = null; this.scheduleSave(true); }
+    else { tool.selected = null; tool.at = null; }
+    this.refreshFieldMarks();
+    this.bump();
+  }
+  private refreshFieldMarks() {
+    const tool = this.ui.tool;
+    if (!this.renderer) return;
+    if (tool?.kind !== 'field') { this.renderer.setMarks(null); return; }
+    const marks: { x: number; y: number; color: number; s?: number; h?: number }[] = [];
+    if (tool.at && tool.crop) {
+      for (let dy = 0; dy < FIELD_SIZE; dy++) for (let dx = 0; dx < FIELD_SIZE; dx++) {
+        const x = tool.at.x + dx, y = tool.at.y + dy;
+        const bad = !!fieldAt(this.sim, x, y) || !!this.fieldBlock(x, y);
+        marks.push({ x, y, color: bad ? 0xe0483c : 0x3cc46a, s: 0.92, h: 0.04 });
+      }
+    } else if (tool.selected) {
+      const f = this.sim.state.fields?.find((q) => q.id === tool.selected);
+      if (f) for (let dy = 0; dy < FIELD_SIZE; dy++) for (let dx = 0; dx < FIELD_SIZE; dx++) marks.push({ x: f.x + dx, y: f.y + dy, color: 0xffc531, s: 0.95, h: 0.04 });
+    }
+    this.renderer.setMarks(marks.length ? marks : null);
   }
   private decorTap(t: Point) {
     const tool = this.ui.tool;
@@ -1760,7 +1821,8 @@ export class Game {
   setBuildTab(tab: BuildTab) {
     this.ui.buildTab = tab;
     if (tab === 'land') this.setTool({ kind: 'land', selected: null });
-    else if (this.ui.tool?.kind === 'land') this.setTool(null); // arazi kartını kapat → menüye dön
+    else if (tab === 'farm') this.startField(null);
+    else if (this.ui.tool?.kind === 'land' || this.ui.tool?.kind === 'field') this.setTool(null); // arazi kartını kapat → menüye dön
     else this.bump();
   }
 
@@ -1911,6 +1973,7 @@ export class Game {
     if (!tool) return;
     if (tool.kind === 'line') return this.lineTap(t);
     if (tool.kind === 'decor') return this.decorTap(t);
+    if (tool.kind === 'field') return this.fieldTap(t);
     if (tool.kind === 'land') {
       const p = this.sim.map.parcelOf[t.y * this.sim.map.size + t.x];
       tool.selected = p >= 0 ? p : null;
@@ -2865,7 +2928,12 @@ export class Game {
   /** 3.31 anlatıcı haberi: kapat (bir kez görülür) ya da ilgili ekranı aç. */
   newsDone(id: string, go: NewsAction = null) {
     markNewsSeen(this.sim, id); this.sfx('tap');
-    if (go) {
+    if (go === 'farm') {
+      const f = this.sim.state.fields?.find((q) => q.sample) ?? this.sim.state.fields?.[0];
+      this.startField('wheat');
+      const tool = this.ui.tool;
+      if (f && tool?.kind === 'field') { tool.selected = f.id; this.refreshFieldMarks(); this.renderer?.cam.focus(f.x + 1.5, f.y + 1.5); }
+    } else if (go) {
       const depotId = go === 'port' ? this.sim.state.port?.depotId ?? this.sim.ownedDepots()[0]?.id : this.sim.ownedDepots()[0]?.id;
       if (depotId) { this.openOperations(depotId); this.operationsView(go); }
     }

@@ -1,5 +1,6 @@
 import { foundingPhase, foundingRoadExit } from '../sim/founding';
 import { quayTotal, shipPhase } from '../sim/port';
+import { FieldsView } from './fieldsView';
 import { cityLifeRoads, cityLifeDemand } from '../sim/cityLife';
 import { depotWorkProgress } from '../sim/depotWorks';
 import * as THREE from 'three';
@@ -174,6 +175,8 @@ export class GameRenderer {
   /** Şehir hayatı hız çarpanı: simülasyon duraklatılınca 0 (oyun belirler) */
   ambientRate = 1;
   private operations: OperationsScene | null = null;
+  /** 3.33 oyuncu tarlaları */
+  readonly fieldsView = new FieldsView(() => this.opts.quality.decorDensity < 0.5);
   operationsTarget: {id:string;view:'warehouse'|'air'} | null = null;
   setOperations(target: {id:string;view:'warehouse'|'air'} | null) {
     const entering=target && (!this.operationsTarget || target.id!==this.operationsTarget.id);
@@ -261,7 +264,7 @@ export class GameRenderer {
     sc.left = -36; sc.right = 36; sc.top = 36; sc.bottom = -36; sc.near = 1; sc.far = 120;
     this.sun.shadow.bias = -0.0004;
     this.sun.shadow.normalBias = 0.03;
-    this.scene.add(hemi, this.sun, this.sun.target, this.vehicleRoot);
+    this.scene.add(hemi, this.sun, this.sun.target, this.vehicleRoot, this.fieldsView.group);
 
     const accent = 0xffc531;
     // v2.0 seçim: binanın çevresinde ince turkuaz çerçeve (zeminde dört ince şerit) + hafif dolgu; 3B kutu yok
@@ -1277,6 +1280,7 @@ export class GameRenderer {
     // 3.4 kıyı: tekneler ve fener ışığı su saatine bağlı (duraklatmada durur, azaltılmış harekette donar)
     this.world.coast?.update(this.world.water.waveTime.value, this.nightLevel);
     this.world.coastWest?.update(this.world.water.waveTime.value, this.nightLevel);
+    this.fieldsView.update(this.sim.state.fields ?? [], this.sim.state.time);
     if (this.world.portShip) { const ps = this.sim.state.port; const sp = shipPhase(this.sim); this.world.updatePort(!!ps, sp.phase, sp.t, ps ? quayTotal(ps) : 0); }
     this.world.water.seaU.cdSunDir.value.copy(this.sun.position).sub(this.sun.target.position).normalize();
     if (this.ripples) {

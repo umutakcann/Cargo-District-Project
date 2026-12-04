@@ -514,3 +514,18 @@
 @media (prefers-reduced-motion: reduce) { .comms-card, .narrator.speaking .narrator-signal { animation: none !important; } }
 .guide .guide-bubble .toy-link, .comms-card .toy-link { min-width: 44px; }
 .guide.corner.news .guide-coach { max-width: min(440px, 56vw); }
+
+/* 3.33 · tarla aracı */
+.field-bar .field-crops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0}
+.field-bar .field-crop{min-height:48px;min-width:44px;padding:6px 8px;border-radius:12px;border:2px solid rgba(255,245,220,.18);background:#102C40;color:#FFF5DC;text-align:left;display:flex;flex-direction:column;gap:2px;font:inherit}
+.field-bar .field-crop b{font-size:14px;display:flex;align-items:center;gap:4px}
+.field-bar .field-crop span{font-size:12px;opacity:.85}
+.field-bar .field-crop.active{border-color:#48E0CE;box-shadow:0 0 0 2px rgba(72,224,206,.35) inset}
+.field-bar .field-crop:disabled{opacity:.55}
+.field-bar .field-facts{margin:4px 0}
+.field-bar .badge{margin-left:6px}
+@media (min-width:900px){.field-bar .field-crops{grid-template-columns:repeat(4,minmax(0,1fr))}}
+html[data-orientation='portrait'] .build-bar.field-bar { flex-wrap: wrap; }
+html[data-orientation='portrait'] .build-bar.field-bar .build-info { flex: 1 1 100%; min-width: 0; }
+html[data-orientation='portrait'] .build-bar.field-bar .build-actions { flex: 1 1 100%; justify-content: stretch; }
+html[data-orientation='portrait'] .build-bar.field-bar .build-actions .btn { flex: 1 1 0; min-height: 48px; }

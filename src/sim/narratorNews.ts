@@ -6,7 +6,7 @@
 import type { Sim } from './sim';
 import { foundingPhase } from './founding';
 
-export type NewsAction = 'air' | 'port' | null;
+export type NewsAction = 'air' | 'port' | 'farm' | null;
 export interface NewsItem { id: string; text: string; action: NewsAction }
 
 const coastal = (s: Sim) => s.state.chapter.flags.includes('coast324');
@@ -14,6 +14,8 @@ const depots = (s: Sim) => s.state.buildings.filter(b => b.kind === 'depot' && b
 
 /** Sıra önemlidir: aynı anda birden çok koşul doğarsa önce listedeki anlatılır. */
 const NEWS: { id: string; action: NewsAction; when: (s: Sim) => boolean }[] = [
+  // 3.33: oyuncu tarlalı şehirde kuruluş biter bitmez (ilk depo + yol) tarlaları Artie anlatır
+  { id: 'fields', action: 'farm', when: s => s.state.chapter.flags.includes('fields333') },
   { id: 'port', action: 'port', when: s => coastal(s) && s.level >= 2 && !s.state.port && depots(s).length > 0 },
   { id: 'air', action: 'air', when: s => s.level >= 2 && depots(s).length > 0 && !depots(s).some(b => b.airLink) },
   { id: 'portFirst', action: 'port', when: s => (s.state.port?.voyages ?? 0) >= 1 },
