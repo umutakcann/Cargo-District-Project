@@ -2,6 +2,7 @@ import { emptyVentures, validVentures } from './ventures';
 import { sanitizeSince } from './neighborhood';
 import { validDepotWorks, isDepotSupply } from './depotWorks';
 import { emptyLogistics, normalizeLogistics } from './logistics';
+import { sanitizePort } from './port';
 import { ensureGrowth } from './growth';
 import { CONTRACTS, CITY_OFFSET, GOALS, LEVEL_XP, MAX_LEVEL, VEHICLE_TYPES, type GoalId } from '../config/balance';
 import { CITY } from '../config/city';
@@ -116,6 +117,7 @@ export function deserialize(json: string): LoadResult {
   if(!state.buildings.every(validDepotWorks)) return {ok:false,error:'corrupt'};
   const repairs = repair(state);
   normalizeLogistics(state);
+  sanitizePort(state);
   ensureGrowth(state.buildings); // eski kayıtlar: büyüyebilir işletmeler sıfır ilerlemeyle eklenir
   return { ok: true, sim: new Sim(state, map), savedAt: file.savedAt ?? '', migratedFrom, repairs };
 }

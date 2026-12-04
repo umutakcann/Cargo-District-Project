@@ -487,6 +487,8 @@ export interface Progress {
 
 export interface GameState {
   logistics?: import('./logistics').LogisticsState;
+  /** 3.30 liman zinciri (isteğe bağlı; yalnız kıyı şehirlerinde açılır). */
+  port?: import('./port').PortState;
   version: number;
   seed: number;
   /** v2.0: şehir dekor düzeni. Eski kayıtlar 1 (aynı dünya), yeni oyunlar 2. Oyuncunun yolları/binaları etkilenmez. */

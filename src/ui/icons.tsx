@@ -93,6 +93,7 @@ export const Save = make('Save');
 export const Settings = make('Settings');
 export const Shield = make('Shield');
 export const ShieldCheck = make('ShieldCheck');
+export const Ship = make('Ship');
 export const ShoppingBag = make('ShoppingBag');
 export const ShoppingBasket = make('ShoppingBasket');
 export const Smartphone = make('Smartphone');

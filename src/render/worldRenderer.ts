@@ -12,7 +12,7 @@ import type { PlacedDecor } from '../sim/types';
 import { waterSet, type WaterSet } from './water';
 import { layoutParking, splitByTiles, type ParkingLayout, type Rect } from './parkingLots';
 import { CAR_LENGTH_RATIO, CAR_MODELS, carGeometry, carMaterial } from './importedCars';
-import { propGeometry, propInstances, propMaterial } from './importedProps';
+import { propGeometry, propInstances, propMaterial, propMesh } from './importedProps';
 import { Coast, SEA_LEVEL, shoreX, type CoastSpec } from './coast';
 import { seaUniforms } from './seaShader';
 import { buildDepotMed } from './depotMed';
@@ -32,6 +32,8 @@ export class WorldRenderer {
   coast: Coast | null = null;
   /** 3.24 kuruluş kıyısı (başlangıç parselinin batısı; aynalı kıyı, yalnız görsel) */
   coastWest: Coast | null = null;
+  /** 3.30 liman gemisi (yalnız kıyı şehri; liman açılınca görünür) ve rıhtımdaki yük yığını */
+  portShip: { ship: THREE.Object3D; cargo: THREE.InstancedMesh; x: number; z: number } | null = null;
   root = new THREE.Group();
   buildingGroups = new Map<string, THREE.Group>();
   private buildingSig = new Map<string, string>();
@@ -1302,9 +1304,12 @@ export class WorldRenderer {
     u.cdShoreX.value = spec.quayX;
     u.cdQuay.value.set(spec.quayX, spec.z0, spec.z1);
     u.cdMirror.value.set(0, -1);
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(SW, SH, 1, Math.round(SH * 2)), this.water.makeSea(u));
+    // 3.30 PERF-324-01: düşük kalitede analitik deniz gölgelendiricisi yerine sade, dalgasız renk geçişi (yalnız görsel).
+    const lite = this.decorDensity < 0.5;
+    const sea = new THREE.Mesh(lite ? liteSeaGeometry(SW, SH) : new THREE.PlaneGeometry(SW, SH, 1, Math.round(SH * 2)),
+      lite ? new THREE.MeshLambertMaterial({ vertexColors: true }) : this.water.makeSea(u));
     sea.rotation.x = -Math.PI / 2;
-    sea.position.set(spec.quayX - 6 + SW / 2, SEA_LEVEL_Y, (zMin + zMax) / 2);
+    sea.position.set((lite ? spec.quayX : spec.quayX - 6) + SW / 2, SEA_LEVEL_Y, (zMin + zMax) / 2);
     sea.receiveShadow = true;
     sea.name = 'sea-west';
     mg.add(sea);
@@ -1381,6 +1386,15 @@ export class WorldRenderer {
       { x: x0 - 0.9, y: SEA_LEVEL_Y - 0.02, z: spec.z1 - 3, rot: -Math.PI / 2, scale: 0.7 },
     ]));
     g.add(propInstances('boat_sail', [{ x: x0 - 1.4, y: SEA_LEVEL_Y - 0.02, z: cy + 4.5, rot: Math.PI / 2, scale: 0.9 }]));
+    // 3.30 liman gemisi: rıhtımda yanaşık durur, seferde batıya açılır (konum renderer'da sim'den güncellenir)
+    {
+      const shipZ = cy - 3.2, shipX = x0 - 2.1;
+      const ship = propMesh('ship_cargo', 5.6, shipX, SEA_LEVEL_Y - 0.03, shipZ, Math.PI / 2);
+      ship.name = 'port-ship'; ship.visible = false; g.add(ship);
+      const cargo = new THREE.InstancedMesh(GEO.box, mat(0xd2603a, { rough: 0.8 }), 12);
+      cargo.name = 'port-quay-cargo'; cargo.count = 0; cargo.frustumCulled = false; cargo.castShadow = true; g.add(cargo);
+      this.portShip = { ship, cargo, x: shipX, z: shipZ };
+    }
     // iskele lambaları
     const lamps: { x: number; z: number; rot: number; scale: number }[] = [];
     for (let z = spec.z0 + 2; z < spec.z1 - 1; z += 4) lamps.push({ x: x0 + 0.5, z, rot: 0, scale: 0.55 });
@@ -1388,6 +1402,22 @@ export class WorldRenderer {
     void m;
     this.root.add(g);
     for (let k = 0; k < 6; k++) this.waterSpots.push(new THREE.Vector3(x0 - 2 - (k % 3) * 1.5, -0.02, cy - 4 + Math.floor(k / 3) * 8));
+  }
+
+  /** 3.30: liman durumu → gemi konumu ve rıhtım yığını. t: seferin 0..1 ilerlemesi. */
+  updatePort(open: boolean, phase: string, t: number, quayUnits: number, x0Quay = -WEST_QUAY + 0.05) {
+    const p = this.portShip; if (!p) return;
+    p.ship.visible = open;
+    // gidiş: 0→0.5 dışarı, dönüş: 0.5→1 içeri; ufukta (≈40 birim) görünmez olur
+    const out = phase === 'docked' ? 0 : t < 0.5 ? t * 2 : (1 - t) * 2;
+    const ease = out * out * (3 - 2 * out);
+    p.ship.position.x = p.x - ease * 42;
+    p.ship.rotation.y = phase === 'returning' || phase === 'mooring' ? -Math.PI / 2 : Math.PI / 2;
+    p.ship.visible = open && ease < 0.97;
+    const stacks = open ? Math.min(12, Math.ceil(quayUnits / 10)) : 0;
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(0.55, 0.32, 0.55);
+    for (let i = 0; i < stacks; i++) p.cargo.setMatrixAt(i, m.compose(v.set(x0Quay + 0.9 + (i % 2) * 0.62, 0.17 + Math.floor(i / 6) * 0.33, p.z - 1.2 + Math.floor(i / 2) % 3 * 0.62), q, sc));
+    if (p.cargo.count !== stacks || stacks) { p.cargo.count = stacks; p.cargo.instanceMatrix.needsUpdate = true; }
   }
 
   setDepotStyle(style: DepotStyle, logo: T.Texture | null, sig: string) {
@@ -1777,3 +1807,16 @@ const LOT_PATCH_GROUND: [number, number][] = [
   [0x8f9496, 0x979c9e],
   [0x9a7a56, 0xa38260],
 ];
+
+/** 3.30: düşük kalite batı denizi: kıyıdan açığa sığ turkuaz → derin mavi (köşe renkleri, gölgelendirici yok). */
+function liteSeaGeometry(W: number, H: number) {
+  const g = new THREE.PlaneGeometry(W, H, 24, 1), pos = g.getAttribute('position'), col = new Float32Array(pos.count * 3);
+  const shallow = new THREE.Color(0x3fc4c9), mid = new THREE.Color(0x1f8fb8), deep = new THREE.Color(0x0f5a8c), c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const d = (pos.getX(i) + W / 2) / W; // 0 = kıyı tarafı, 1 = açık deniz
+    if (d < 0.06) c.copy(shallow).lerp(mid, d / 0.06); else c.copy(mid).lerp(deep, Math.min(1, (d - 0.06) / 0.4));
+    col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  return g;
+}

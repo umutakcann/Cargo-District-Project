@@ -1476,3 +1476,13 @@ button.chip.on { background: rgba(42, 212, 196, 0.2); border-color: var(--signal
 .air-vs-land th[scope=row] { text-align: left; }
 .air-vs-land tr.best { background: rgba(72,224,206,.18); font-weight: 700; }
 .test-banner { color: #6b3a00 !important; background: #ffe7b8 !important; border: 1px solid #c98a2b; font-weight: 600; } /* 3.29: test etiketi okunur (kontrast) */
+/* 3.30 liman zinciri */
+.port-steps { margin: 6px 0 8px 1.2em; padding: 0; }
+.port-chain { display: flex; flex-direction: column; gap: 10px; }
+.port-chain section { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 12px; background: rgba(16, 44, 64, .06); }
+.port-chain section > strong { display: flex; align-items: center; gap: 6px; }
+.port-chain section > svg { float: none; }
+.port-chain section p { margin: 0; }
+.port-chain .ops-big { margin: 0; }
+.port-auto { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.port-auto input { width: 22px; height: 22px; }

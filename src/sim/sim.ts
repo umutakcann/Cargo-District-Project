@@ -1,6 +1,7 @@
 import { emptyVentures } from './ventures';
 import { tickDepotWorks } from './depotWorks';
 import { emptyLogistics, tickLogistics } from './logistics';
+import { tickPort } from './port';
 import { emptyLooks } from './looks';
 import { ensureGrowth, grown } from './growth';
 import {
@@ -158,6 +159,7 @@ export class Sim {
     tickCity(this, dt);
     tickDepotWorks(this, dt);
     tickLogistics(this);
+    tickPort(this);
     const curDay = Math.floor(s.time / SIM_SECONDS_PER_DAY);
     if (curDay > prevDay) dailyRollover(this);
     checkGoals(this);

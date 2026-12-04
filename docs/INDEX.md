@@ -66,3 +66,8 @@ kodla birlikte güncellenir. Bir bilgi zaten başka bir belgede varsa burada yal
 
 ## 3.29.0 · Aşama F
 - `src/game/adShield.ts` (ilk oturum reklam kalkanı), `tests/storeShield329.test.ts`; dokunma hedefleri ≥44 (toy.css); mağaza test etiketi kontrastı. Kayıt: `docs/sprints/SP-F_3.29.0_MAGAZA_MOBIL.md`, özet `docs/sprints/FINAL_3.24-3.29.md`.
+
+## 3.30.0 · Aşama G
+- SYS-LIMAN-330 · `src/sim/port.ts` (openPort, stageToQuay, sail, tickPort, sanitizePort); UI-16 `PortPanel.tsx` (Operasyonlar › Liman). Test: `tests/port330.test.ts`.
+- PERF-330 · düşük kalitede sade batı denizi (`worldRenderer.buildWestCoast › liteSeaGeometry`).
+- Kayıt: `docs/sprints/SP-G_3.30.0_LIMAN.md`, kanıt `docs/kanit/3.30.0/`.

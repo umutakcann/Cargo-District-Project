@@ -1,4 +1,5 @@
 import { foundingPhase, foundingRoadExit } from '../sim/founding';
+import { quayTotal, shipPhase } from '../sim/port';
 import { cityLifeRoads, cityLifeDemand } from '../sim/cityLife';
 import { depotWorkProgress } from '../sim/depotWorks';
 import * as THREE from 'three';
@@ -1276,6 +1277,7 @@ export class GameRenderer {
     // 3.4 kıyı: tekneler ve fener ışığı su saatine bağlı (duraklatmada durur, azaltılmış harekette donar)
     this.world.coast?.update(this.world.water.waveTime.value, this.nightLevel);
     this.world.coastWest?.update(this.world.water.waveTime.value, this.nightLevel);
+    if (this.world.portShip) { const ps = this.sim.state.port; const sp = shipPhase(this.sim); this.world.updatePort(!!ps, sp.phase, sp.t, ps ? quayTotal(ps) : 0); }
     this.world.water.seaU.cdSunDir.value.copy(this.sun.position).sub(this.sun.target.position).normalize();
     if (this.ripples) {
       if (this.rippleSpotsFor !== this.world) { this.ripples.setSpots(this.world.waterSpots); this.rippleSpotsFor = this.world; }

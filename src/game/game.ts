@@ -129,7 +129,7 @@ export interface UIState {
   guideIntro?: number | null;
   /** 3.10: Sözleşmeler paneli bir kez bu sekmeyle açılsın (sakin isteği kabul edilince 'active') */
   contractsTabHint?: 'open' | 'active' | 'history';
-  operations?: {id:string;view:'warehouse'|'air';station?:'stock'|'docks'|'works'} | null;
+  operations?: {id:string;view:'warehouse'|'air'|'port';station?:'stock'|'docks'|'works'} | null;
   screen: Screen;
   selection: Selection;
   /** v2.0: seçili binanın bilgi kartı açık mı (oyuncu binalarında önce işlem menüsü görünür; "Bilgi" kartı açar) */
@@ -549,7 +549,7 @@ export class Game {
       { quality: q, appearance: this.settings ? this.appearance() : effectiveAppearance({ livery: 'standard', facade: 'standard', logo: 'box', showFounderBadge: false }, () => false), reducedMotion: this.settings?.reducedMotion ?? false, ambient: this.settings?.cityLife ?? true, lowFx: this.settings?.effects === 'reduced', weather: this.settings?.weather ?? true, dayNight: this.settings?.dayNight ?? true },
     );
     this.renderer.setAttract(this.ui.screen !== 'game');
-    if(this.ui.operations)this.renderer.setOperations(this.ui.operations);
+    if(this.ui.operations)this.renderer.setOperations({id:this.ui.operations.id,view:this.ui.operations.view==='air'?'air':'warehouse'});
     this.renderer.applyDecorEdits(this.sim.state.cityEdits); // 3.11
     this.bindCosmetics();
     this.applyToolToRenderer(); // inşa aracı, trafik ve hat katmanları
@@ -1620,10 +1620,10 @@ export class Game {
   openOperations(id:string) {
     const b=this.sim.building(id); if(!b || b.kind!=='depot' || !b.owned)return;
     this.ui.operations={id,view:'warehouse'};this.ui.infoOpen=false;this.ui.panel='none';
-    this.renderer?.setOperations(this.ui.operations);this.sfx('open');this.bump();
+    this.renderer?.setOperations({id,view:'warehouse'});this.sfx('open');this.bump();
   }
   closeOperations(){this.ui.operations=null;this.renderer?.setOperations(null);this.bump();}
-  operationsView(view:'warehouse'|'air'){if(this.ui.operations){this.ui.operations.view=view;this.renderer?.setOperations(this.ui.operations);this.bump();}}
+  operationsView(view:'warehouse'|'air'|'port'){if(this.ui.operations){this.ui.operations.view=view;this.renderer?.setOperations({id:this.ui.operations.id,view:view==='air'?'air':'warehouse'});this.bump();}}
   operationsStation(station:'stock'|'docks'|'works'){if(this.ui.operations){this.ui.operations.station=station;this.renderer?.focusOperations(station);this.bump();}}
   dispatchDepot(depotId: string, contractId: string, vehicleId: string) {
     const r = this.report(dispatchFromDepot(this.sim, depotId, contractId, vehicleId));
