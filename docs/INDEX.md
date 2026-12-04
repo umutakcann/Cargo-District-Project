@@ -75,3 +75,6 @@ kodla birlikte güncellenir. Bir bilgi zaten başka bir belgede varsa burada yal
 ## 3.31.0 · Anlatıcı Artie Sterling
 - UI-NARRATOR-331 · `src/ui/Guide.tsx › Narrator, GuideIntro (comms-card), NewsCard`; SYS-NEWS-331 `src/sim/narratorNews.ts`. Test: `tests/narrator331.test.ts`.
 - Görseller: `src/assets/narrator/` (≈27 KB). Kayıt: `docs/sprints/SP-H_3.31.0_ANLATICI.md`, kanıt `docs/kanit/3.31.0/`.
+
+## 3.32.0 · Tarla ve arazi görünümü
+- VIS-TARLA-332 · `worldRenderer.fieldTone`, `FIELD_TONES`; çayır lekeleri, harita dışı tarlalar, park zemini. Kayıt: `docs/sprints/SP-I_3.32.0_TARLA.md`, kanıt `docs/kanit/3.32.0/`.

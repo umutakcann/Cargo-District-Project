@@ -273,7 +273,7 @@ export class WorldRenderer {
   private buildBlocks() {
     const GROUND: Record<string, number> = {
       garden: 0x8cc35a, slate: 0x80b955, apartments: 0x86ba5c, downtown: 0xd9d3c4, yards: 0xbab4a4,
-      farm: 0x93b955, park: 0x6cae47, lots: 0xbcac82,
+      farm: 0x93b955, park: 0x80b452, lots: 0xbcac82, // 3.32: park zemini ana çayıra yakın (önceden 0x6cae47, koyu yamalar gibi duruyordu)
     };
     const blocks = this.map.blocks;
     const m = new THREE.Matrix4();
@@ -708,33 +708,37 @@ export class WorldRenderer {
       c.setHex(d.color);
     }, false);
 
-    // ---------- tarlalar: zemin + ekin sıraları
+    // ---------- 3.32 tarlalar: tek, uyumlu palet. Renk ve sıra yönü hücre başına değil, büyük tarla bölgesi başına
+    // (8×6 hücre) seçilir → yamalı bohça yerine birkaç büyük, okunur tarla. Sim'deki rastgele renk yalnız çizimde yok sayılır.
     const fields = by('field');
+    const ftone = (x: number, y: number) => this.fieldTone(x, y);
     instanced(GEO.box, white(), fields, (d, mm, c) => {
-      put(mm, v3.set(d.x, 0.02, d.y), 0, d.w - 0.08, 0.04, d.h - 0.08);
-      c.setHex(d.color);
+      const t = ftone(d.x, d.y);
+      put(mm, v3.set(d.x, 0.014, d.y), 0, d.w, 0.02, d.h);
+      c.setHex(t.c).multiplyScalar(t.k);
     }, false);
-    const rows: { x: number; y: number; c: number; r: number }[] = [];
-    if (d0 >= 0.5) for (const f of fields) for (let k = 0; k < 5; k++) {
-      const o = -0.76 + k * 0.38;
-      rows.push(f.rot ? { x: f.x + o, y: f.y, c: f.color, r: Math.PI / 2 } : { x: f.x, y: f.y + o, c: f.color, r: 0 });
-    }
+    const rows: { x: number; y: number; c: number; k: number; r: number }[] = [];
+    if (d0 >= 0.5) for (const f of fields) { const t = ftone(f.x, f.y); for (let k = 0; k < 4; k++) {
+      const o = -0.75 + k * 0.5;
+      rows.push(t.rot ? { x: f.x + o, y: f.y, c: t.c, k: t.k, r: Math.PI / 2 } : { x: f.x, y: f.y + o, c: t.c, k: t.k, r: 0 });
+    } }
     instanced(GEO.box, white(), rows, (r, mm, c) => {
-      put(mm, v3.set(r.x, 0.06, r.y), r.r, 1.8, 0.06, 0.12);
-      c.setHex(r.c).multiplyScalar(0.82);
-    });
+      put(mm, v3.set(r.x, 0.034, r.y), r.r, 1.96, 0.02, 0.2);
+      c.setHex(r.c).multiplyScalar(r.k * 0.88);
+    }, false);
 
-    // ---------- 3.12 kır tarlaları (1×1): zemin + iki ekin sırası; komşu hücreler aynı renkte birleşip büyük tarla okunur
+    // ---------- kır tarlaları (1×1): komşu hücreler aynı bölge tonunu aldığı için kesintisiz büyük tarla okunur
     const crops = by('crop');
     instanced(GEO.box, white(), crops, (d, mm, c) => {
+      const t = ftone(d.x, d.y);
       put(mm, v3.set(d.x, 0.014, d.y), 0, 1.0, 0.02, 1.0);
-      c.setHex(d.color);
+      c.setHex(t.c).multiplyScalar(t.k);
     }, false);
-    const cropRows: { x: number; y: number; c: number; r: number; lod: number }[] = [];
-    if (d0 >= 0.5) for (const f of crops) for (const o of [-0.25, 0.25]) cropRows.push(f.rot ? { x: f.x + o, y: f.y, c: f.color, r: Math.PI / 2, lod: f.lod } : { x: f.x, y: f.y + o, c: f.color, r: 0, lod: f.lod });
+    const cropRows: { x: number; y: number; c: number; k: number; r: number; lod: number }[] = [];
+    if (d0 >= 0.5) for (const f of crops) { const t = ftone(f.x, f.y); for (const o of [-0.25, 0.25]) cropRows.push(t.rot ? { x: f.x + o, y: f.y, c: t.c, k: t.k, r: Math.PI / 2, lod: f.lod } : { x: f.x, y: f.y + o, c: t.c, k: t.k, r: 0, lod: f.lod }); }
     instanced(GEO.box, white(), cropRows, (r, mm, c) => {
-      put(mm, v3.set(r.x, 0.04, r.y), r.r, 0.96, 0.04, 0.16);
-      c.setHex(r.c).multiplyScalar(0.84);
+      put(mm, v3.set(r.x, 0.034, r.y), r.r, 1.0, 0.02, 0.2);
+      c.setHex(r.c).multiplyScalar(r.k * 0.88);
     }, false);
 
     // ---------- ağaçlar: yuvarlak, iğne yapraklı, çalı
@@ -762,11 +766,19 @@ export class WorldRenderer {
       const patches: { x: number; y: number; lod: number; s: number; c: number; r: number }[] = [];
       const wild: { x: number; y: number; lod: number; c: number }[] = [];
       const bushes: { x: number; y: number; lod: number; s: number; c: number }[] = [];
+      const fieldCells = new Set<number>();
+      for (const d of this.map.decor) if (d.kind === 'crop' || d.kind === 'field') {
+        for (let yy = Math.floor(d.y - d.h / 2); yy < Math.ceil(d.y + d.h / 2); yy++) for (let xx = Math.floor(d.x - d.w / 2); xx < Math.ceil(d.x + d.w / 2); xx++) fieldCells.add(yy * nn + xx);
+      }
+      const nearField = (x: number, y: number) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= nn || yy >= nn) continue; if (fieldCells.has(yy * nn + xx) || this.tile(xx, yy) !== 'grass') return true; } return false; };
       for (let y = 0; y < nn; y++) for (let x = 0; x < nn; x++) {
         if (this.tile(x, y) !== 'grass' || this.map.blocked[y * nn + x]) continue;
         if (x >= cc.x0 && x <= cc.x1 && y >= cc.y0 && y <= cc.y1) continue;
         const h = hash2(this.map.seed ^ 0x6d, x, y);
-        if (h % 7 === 0) patches.push({ x: x + 0.5, y: y + 0.5, lod: 0, s: 1.4 + (h % 5) * 0.35, c: [0x82b74f, 0x78ad49, 0x86b952, 0x7aaf4b][(h >>> 4) % 4], r: (h % 31) * 0.1 });
+        // 3.32: leke yalnız çevresi de boş çayırsa (tarla/yol kenarına taşmaz), zemine yakın tonda ve küçük; aynı yükseklikte
+        // iki leke çakışmasın diye seyrek (her 11 hücreden biri) ve birbirine 3 hücreden yakın değil
+        if (h % 11 === 0 && !nearField(x, y) && !patches.some(p => Math.abs(p.x - x - 0.5) < 3 && Math.abs(p.y - y - 0.5) < 3))
+          patches.push({ x: x + 0.5, y: y + 0.5, lod: 0, s: 1.1 + (h % 4) * 0.2, c: [0x88ae55, 0x92b75e, 0x84aa52][(h >>> 4) % 3], r: (h % 31) * 0.1 });
         if ((h >>> 6) % 23 === 0) bushes.push({ x: x + 0.3 + ((h >>> 11) % 5) / 10, y: y + 0.3 + ((h >>> 14) % 5) / 10, lod: 0.3, s: 0.2 + ((h >>> 17) % 4) * 0.06, c: [0x4f8f3e, 0x5c9a45, 0x6aa84f][(h >>> 19) % 3] });
       }
       const disc = new THREE.CircleGeometry(0.5, 12);
@@ -1165,7 +1177,11 @@ export class WorldRenderer {
       const y = side === 1 ? rng.range(n + 3, n + EXT - 2) : side === 2 ? rng.range(-EXT + 2, -3) : rng.range(-EXT + 2, n + EXT - 2);
       const w = rng.int(2, 4), h = rng.int(2, 3);
       if (inMap(x, y) || inHarbor(x, y) || seaward(x + w / 2, y, 3) || seaward(x - w / 2, y, 3) || nearRoadExt(x, y) || Math.abs(x - canalX) < 3) continue;
-      fields.push({ x, y, w, h, c: rng.pick([0x9fbf4a, 0xc9b25a, 0x7da343, 0xb7c464, 0xd6b85a]) });
+      // 3.32: ızgaraya oturt, birbirine binmesin (önceden rastgele dikdörtgenler üst üste biniyordu), aynı palet
+      const sx = Math.round(x), sy = Math.round(y);
+      if (fields.some(f => Math.abs(f.x - sx) < (f.w + w) / 2 + 0.6 && Math.abs(f.y - sy) < (f.h + h) / 2 + 0.6)) continue;
+      const tone = this.fieldTone(sx, sy);
+      fields.push({ x: sx, y: sy, w, h, c: new THREE.Color(tone.c).multiplyScalar(tone.k).getHex() });
     }
     const col = new THREE.Color();
     if (trees.length) {
@@ -1189,7 +1205,7 @@ export class WorldRenderer {
     if (fields.length) {
       const fm = new THREE.InstancedMesh(GEO.box, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }), fields.length);
       fields.forEach((f, i) => {
-        fm.setMatrixAt(i, m.compose(new THREE.Vector3(f.x, 0.02, f.y), q, new THREE.Vector3(f.w, 0.04, f.h)));
+        fm.setMatrixAt(i, m.compose(new THREE.Vector3(f.x, 0.014, f.y), q, new THREE.Vector3(f.w, 0.02, f.h)));
         fm.setColorAt(i, col.setHex(f.c));
       });
       this.root.add(fm);
@@ -1418,6 +1434,12 @@ export class WorldRenderer {
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(0.55, 0.32, 0.55);
     for (let i = 0; i < stacks; i++) p.cargo.setMatrixAt(i, m.compose(v.set(x0Quay + 0.9 + (i % 2) * 0.62, 0.17 + Math.floor(i / 6) * 0.33, p.z - 1.2 + Math.floor(i / 2) % 3 * 0.62), q, sc));
     if (p.cargo.count !== stacks || stacks) { p.cargo.count = stacks; p.cargo.instanceMatrix.needsUpdate = true; }
+  }
+
+  /** 3.32 · Tarla tonu: 8×6 hücrelik bölge başına bir ton (olgun buğday / adaçayı / taze ekin) ve bir sıra yönü. */
+  private fieldTone(x: number, y: number) {
+    const h = hash2(this.map.seed ^ 0x51f, Math.floor(x / 8), Math.floor(y / 6));
+    return { c: FIELD_TONES[h % FIELD_TONES.length], k: 0.97 + ((h >>> 5) % 7) * 0.01, rot: ((h >>> 3) & 1) === 1 };
   }
 
   setDepotStyle(style: DepotStyle, logo: T.Texture | null, sig: string) {
@@ -1789,6 +1811,8 @@ export function disposeObject(root: THREE.Object3D, all: boolean) {
 }
 
 /** Konuma bağlı kararlı tamsayı (yalnızca görsel çeşitleme). */
+/** 3.32 tarla paleti: zemin yeşiliyle (0x8db25a) uyumlu, birbirine yakın üç ton */
+const FIELD_TONES = [0xd3c274, 0xb7c46e, 0x9dbd60];
 function hash2(seed: number, x: number, y: number) {
   let h = (seed ^ 0x2c1b3c6d) >>> 0;
   h = Math.imul(h ^ (x * 374761393), 668265263) >>> 0;

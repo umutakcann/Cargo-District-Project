@@ -1,6 +1,6 @@
 # DEVAM — kaldığın yer
 
-- **Son çalışan sürüm:** 3.31.0 (build 41) · A→F + G (liman) + H (anlatıcı Artie) tamam · HTML `teslim/CargoDistrict_3.31.0.html`
+- **Son çalışan sürüm:** 3.32.0 (build 42) · A→F + G (liman) + H (anlatıcı Artie) + I (tarla görünümü) tamam · HTML `teslim/CargoDistrict_3.32.0.html`
 - **Özet ve kabul tablosu:** `docs/sprints/FINAL_3.24-3.29.md` · aşama kayıtları `docs/sprints/SP-A … SP-F` · indeks `docs/INDEX.md`
 - **Kaynak talimat:** Cargo_District_Claude_Code_Master_Brief_TR.md · kurallar `AGENTS.md`
 - **Kontrol:** `npm ci && npm run typecheck && npx vitest run && npm run build:single`
