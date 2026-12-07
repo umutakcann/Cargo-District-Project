@@ -140,7 +140,9 @@ namespace CargoDistrict.Sim
     [JsonObject(ItemNullValueHandling = NullValueHandling.Ignore)]
     public class Contract
     {
-        public string Id, Kind, SourceId, DestId, Product; public double Quantity, Payment, Penalty, DurationHours, CreatedAt, ExpiresAt;
+        public string Id, Kind, SourceId, DestId, Product; public double Quantity, Payment, Penalty, DurationHours, CreatedAt;
+        /// <summary>İç sevkiyatlarda +Infinity; JSON'da null (JSON.stringify ile aynı).</summary>
+        [JsonProperty(NullValueHandling = NullValueHandling.Include)] public double ExpiresAt;
         [JsonProperty(NullValueHandling = NullValueHandling.Include)] public double? AcceptedAt;
         [JsonProperty(NullValueHandling = NullValueHandling.Include)] public double? Deadline;
         public string Status;
@@ -151,6 +153,7 @@ namespace CargoDistrict.Sim
         [JsonProperty(NullValueHandling = NullValueHandling.Include)] public double? FinishedAt;
         public bool Warned, Early; public double? ParHours; public bool SponsorClaimed; public double XpGained;
         public bool? Internal, DepotWorkSupply; public string LineId, ResidentId;
+        public Contract Clone() => (Contract)MemberwiseClone();
     }
 
     public class DayStats

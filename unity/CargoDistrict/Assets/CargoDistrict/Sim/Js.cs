@@ -55,6 +55,33 @@ namespace CargoDistrict.Sim
             arr.Sort((a, b) => { var d = cmp(a.v, b.v); var c = double.IsNaN(d) || d == 0 ? 0 : d < 0 ? -1 : 1; return c != 0 ? c : a.i.CompareTo(b.i); });
             list.Clear(); foreach (var p in arr) list.Add(p.v);
         }
+        /// <summary>JS Number.prototype.toString (onluk taban) — en kısa geri dönüşlü basamaklar, JS üs kuralları.</summary>
+        public static string NumberToString(double d)
+        {
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            if (double.IsNaN(d)) return "NaN";
+            if (double.IsPositiveInfinity(d)) return "Infinity";
+            if (double.IsNegativeInfinity(d)) return "-Infinity";
+            if (d == 0) return "0";
+            string e = null;
+            for (var p = 15; p <= 17; p++) { e = d.ToString("E" + (p - 1), inv); if (double.Parse(e, inv) == d) break; }
+            var neg = e[0] == '-'; if (neg) e = e.Substring(1);
+            var ei = e.IndexOf('E');
+            var digits = (e.Substring(0, 1) + e.Substring(2, ei - 2)).TrimEnd('0');
+            if (digits.Length == 0) digits = "0";
+            var exp = int.Parse(e.Substring(ei + 1), inv);
+            var k = digits.Length; var n = exp + 1;
+            string r;
+            if (k <= n && n <= 21) r = digits + new string('0', n - k);
+            else if (0 < n && n <= 21) r = digits.Substring(0, n) + "." + digits.Substring(n);
+            else if (-6 < n && n <= 0) r = "0." + new string('0', -n) + digits;
+            else
+            {
+                var es = (n - 1 >= 0 ? "+" : "-") + Math.Abs(n - 1).ToString(inv);
+                r = k == 1 ? digits + "e" + es : digits.Substring(0, 1) + "." + digits.Substring(1) + "e" + es;
+            }
+            return neg ? "-" + r : r;
+        }
     }
 
     /// <summary>
@@ -89,5 +116,6 @@ namespace CargoDistrict.Sim
         public IEnumerator<KeyValuePair<string, TValue>> GetEnumerator() { foreach (var k in SortedKeys()) yield return new KeyValuePair<string, TValue>(k, map[k]); }
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
         public JsMap<TValue> Clone() { var c = new JsMap<TValue>(); foreach (var kv in this) c[kv.Key] = kv.Value; return c; }
-    }
+    
+}
 }
