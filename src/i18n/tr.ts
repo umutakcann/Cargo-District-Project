@@ -2137,6 +2137,16 @@ export const tr = {
   'inbox.openNew': 'Bildirimler · {n} yeni',
   'inbox.empty': 'Henüz bildirim yok. Teslimat, uyarı ve görev haberleri burada birikir.',
   'inbox.at': 'Gün {day} · {time}',
+  'sel.more': 'Diğer işlemler',
+  'sel.refund': '{m} iade',
+  'sel.siteMaterials': 'İnşaat · malzeme {d}/{n}',
+  'sel.siteFoundation': 'İnşaat · temel atılıyor',
+  'sel.siteFrame': 'İnşaat · iskelet yükseliyor',
+  'sel.depot': 'Stok {u}/{n} · {v} araç',
+  'sel.house': 'Seviye {l} · {p}/{n} sakin',
+  'sel.houseUpgrading': 'Seviye {l} · yenileniyor',
+  'sel.market': 'Bugün {u} satış',
+  'sel.service': '{n} sakine hizmet',
 };
 
 export type Dict = Record<keyof typeof tr, string>;

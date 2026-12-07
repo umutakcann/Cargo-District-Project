@@ -565,3 +565,32 @@ html[data-orientation='portrait'] .guide :is(.guide-coach) { max-width: none; le
 html[data-orientation='portrait'] .guide.corner .guide-coach, html[data-orientation='portrait'] .guide.top .guide-coach { top: calc(var(--top-h) + var(--sa-t) + 8px); }
 html[data-orientation='portrait'] .guide .guide-bubble { flex: 1 1 auto; min-width: 0; }
 html[data-orientation='portrait'] .guide.corner.news .guide-coach { max-width: none; }
+
+/* ---------- UI-2 (3.35.0) bağlamsal seçim kartı: başlık + tek satır durum + ≤3 birincil eylem; ikincil işlemler "Diğer" altında ---------- */
+.hud.screen-game .sel-card { align-items: stretch; gap: 0; width: max-content; min-width: 248px; max-width: 360px; padding: 8px; border-radius: 18px;
+  background: #102C40; color: #FFF5DC; box-shadow: 0 10px 26px rgba(5, 15, 30, 0.45); }
+.sel-card .sc-head { display: flex; align-items: center; gap: 6px; padding: 0 0 8px 6px; }
+.sel-card .sc-title { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.sel-card .sc-name { font: 800 15px/1.2 var(--toy-text, var(--font)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sel-card .sc-status { font-size: 13px; color: #cfe9e4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sel-card .sc-icon { flex: none; width: 44px; height: 44px; border-radius: 12px; border: 0; display: grid; place-items: center; background: rgba(255, 245, 220, 0.08); color: #FFF5DC; }
+.sel-card .sc-icon.is-on { background: #48E0CE; color: #102C40; }
+.hud.screen-game .sel-card .am-row { background: none; box-shadow: none; backdrop-filter: none; padding: 0; gap: 6px; }
+.hud.screen-game .sel-card .am-btn { flex: 1 1 0; min-width: 64px; height: 56px; }
+.hud.screen-game .sel-card .am-btn:not(.is-off):not(.am-info):first-child { background: #48E0CE; color: #102C40; box-shadow: 0 3px 0 #2a9e91; }
+.sel-card .sc-more { list-style: none; margin: 8px 0 0; padding: 6px 0 0; border-top: 1px solid rgba(255, 245, 220, 0.14); display: grid; gap: 4px; }
+.sel-card .sc-row { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 0; border-radius: 12px; background: rgba(255, 245, 220, 0.06); color: #FFF5DC; text-align: start; }
+.sel-card .sc-row .sc-row-txt { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.sel-card .sc-row b { font-weight: 700; font-size: 14px; }
+.sel-card .sc-row small { font-size: 12.5px; color: #c9c1ad; }
+.sel-card .sc-row.am-remove:not(.is-off) { color: #ffb4a8; }
+.sel-card .sc-row.is-off { opacity: 0.72; }
+.sel-card .am-why { max-width: none; margin-top: 8px; }
+@media (max-width: 699px) {
+  .hud.screen-game .sel-card { position: fixed; left: calc(10px + var(--sa-l, 0px)); right: calc(10px + var(--sa-r, 0px)); top: auto; width: auto; max-width: none;
+    bottom: calc(var(--dock-h, 64px) + 10px + var(--sa-b, 0px)); transform: none !important; }
+  .hud.screen-game:has(.sel-card) .cam-ctrl { display: none; }
+}
+/* kartta pasif birincil: soluk + kesik çizgi (yalnız renk değil); dokununca neden yazılır */
+.hud.screen-game .sel-card .am-btn.is-off { background: rgba(255, 245, 220, 0.07); color: #d8d0bb; box-shadow: none; }
+.hud.screen-game .sel-card .am-btn.is-off::after { border-color: rgba(255, 245, 220, 0.4); }

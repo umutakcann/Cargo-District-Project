@@ -1,0 +1,36 @@
+# Python e2e karşılaştırması (Chromium + SwiftShader; emülasyon). Aynı 5 paket, aynı makine.
+## 3.34.0 (önceki sürüm)
+▶ v20_actions
+  KALDI ?/? · 21 sn
+  FAIL telefon: kurulum binaları yerleşti {"h1": null, "m": null, "h2": null, "park": null, "school": null}
+▶ ui_v20
+  KALDI ?/? · 14 sn
+  FAIL telefon: üst çubuk vizon (3.9.1) linear-gradient(120deg, rgb(16, 46, 66), rgb(9, 30, 48))
+  FAIL telefon: seçili hız koyu vizon (3.9.1) rgb(31, 116, 214)
+▶ ui_blocking
+  KALDI ?/? · 4 sn
+▶ v311_overlap
+  GEÇTİ ?/? · 20 sn
+▶ bolum1_success
+  KALDI ?/? · 44 sn
+  FAIL telefon-dokunma: görev çipi ilk görevi ve ödülünü gösterir Kuruluş 1/2 · Başlangıç paketi: depo + minibüs | Depoyu yerleştir | Göster
+  FAIL telefon-dokunma: 'Göster' yol aracını açar place
+  FAIL telefon-dokunma: yol önizlemesi ve maliyet, onaydan önce para kesilmez null
+
+## 3.35.0 (UI-2)
+  FAIL telefon: kurulum binaları yerleşti {"h1": null, "m": null, "h2": null, "park": null, "school": null}
+▶ ui_v20
+  KALDI ?/? · 13 sn
+  FAIL telefon: üst çubuk vizon (3.9.1) linear-gradient(120deg, rgb(16, 46, 66), rgb(9, 30, 48))
+  FAIL telefon: seçili hız koyu vizon (3.9.1) rgb(31, 116, 214)
+▶ ui_blocking
+  KALDI ?/? · 4 sn
+▶ v311_overlap
+  GEÇTİ ?/? · 21 sn
+▶ bolum1_success
+  KALDI ?/? · 44 sn
+  FAIL telefon-dokunma: görev çipi ilk görevi ve ödülünü gösterir Kuruluş 1/2 · Başlangıç paketi: depo + minibüs | Depoyu yerleştir | Göster
+  FAIL telefon-dokunma: 'Göster' yol aracını açar place
+  FAIL telefon-dokunma: yol önizlemesi ve maliyet, onaydan önce para kesilmez null
+
+Sonuç: kalan satırlar iki sürümde aynı → önceden var (QA-324-E2E: paketler kuruluş akışından önceki 'Yeni Şehir' kurulumunu varsayıyor). Yeni regresyon yok.

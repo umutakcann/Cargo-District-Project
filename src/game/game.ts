@@ -1668,10 +1668,10 @@ export class Game {
 
   select(sel: Selection) {
     this.ui.selection = sel;
-    // v2.0: oyuncu binası → işlem menüsü (bilgi kartı "Bilgi" ile açılır); diğerleri → doğrudan bilgi kartı
+    // UI-2 (3.35.0): her bina önce küçük bağlamsal kartla açılır (ad, tek satır durum, ≤3 eylem); ayrıntılı kart "Bilgi" ile.
+    // Şantiyenin malzeme durumu ve "Malzeme taşı" artık kartta. Araç vb. diğer seçimler doğrudan bilgi kartını açar.
     const sb = sel?.type === 'building' ? this.sim.building(sel.id) : undefined;
-    // şantiyede bilgi kartı (aşama, eksik malzeme, "Malzeme taşı") doğrudan açılır; kapatınca işlem menüsü kalır
-    this.ui.infoOpen = !!sel && (!(sb && hasActionMenu(this.sim, sb)) || sb?.kind === 'site');
+    this.ui.infoOpen = !!sel && !(sb && hasActionMenu(this.sim, sb));
     // konut kartını açmak "mahallenin ihtiyacını gör" görevini tamamlar
     if (sel?.type === 'building' && this.sim.building(sel.id)?.kind === 'house') chapterFlag(this.sim, 'sawNeed');
     this.renderer?.setSelection(sel);

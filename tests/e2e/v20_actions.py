@@ -52,6 +52,12 @@ async def settle(pg, sel):
         if len(seq) >= 3 and seq[-1] == seq[-2] == seq[-3]: return
         await pg.wait_for_timeout(1000)
 
+async def more(pg):
+    """UI-2 (3.35.0): Taşı / Döndür / Kaldır bağlamsal kartın "Diğer" menüsünde."""
+    if not await pg.evaluate("!!document.querySelector('[data-test=sel-more]')"):
+        await pg.locator("[data-test=act-more]").tap(); await pg.wait_for_timeout(300)
+
+
 async def run(p, w, h, label):
     b = await p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
     ctx = await b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2, is_mobile=True, has_touch=True, locale="tr-TR")
@@ -74,8 +80,11 @@ async def run(p, w, h, label):
     # ---- 1) seçim: işlem menüsü, turkuaz çerçeve, menü ekranda ve dokunulabilir; bilgi kartı kapalı
     await pg.evaluate("(id) => { const g=__cd, b=g.sim.building(id); g.renderer.cam.focus(b.x+b.w/2, b.y+b.h/2); g.select({type:'building', id}); }", ids["h1"])
     await pg.wait_for_timeout(900)
-    acts = await pg.evaluate("[...document.querySelectorAll('[data-test=action-menu] [data-test^=act-]')].map(e=>e.getAttribute('data-test'))")
-    ok(f"{label}: konutta beş işlem (bilgi, yükselt, taşı, döndür, kaldır)", acts == ["act-info", "act-upgrade", "act-move", "act-rotate", "act-remove"], str(acts))
+    acts = await pg.evaluate("[...document.querySelectorAll('[data-test=action-menu] .am-row [data-test^=act-]')].map(e=>e.getAttribute('data-test'))")
+    ok(f"{label}: UI-2 kartında birincil işlemler (yükselt, bilgi)", acts == ["act-upgrade", "act-info"], str(acts))
+    await more(pg)
+    acts2 = await pg.evaluate("[...document.querySelectorAll('[data-test=sel-more] [data-test^=act-]')].map(e=>e.getAttribute('data-test'))")
+    ok(f"{label}: 'Diğer' menüsünde taşı, döndür, kaldır", acts2 == ["act-move", "act-rotate", "act-remove"], str(acts2))
     rs = await pg.evaluate(REACH, "[data-test=action-menu] [data-test^=act-]")
     ok(f"{label}: menü düğmeleri ekranda, üstte ve en az 44px", rs and all(r["inView"] and r["onTop"] and r["h"] >= 44 for r in rs), json.dumps(rs)[:200])
     # bina grubu kademe değişiminde yeniden kurulabilir: dikdörtgen hazır olana kadar birkaç kare bekle
@@ -109,6 +118,7 @@ async def run(p, w, h, label):
     # ---- 4) taşıma: hayalet, ayak izi; iptal eski yeri korur, para değişmez
     before = await pg.evaluate("(id) => { const b=__cd.sim.building(id); return {x:b.x,y:b.y,rot:b.rot||0,cash:__cd.sim.state.cash, access:b.access}; }", ids["h2"])
     await pg.evaluate("(id) => __cd.select({type:'building', id})", ids["h2"]); await pg.wait_for_timeout(400)
+    await more(pg)
     await pg.locator("[data-test=act-move]").tap(); await pg.wait_for_timeout(300)
     await poll(pg, "!!__cd.renderer['ghost'] && __cd.renderer['ghost'].visible && __cd.renderer['marks'].count >= 4")
     ghost = await pg.evaluate("({tool: __cd.ui.tool && __cd.ui.tool.kind, move: __cd.ui.tool && __cd.ui.tool.moveId, ghost: !!__cd.renderer['ghost'] && __cd.renderer['ghost'].visible, marks: __cd.renderer['marks'].count})")
@@ -120,6 +130,7 @@ async def run(p, w, h, label):
 
     # ---- 5) döndürme: önizleme + onay, para yalnızca onayda ve bir kez
     await pg.evaluate("(id) => __cd.select({type:'building', id})", ids["h2"]); await pg.wait_for_timeout(300)
+    await more(pg)
     await pg.locator("[data-test=act-rotate]").tap(); await pg.wait_for_timeout(900)
     rot = await pg.evaluate("({p: __cd.ui.placement && {ok: __cd.ui.placement.ok, cost: __cd.ui.placement.cost, reason: __cd.ui.placement.reason && __cd.ui.placement.reason.k}, cash: __cd.sim.state.cash})")
     ok(f"{label}: Döndür önizlemesinde para kesilmez", rot["cash"] == before["cash"], json.dumps(rot))
@@ -136,6 +147,7 @@ async def run(p, w, h, label):
 
     # ---- 6) kaldırma önizlemesi: market (raf stoğu, bağlı konutlar) — kaybolacak içerik ve iade; iptal edince bina kalır
     await pg.evaluate("(id) => { const g=__cd,b=g.sim.building(id); b.stock.processed_food = Math.max(12, b.stock.processed_food||0); g.renderer.cam.focus(b.x+b.w/2,b.y+b.h/2); g.select({type:'building', id}); }", ids["m"]); await pg.wait_for_timeout(700)
+    await more(pg)
     await pg.locator("[data-test=act-remove]").tap(); await pg.wait_for_timeout(400)
     prev = await pg.evaluate("document.querySelector('[data-test=demolish-preview]')?.textContent || ''")
     ok(f"{label}: yıkım önizlemesi iade, raf stoğu ve etkilenen konutları yazar", "İade" in prev and "Raftaki" in prev and "konut" in prev, prev[:200])
@@ -150,6 +162,7 @@ async def run(p, w, h, label):
         if await pg.evaluate("(id) => __cd.sim.state.contracts.some(c => c.destId===id && c.vehicleId && (c.status==='accepted'||c.status==='in_transit'||c.loaded>0))", ids["m"]): busy = True; break
     await pg.evaluate("(id) => { const g=__cd; g.select(null); g.select({type:'building', id}); }", ids["m"]); await pg.wait_for_timeout(500)
     if busy:
+        await more(pg)
         await pg.locator("[data-test=act-remove]").tap(force=True); await pg.wait_for_timeout(300)
         why = await pg.evaluate("document.querySelector('[data-test=action-why]')?.textContent || ''")
         ok(f"{label}: aktif teslimatta Kaldır pasif ve nedenini yazar", len(why) > 8 and not await pg.evaluate("!!document.querySelector('[data-test=demolish-preview]')"), why)

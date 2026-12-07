@@ -74,5 +74,5 @@ function haulReason(sim: Sim, b: Building): Msg | null {
 
 /** Seçim yapılınca işlem menüsü mü (true) yoksa doğrudan bilgi kartı mı açılır. */
 export function hasActionMenu(sim: Sim, b: Building) {
-  return buildingActions(sim, b).length > 1;
+  return buildingActions(sim, b).length > 0; // UI-2: her bina bağlamsal kartla açılır
 }

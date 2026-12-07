@@ -1,0 +1,166 @@
+{
+ "896": {
+  "placed": "pb6",
+  "depot": {
+   "h": 62,
+   "w": 333,
+   "top": 215,
+   "mapFree": 0.94,
+   "btn": [
+    [
+     "act-interior",
+     49,
+     50
+    ],
+    [
+     "act-info",
+     48,
+     50
+    ],
+    [
+     "act-upgrade",
+     48,
+     50
+    ],
+    [
+     "act-move",
+     48,
+     50
+    ],
+    [
+     "act-rotate",
+     49,
+     50
+    ],
+    [
+     "act-remove",
+     48,
+     50
+    ]
+   ],
+   "name": null,
+   "status": null
+  },
+  "site": null,
+  "houseDone": true,
+  "house": {
+   "h": 62,
+   "w": 277,
+   "top": 112,
+   "mapFree": 0.95,
+   "btn": [
+    [
+     "act-info",
+     48,
+     50
+    ],
+    [
+     "act-upgrade",
+     48,
+     50
+    ],
+    [
+     "act-move",
+     48,
+     50
+    ],
+    [
+     "act-rotate",
+     49,
+     50
+    ],
+    [
+     "act-remove",
+     48,
+     50
+    ]
+   ],
+   "name": null,
+   "status": null
+  },
+  "city": null,
+  "errors": []
+ },
+ "390p": {
+  "placed": "pb6",
+  "depot": {
+   "h": 68,
+   "w": 355,
+   "top": 427,
+   "mapFree": 0.93,
+   "btn": [
+    [
+     "act-interior",
+     53,
+     56
+    ],
+    [
+     "act-info",
+     52,
+     56
+    ],
+    [
+     "act-upgrade",
+     52,
+     56
+    ],
+    [
+     "act-move",
+     52,
+     56
+    ],
+    [
+     "act-rotate",
+     53,
+     56
+    ],
+    [
+     "act-remove",
+     52,
+     56
+    ]
+   ],
+   "name": null,
+   "status": null
+  },
+  "site": null,
+  "houseDone": true,
+  "house": {
+   "h": 68,
+   "w": 297,
+   "top": 272,
+   "mapFree": 0.94,
+   "btn": [
+    [
+     "act-info",
+     52,
+     56
+    ],
+    [
+     "act-upgrade",
+     52,
+     56
+    ],
+    [
+     "act-move",
+     52,
+     56
+    ],
+    [
+     "act-rotate",
+     53,
+     56
+    ],
+    [
+     "act-remove",
+     52,
+     56
+    ]
+   ],
+   "name": null,
+   "status": null
+  },
+  "city": null,
+  "errors": []
+ }
+}

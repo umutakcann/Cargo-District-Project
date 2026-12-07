@@ -84,5 +84,6 @@ kodla birlikte güncellenir. Bir bilgi zaten başka bir belgede varsa burada yal
 
 ## 3.34.0 · Arayüz düzeni (UI-1)
 - UI-INBOX-334 `Hud.tsx › Inbox`, `game.toggleInbox`; üst çubuk tek hız düğmesi; dikey inşa çubuğu; operasyon paneli iç kaydırma + dikey kamera; Artie dikey genişlik. Kayıt: `docs/sprints/SP-K_3.34.0_ARAYUZ.md`, kanıt `docs/kanit/3.34.0/`, betik `tools/kanit/ui_tour.cjs`.
+- UI-SELCARD-335 `src/game/selectionCard.ts` (birincil/ikincil ayrımı, tek satır durum), `ActionMenu.tsx` bağlamsal kart, her bina önce kartla açılır (`game.select`). Kayıt: `docs/sprints/SP-L_3.35.0_UI2_SECIM_KARTI.md`, kanıt `docs/kanit/3.35.0/`, betik `tools/kanit/ui2_card.cjs`, test `tests/selcard335.test.ts`.
 
 - [Rakip analizi ve geliştirme paketi (2026-12-07)](arastirma/RAKIP_ANALIZI_VE_GELISTIRME_PAKETI.md) · veri seti: `arastirma/CargoDistrict_Rakip_Analizi.xlsx` · sayfa: `arastirma/rapor.html`

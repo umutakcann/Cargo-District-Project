@@ -1,4 +1,4 @@
 {
   "$comment": "Tek kaynak: sürüm adı package.json 'version' alanından, build numarası buradan gelir. Android versionCode ve iOS CURRENT_PROJECT_VERSION = build. Her mağaza yüklemesinde 'npm run version:bump' ile artır (Play aynı versionCode'u ikinci kez kabul etmez).",
-  "build": 44
+  "build": 45
 }

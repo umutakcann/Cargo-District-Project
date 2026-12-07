@@ -1,0 +1,332 @@
+{
+ "896": {
+  "placed": "pb6",
+  "depot": {
+   "h": 124,
+   "w": 248,
+   "top": 112,
+   "mapFree": 0.92,
+   "btn": [
+    [
+     "act-more",
+     44,
+     44
+    ],
+    [
+     "sel-close",
+     44,
+     44
+    ],
+    [
+     "act-interior",
+     73,
+     56
+    ],
+    [
+     "act-upgrade",
+     73,
+     56
+    ],
+    [
+     "act-info",
+     73,
+     56
+    ]
+   ],
+   "name": "Merkez Depo",
+   "status": "Stok 40/60 · 1 araç"
+  },
+  "site": {
+   "h": 124,
+   "w": 251,
+   "top": 112,
+   "mapFree": 0.92,
+   "btn": [
+    [
+     "act-more",
+     44,
+     44
+    ],
+    [
+     "sel-close",
+     44,
+     44
+    ],
+    [
+     "act-haul",
+     115,
+     56
+    ],
+    [
+     "act-info",
+     115,
+     56
+    ]
+   ],
+   "name": "Konut inşaatı",
+   "status": "İnşaat · malzeme 0/16"
+  },
+  "houseDone": true,
+  "house": {
+   "h": 124,
+   "w": 248,
+   "top": 112,
+   "mapFree": 0.92,
+   "btn": [
+    [
+     "act-more",
+     44,
+     44
+    ],
+    [
+     "sel-close",
+     44,
+     44
+    ],
+    [
+     "act-upgrade",
+     113,
+     56
+    ],
+    [
+     "act-info",
+     113,
+     56
+    ]
+   ],
+   "name": "Konut 1",
+   "status": "Seviye 1 · 0/14 sakin"
+  },
+  "houseMore": {
+   "h": 291,
+   "w": 248,
+   "top": 112,
+   "mapFree": 0.81,
+   "btn": [
+    [
+     "act-more",
+     44,
+     44
+    ],
+    [
+     "sel-close",
+     44,
+     44
+    ],
+    [
+     "act-upgrade",
+     113,
+     56
+    ],
+    [
+     "act-info",
+     113,
+     56
+    ],
+    [
+     "act-move",
+     232,
+     48
+    ],
+    [
+     "act-rotate",
+     232,
+     48
+    ],
+    [
+     "act-remove",
+     232,
+     48
+    ]
+   ],
+   "name": "Konut 1",
+   "status": "Seviye 1 · 0/14 sakin"
+  },
+  "city": {
+   "h": 124,
+   "w": 248,
+   "top": 171,
+   "mapFree": 0.92,
+   "btn": [
+    [
+     "sel-close",
+     44,
+     44
+    ],
+    [
+     "act-info",
+     232,
+     56
+    ]
+   ],
+   "name": "Greenvale Çiftliği",
+   "status": "Çiftlik"
+  },
+  "errors": []
+ },
+ "390p": {
+  "placed": "pb6",
+  "depot": {
+   "h": 124,
+   "w": 370,
+   "top": 648,
+   "mapFree": 0.86,
+   "btn": [
+    [
+     "act-more",
+     44,
+     44
+    ],
+    [
+     "sel-close",
+     44,
+     44
+    ],
+    [
+     "act-interior",
+     114,
+     56
+    ],
+    [
+     "act-upgrade",
+     114,
+     56
+    ],
+    [
+     "act-info",
+     114,
+     56
+    ]
+   ],
+   "name": "Merkez Depo",
+   "status": "Stok 40/60 · 1 araç"
+  },
+  "site": {
+   "h": 124,
+   "w": 370,
+   "top": 648,
+   "mapFree": 0.86,
+   "btn": [
+    [
+     "act-more",
+     44,
+     44
+    ],
+    [
+     "sel-close",
+     44,
+     44
+    ],
+    [
+     "act-haul",
+     174,
+     56
+    ],
+    [
+     "act-info",
+     174,
+     56
+    ]
+   ],
+   "name": "Konut inşaatı",
+   "status": "İnşaat · malzeme 0/16"
+  },
+  "houseDone": true,
+  "house": {
+   "h": 124,
+   "w": 370,
+   "top": 648,
+   "mapFree": 0.86,
+   "btn": [
+    [
+     "act-more",
+     44,
+     44
+    ],
+    [
+     "sel-close",
+     44,
+     44
+    ],
+    [
+     "act-upgrade",
+     174,
+     56
+    ],
+    [
+     "act-info",
+     174,
+     56
+    ]
+   ],
+   "name": "Konut 1",
+   "status": "Seviye 1 · 0/14 sakin"
+  },
+  "houseMore": {
+   "h": 291,
+   "w": 370,
+   "top": 481,
+   "mapFree": 0.67,
+   "btn": [
+    [
+     "act-more",
+     44,
+     44
+    ],
+    [
+     "sel-close",
+     44,
+     44
+    ],
+    [
+     "act-upgrade",
+     174,
+     56
+    ],
+    [
+     "act-info",
+     174,
+     56
+    ],
+    [
+     "act-move",
+     354,
+     48
+    ],
+    [
+     "act-rotate",
+     354,
+     48
+    ],
+    [
+     "act-remove",
+     354,
+     48
+    ]
+   ],
+   "name": "Konut 1",
+   "status": "Seviye 1 · 0/14 sakin"
+  },
+  "city": {
+   "h": 124,
+   "w": 370,
+   "top": 648,
+   "mapFree": 0.86,
+   "btn": [
+    [
+     "sel-close",
+     44,
+     44
+    ],
+    [
+     "act-info",
+     354,
+     56
+    ]
+   ],
+   "name": "Greenvale Çiftliği",
+   "status": "Çiftlik"
+  },
+  "errors": []
+ }
+}

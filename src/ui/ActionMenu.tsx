@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import { ArrowBigUpDash, Info, Move, RotateCw, Truck } from './icons';
-import { t, tm } from '../i18n';
+import { ArrowBigUpDash, Info, Move, RotateCw, Truck, X, MoreHorizontal } from './icons';
+import { money, t, tm } from '../i18n';
 import { cityInteractionBlocked } from '../game/uiBlocking';
 import { useGame } from './context';
 import { buildingActions, type ActionId } from '../game/actions';
 import type { Msg } from '../sim/types';
+import { selectionStatus, splitActions } from '../game/selectionCard';
+
 
 /** Buldozer simgesi (özgün çizim; simge kütüphanesinde yok). */
 export function Bulldozer({ size = 20 }: { size?: number }) {
@@ -42,18 +44,22 @@ export function ActionMenu() {
   const sel = game.ui.selection;
   const ref = useRef<HTMLDivElement>(null);
   const [why, setWhy] = useState<{ id: ActionId; reason: Msg } | null>(null);
+  const [more, setMore] = useState(false);
   const b = sel?.type === 'building' ? game.sim.building(sel.id) : undefined;
   const wide = typeof window !== 'undefined' && window.innerWidth >= 1000;
   const visible = !!b && game.ui.mode === 'select' && !cityInteractionBlocked(game.ui) && (!game.ui.infoOpen || wide);
   const acts = b ? buildingActions(game.sim, b) : [];
   const id = b?.id;
-  useEffect(() => setWhy(null), [id]);
+  useEffect(() => { setWhy(null); setMore(false); }, [id]);
   useEffect(() => {
     if (!visible || !id) return;
     let raf = 0;
     const place = () => {
       raf = requestAnimationFrame(place);
-      const el = ref.current, r = game.renderer?.buildingScreenRect(id);
+      const el = ref.current;
+      // UI-2: dar/dikey ekranda kart alt kenara yerleşir (CSS); haritada gezinmez, başparmak bölgesinde kalır
+      if (el && window.innerWidth < 700) { el.style.transform = ''; el.style.opacity = '1'; return; }
+      const r = game.renderer?.buildingScreenRect(id);
       if (!el || !r) return;
       const vw = window.innerWidth, vh = window.innerHeight;
       const mw = el.offsetWidth, mh = el.offsetHeight;
@@ -95,28 +101,54 @@ export function ActionMenu() {
     return () => cancelAnimationFrame(raf);
   }, [visible, id, game]);
   if (!visible || !b) return null;
+  const { primary, secondary } = splitActions(acts);
+  const label = (a: (typeof acts)[number]) => t(`actions.${a.id}` as 'actions.info');
+  const tap = (a: (typeof acts)[number]) => {
+    if (a.reason) { setWhy({ id: a.id, reason: a.reason }); game.sfx('tap'); return; }
+    setWhy(null); setMore(false);
+    game.runAction(b.id, a.id);
+  };
   return (
-    <div className="action-menu" ref={ref} role="toolbar" aria-label={t('actions.title', { name: tm(b.name) })} data-test="action-menu" style={{ opacity: 0 }}>
+    <div className="action-menu sel-card" ref={ref} role="toolbar" aria-label={t('actions.title', { name: tm(b.name) })} data-test="action-menu" style={{ opacity: 0 }}>
+      <div className="sc-head">
+        <div className="sc-title">
+          <b className="sc-name" data-test="sel-name">{tm(b.name)}</b>
+          <span className="sc-status" data-test="sel-status">{tm(selectionStatus(game.sim, b))}</span>
+        </div>
+        {secondary.length > 0 && (
+          <button className={`sc-icon ${more ? 'is-on' : ''}`} aria-expanded={more} aria-label={t('sel.more')} title={t('sel.more')} data-test="act-more"
+            onClick={() => { setMore(!more); setWhy(null); game.sfx('tap'); }}><MoreHorizontal size={20} aria-hidden /></button>
+        )}
+        <button className="sc-icon" aria-label={t('common.close')} title={t('common.close')} data-test="sel-close" onClick={() => game.select(null)}><X size={20} aria-hidden /></button>
+      </div>
       <div className="am-row">
-        {acts.map((a) => (
+        {primary.map((a) => (
           <button
             key={a.id}
             className={`am-btn am-${a.id} ${a.reason ? 'is-off' : ''} ${a.highlight ? 'is-hot' : ''} ${a.id === 'info' && game.ui.infoOpen ? 'is-on' : ''}`}
             aria-disabled={!!a.reason}
-            aria-label={a.reason ? `${t(`actions.${a.id}` as 'actions.info')} — ${tm(a.reason)}` : t(`actions.${a.id}` as 'actions.info')}
+            aria-label={a.reason ? `${label(a)} — ${tm(a.reason)}` : label(a)}
             data-test={`act-${a.id}`}
-            onClick={() => {
-              if (a.reason) { setWhy({ id: a.id, reason: a.reason }); game.sfx('tap'); return; }
-              setWhy(null);
-              game.runAction(b.id, a.id);
-            }}
+            onClick={() => tap(a)}
           >
             <span className="am-ico">{ICON[a.id](20)}</span>
-            <span className="am-lbl">{t(`actions.${a.id}` as 'actions.info')}</span>
+            <span className="am-lbl">{label(a)}</span>
             {a.highlight && <span className="am-dot" aria-hidden />}
           </button>
         ))}
       </div>
+      {more && (
+        <ul className="sc-more" data-test="sel-more">
+          {secondary.map((a) => (
+            <li key={a.id}>
+              <button className={`sc-row am-${a.id} ${a.reason ? 'is-off' : ''}`} aria-disabled={!!a.reason} data-test={`act-${a.id}`} onClick={() => tap(a)}>
+                <span className="am-ico">{ICON[a.id](18)}</span>
+                <span className="sc-row-txt"><b>{label(a)}</b>{a.reason ? <small>{tm(a.reason)}</small> : a.cost ? <small>{a.id === 'remove' ? t('sel.refund', { m: money(a.cost) }) : money(a.cost)}</small> : null}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       {why && <p className="am-why" role="status" data-test="action-why">{t(`actions.${why.id}` as 'actions.info')}: {tm(why.reason)}</p>}
     </div>
   );
