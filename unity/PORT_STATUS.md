@@ -83,11 +83,35 @@ Her ikisi de ilgili testte yakalandı, sonra geri alındı.
 ## Unity'de açma
 1. Unity Hub → Add → `unity/CargoDistrict`. Unity 6 (6000.x) seçin. `ProjectSettings/` ilk açılışta oluşur; depoda yoktur, çünkü sürüm numarası uydurulmadı.
 2. Paketler `Packages/manifest.json` içinden gelir: Newtonsoft JSON, URP, Test Framework.
-3. Simülasyon `CargoDistrict.Sim` asmdef'indedir (motor referansı yok). Sahne, görüntü ve arayüz sonraki aşamalardır.
+3. Simülasyon `CargoDistrict.Sim` asmdef'indedir (motor referansı yok). Oyun katmanı `CargoDistrict.Game`; herhangi bir sahnede Play yeterli.
+
+## Aşama 2–4 (oyun katmanı) — kodda var, Unity'de derlenmedi
+Kurulum ve ilk açılış kontrol listesi: `unity/UNITY_KURULUM.md`.
+
+| Parça | Dosyalar | Durum |
+|---|---|---|
+| Döngü, kayıt, dil | `Game/Core/GameController.cs`, `SaveStore.cs`, `Loc.cs`, `Bootstrap.cs` | kodda var |
+| Araç (inşa/yol/kaldır/tarla, seçim) | `Game/Core/ToolController.cs` | kodda var |
+| Görüntü: zemin, yol, su, dekor, bina, şantiye, yangın, araç, gün/gece | `Game/View/*` | kodda var |
+| Kamera ve dokunma | `Game/View/CameraRig.cs`, `PointerInput.cs` | kodda var |
+| Arayüz: üst şerit, alt menü, Sözleşmeler, Filo, İnşa, Şirket, seçim kartı, onay çubuğu, rehber, bildirim, sakin/makbuz/çevrimdışı/gün sonu/haber kartları | `Game/UI/UiKit.cs`, `UiRoot.cs` | kodda var |
+| Ses efektleri (8 efekt, web tarifleriyle sentez) | `Game/Audio/Sfx.cs` | kodda var |
+| Test mağazası, test reklamı, reklam politikası | `Game/Platform/*` | kodda var · politika .NET'te test edildi (4 test) |
+
+**Derleme denetimi:** `cd unity/dotnet && dotnet build UnityCheck` → 0 hata, 0 uyarı. Başvuru DLL'leri Unity 2021.3
+(UnityEngine.Modules) ve UGUI 2018.3 NuGet paketleri; Unity 6 ile birebir aynı değildir.
+
+**Taşınmayan / sadeleştirilen (dürüst liste):**
+- Ana menü, şehir yuvaları, günlük meydan okuma, kayıt içe/dışa aktarma ekranı.
+- Hatlar, hava ve liman, girişimler, günlük siparişler, hedefler, geçmiş sekmesi için **arayüz** (simülasyon ve kayıt tamam; ekranı yok).
+- Şehir düzenleme, dekor yerleştirme, görünüm/kaplama seçimi; satın alınan kozmetiklerin görüntüye uygulanması.
+- Müzik, ortam sesi, titreşim; grafik kalitesi ayarı; fotoğraf modu.
+- Web'deki GLB araç/bina modelleri: Unity'de basit kutu/silindir geometrisi (kendi görünümü; başka oyun kopyalanmadı).
+- Konut yükseltmesi ve depo işleri ilerleme metinleri sade; trafik renk katmanı yok.
 
 ## Sonraki aşamalar
-- **2 — Görüntü.** Harita, binalar, araçlar; kamera ve dokunmatik kontroller.
-- **3 — Arayüz.** Sözleşmeler, filo, inşa ve öğretici; TR/EN metinler.
-- **4 — Mağaza ve reklam.** Test servisleriyle; gerçek hesap ve kimlik kullanılmaz.
+- Unity Editor'de ilk açılış, derleme hatalarının giderilmesi, kontrol listesi (`UNITY_KURULUM.md` §7).
+- Yukarıdaki taşınmayan ekranlar; GLB modellerin içe aktarılması.
+- Gerçek mağaza/reklam SDK'sı — hesap ve onay gerektirir, bu çalışmada yapılmadı.
 
 Web sürümü bu aşamalar bitene kadar ana sürüm olarak kalır.

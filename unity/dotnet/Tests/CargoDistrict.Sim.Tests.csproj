@@ -10,5 +10,7 @@
     <PackageReference Include="NUnit" Version="3.14.0" />
     <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
     <ProjectReference Include="../Sim/CargoDistrict.Sim.csproj" />
+    <!-- Unity bağımsız saf oyun mantığı (reklam sıklık politikası) -->
+    <Compile Include="../../CargoDistrict/Assets/CargoDistrict/Game/Platform/AdPolicy.cs" Link="Game/AdPolicy.cs" />
   </ItemGroup>
 </Project>

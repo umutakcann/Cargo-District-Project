@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Unity'ye özgü kodun (Assets/CargoDistrict/Game) bu ortamda tür denetimi. Unity 6 yerine NuGet'teki 2021.3 / 2018.3
+       referans derlemeleri kullanılır: API farkları olabilir; gerçek doğrulama Unity Editor'dedir. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssetTargetFallback>net45;net46;net471</AssetTargetFallback>
+    <NoWarn>NU1701;CS0649;CS0414</NoWarn>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefineConstants>$(DefineConstants);ENABLE_LEGACY_INPUT_MANAGER;UNITY_EDITOR_CHECK</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../CargoDistrict/Assets/CargoDistrict/Game/**/*.cs" />
+    <ProjectReference Include="../Sim/CargoDistrict.Sim.csproj" />
+    <PackageReference Include="UnityEngine.Modules" Version="2021.3.33" />
+    <PackageReference Include="Unity3D.UnityEngine.UI" Version="2018.3.5.1" />
+  </ItemGroup>
+</Project>

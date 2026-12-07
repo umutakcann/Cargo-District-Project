@@ -1,0 +1,119 @@
+using System;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
+
+namespace CargoDistrict.Game.UI
+{
+    /// <summary>
+    /// Kodla UGUI kurulum yardımcıları. Referans çözünürlük 390×844 (web'in telefon düzeni); dokunma hedefleri ≥ 44 birim.
+    /// Renkler: panel #102C40, metin #FFF5DC, eylem #48E0CE.
+    /// </summary>
+    public static class K
+    {
+        public static readonly Color Panel = Mats.Hex(0x102C40), PanelHi = Mats.Hex(0x1A3F58), Text = Mats.Hex(0xFFF5DC), Dim = new Color(1f, 0.96f, 0.86f, 0.65f);
+        public static readonly Color Action = Mats.Hex(0x48E0CE), ActionText = Mats.Hex(0x0B2233), Danger = Mats.Hex(0xE5675A), Warn = Mats.Hex(0xF2B544), Ok = Mats.Hex(0x7FD17A);
+        public const float Touch = 44;
+        static Font font;
+        public static Font Font
+        {
+            get
+            {
+                if (font) return font;
+                try { font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); } catch { }
+                if (!font) try { font = Resources.GetBuiltinResource<Font>("Arial.ttf"); } catch { }
+                return font;
+            }
+        }
+
+        public static RectTransform Rect(string name, Transform parent)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            return (RectTransform)go.transform;
+        }
+
+        public static RectTransform Anchor(this RectTransform r, Vector2 min, Vector2 max, Vector2 offMin = default, Vector2 offMax = default)
+        {
+            r.anchorMin = min; r.anchorMax = max; r.offsetMin = offMin; r.offsetMax = offMax; return r;
+        }
+
+        public static Image Box(string name, Transform parent, Color c)
+        {
+            var r = Rect(name, parent); var img = r.gameObject.AddComponent<Image>(); img.color = c; return img;
+        }
+
+        public static Text Label(Transform parent, string text, int size = 15, Color? color = null, TextAnchor align = TextAnchor.MiddleLeft, FontStyle style = FontStyle.Normal)
+        {
+            var r = Rect("Text", parent);
+            var t = r.gameObject.AddComponent<Text>();
+            t.font = Font; t.text = text; t.fontSize = size; t.color = color ?? Text; t.alignment = align; t.fontStyle = style;
+            t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Overflow; t.raycastTarget = false;
+            return t;
+        }
+
+        public static Button Button(Transform parent, string text, UnityAction onClick, Color? bg = null, Color? fg = null, int size = 15, float minW = 44)
+        {
+            var img = Box("Btn", parent, bg ?? Action);
+            var b = img.gameObject.AddComponent<Button>();
+            var cb = b.colors; cb.pressedColor = new Color(0.8f, 0.8f, 0.8f); cb.disabledColor = new Color(0.55f, 0.55f, 0.55f, 0.6f); b.colors = cb;
+            b.onClick.AddListener(() => Audio.Sfx.Play("tap"));
+            b.onClick.AddListener(onClick);
+            var le = img.gameObject.AddComponent<LayoutElement>(); le.minHeight = Touch; le.minWidth = minW; le.preferredHeight = Touch;
+            var t = Label(img.transform, text, size, fg ?? ActionText, TextAnchor.MiddleCenter, FontStyle.Bold);
+            t.rectTransform.Anchor(Vector2.zero, Vector2.one, new Vector2(8, 2), new Vector2(-8, -2));
+            return b;
+        }
+
+        public static void SetText(this Button b, string s) { var t = b.GetComponentInChildren<Text>(); if (t) t.text = s; }
+
+        public static VerticalLayoutGroup VList(Transform t, float spacing = 6, int pad = 8)
+        {
+            var v = t.gameObject.AddComponent<VerticalLayoutGroup>();
+            v.spacing = spacing; v.padding = new RectOffset(pad, pad, pad, pad);
+            v.childControlWidth = true; v.childControlHeight = true; v.childForceExpandWidth = true; v.childForceExpandHeight = false;
+            return v;
+        }
+
+        public static HorizontalLayoutGroup Row(Transform parent, float spacing = 6, string name = "Row")
+        {
+            var r = Rect(name, parent);
+            var h = r.gameObject.AddComponent<HorizontalLayoutGroup>();
+            h.spacing = spacing; h.childControlWidth = true; h.childControlHeight = true; h.childForceExpandWidth = true; h.childForceExpandHeight = false;
+            h.childAlignment = TextAnchor.MiddleLeft;
+            return h;
+        }
+
+        /// <summary>Dikey kaydırılabilir liste; içerik Transform'u döner.</summary>
+        public static RectTransform Scroll(Transform parent, out ScrollRect sr)
+        {
+            var root = Rect("Scroll", parent);
+            sr = root.gameObject.AddComponent<ScrollRect>(); sr.horizontal = false; sr.movementType = ScrollRect.MovementType.Clamped; sr.scrollSensitivity = 30;
+            var vp = Rect("Viewport", root).Anchor(Vector2.zero, Vector2.one);
+            vp.gameObject.AddComponent<RectMask2D>(); var vimg = vp.gameObject.AddComponent<Image>(); vimg.color = new Color(0, 0, 0, 0.001f);
+            var content = Rect("Content", vp);
+            content.anchorMin = new Vector2(0, 1); content.anchorMax = new Vector2(1, 1); content.pivot = new Vector2(0.5f, 1); content.offsetMin = content.offsetMax = Vector2.zero;
+            VList(content, 8, 8);
+            var fit = content.gameObject.AddComponent<ContentSizeFitter>(); fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            sr.viewport = vp; sr.content = content;
+            return content;
+        }
+
+        /// <summary>Kart (yuvarlatılmamış koyu kutu) + dikey düzen.</summary>
+        public static RectTransform Card(Transform parent, Color? bg = null)
+        {
+            var img = Box("Card", parent, bg ?? PanelHi);
+            VList(img.transform, 4, 10);
+            return img.rectTransform;
+        }
+
+        public static void Clear(Transform t) { for (var i = t.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(t.GetChild(i).gameObject); }
+
+        public static LayoutElement Size(this Component c, float minH = -1, float flexW = -1, float prefW = -1)
+        {
+            var le = c.GetComponent<LayoutElement>() ?? c.gameObject.AddComponent<LayoutElement>();
+            if (minH >= 0) le.minHeight = minH; if (flexW >= 0) le.flexibleWidth = flexW; if (prefW >= 0) le.preferredWidth = prefW;
+            return le;
+        }
+    }
+}
