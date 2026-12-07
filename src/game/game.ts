@@ -12,6 +12,8 @@ import { setLang, tm } from '../i18n';
 import { haptic, type HapticKind } from '../platform/haptics';
 import { bindLifecycle } from '../platform/lifecycle';
 import { isDesktopApp, isNative } from '../platform/platform';
+import { composePhoto, PHOTO_MAX_EDGE, type PhotoFrame } from '../render/photoFrame';
+import { dailyShareText } from './shareCard';
 import { viewport } from '../platform/viewport';
 import { GameRenderer, type Selection } from '../render/renderer';
 import { QUALITY } from '../render/quality';
@@ -126,7 +128,12 @@ export const BUILD_TUTORIAL_STEPS = ['road', 'land', 'place', 'haul', 'wait'] as
 
 export const TUTORIAL_STEPS = ['pan', 'openContracts', 'accept', 'assign', 'follow', 'deliver', 'upgrade', 'goal'] as const;
 
+/** SOS-1 (3.36.0) fotoğraf modu oturumu. Kayda yazılmaz. hour: null = oyunun kendi saati. */
+export interface PhotoState { hour: number | null; frame: PhotoFrame; shot: { url: string; w: number; h: number } | null; note: Msg | null; busy: boolean }
+
 export interface UIState {
+  /** SOS-1 fotoğraf modu (null/undefined = kapalı) */
+  photo?: PhotoState | null;
   /** 3.12 Günün Rotası oturumu (kayda yazılmaz; null = normal şehir) */
   daily?: DailyStart | null;
   /** 3.8 rehber tanışması: gösterilen balon (0..2); null = tanışma yok/bitti. Kayda yazılmaz. */
@@ -359,6 +366,135 @@ export class Game {
     this.renderer?.refreshLooks();
     if (toStore) this.setOverlay('store');
     else this.bump();
+  }
+  // ------------------------------------------------------------------ SOS-1 (3.36.0) fotoğraf modu ve paylaşım
+  /** Fotoğraf modu: simülasyon durur, seçim/paneller kapanır, arayüz ve dünya etiketleri gizlenir; kamera serbest. */
+  startPhoto() {
+    if (this.ui.screen !== 'game' || !this.renderer || this.ui.photo || this.ui.operations) return;
+    if (this.ui.lookPreview) this.endPreview(false);
+    this.ui.overlay = 'none';
+    this.ui.panel = 'none';
+    this.ui.paused = false;
+    if (this.ui.mode === 'build') this.setMode('select');
+    this.select(null);
+    this.ui.following = null;
+    this.pauseReasons.add('photo');
+    this.renderer.setLabelsHidden(true);
+    this.ui.photo = { hour: null, frame: 'polaroid', shot: null, note: null, busy: false };
+    this.services.analytics.track('photo_mode', { step: 'open' });
+    this.bump();
+  }
+  setPhotoHour(hour: number | null) {
+    if (!this.ui.photo) return;
+    this.ui.photo.hour = hour;
+    if (this.renderer) this.renderer.previewHour = hour;
+    this.bump();
+  }
+  setPhotoFrame(frame: PhotoFrame) {
+    if (!this.ui.photo) return;
+    this.ui.photo.frame = frame;
+    this.bump();
+  }
+  private photoBlob: Blob | null = null;
+  /** Çizim tamponundan PNG üretir (en çok PHOTO_MAX_EDGE). Sonuç önizleme penceresinde gösterilir. */
+  async takePhoto() {
+    const p = this.ui.photo, r = this.renderer;
+    if (!p || !r || p.busy) return;
+    p.busy = true; p.note = null; this.bump();
+    try {
+      const src = r.capturePhoto(PHOTO_MAX_EDGE);
+      if (!src) throw new Error('capture');
+      const cap = tm(msg('photo.caption', { day: this.sim.state.day }));
+      const c = composePhoto(src, p.frame, cap);
+      const blob = await new Promise<Blob | null>((res) => c.toBlob(res, 'image/png'));
+      if (!blob || !this.ui.photo) throw new Error('blob');
+      this.clearPhotoShot();
+      this.photoBlob = blob;
+      this.ui.photo.shot = { url: URL.createObjectURL(blob), w: c.width, h: c.height };
+      this.sfx('open');
+      this.services.analytics.track('photo_mode', { step: 'shot', frame: p.frame });
+    } catch {
+      if (this.ui.photo) this.ui.photo.note = msg('photo.failed');
+    } finally {
+      if (this.ui.photo) this.ui.photo.busy = false;
+      this.bump();
+    }
+  }
+  private clearPhotoShot() {
+    const s = this.ui.photo?.shot;
+    if (s) URL.revokeObjectURL(s.url);
+    if (this.ui.photo) this.ui.photo.shot = null;
+    this.photoBlob = null;
+  }
+  /** Önizlemeyi kapat, yeniden çekime dön. */
+  discardPhoto() { this.clearPhotoShot(); this.bump(); }
+  private photoName() { return `cargo-district-${new Date().toISOString().slice(0, 10)}-gun${this.sim.state.day}.png`; }
+  /** Sistem paylaşım sayfası (dosya paylaşımı destekleniyorsa); yoksa kaydetmeye düşer. */
+  async sharePhoto(): Promise<'shared' | 'saved' | 'hint' | 'cancel'> {
+    const p = this.ui.photo, blob = this.photoBlob;
+    if (!p?.shot || !blob) return 'cancel';
+    const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
+    try {
+      const file = new File([blob], this.photoName(), { type: 'image/png' });
+      if (typeof nav.share === 'function' && nav.canShare?.({ files: [file] })) {
+        await nav.share({ files: [file], text: '#CargoDistrict' });
+        this.services.analytics.track('photo_mode', { step: 'share' });
+        return 'shared';
+      }
+    } catch (e) {
+      if ((e as { name?: string })?.name === 'AbortError') return 'cancel';
+    }
+    return this.savePhoto();
+  }
+  /** Tarayıcı/PC: PNG indirir. Yerel uygulamada dosya eklentisi yok: görsele basılı tutma ipucu gösterilir. */
+  savePhoto(): 'saved' | 'hint' {
+    const p = this.ui.photo;
+    if (!p?.shot) return 'hint';
+    if (!isNative) {
+      try {
+        const a = document.createElement('a');
+        a.href = p.shot.url; a.download = this.photoName(); a.rel = 'noopener';
+        document.body.appendChild(a); a.click(); a.remove();
+        p.note = msg('photo.saved');
+        this.services.analytics.track('photo_mode', { step: 'save' });
+        this.bump();
+        return 'saved';
+      } catch { /* ipucuna düş */ }
+    }
+    p.note = msg('photo.holdHint');
+    this.bump();
+    return 'hint';
+  }
+  endPhoto() {
+    if (!this.ui.photo) return;
+    this.clearPhotoShot();
+    this.ui.photo = null;
+    this.pauseReasons.delete('photo');
+    if (this.renderer) { this.renderer.previewHour = null; this.renderer.setLabelsHidden(false); }
+    this.acc = 0;
+    this.bump();
+  }
+  /** Günün Rotası sonucunu paylaş: sistem paylaşımı → pano → metni göster. Kişisel veri ve URL içermez. */
+  async shareDaily(): Promise<{ how: 'shared' | 'copied' | 'cancel' | 'failed'; text: string }> {
+    const m = this.ui.modal, d = this.ui.daily;
+    if (m?.kind !== 'daily-result') return { how: 'failed', text: '' };
+    const text = dailyShareText({ key: d?.key ?? this.dailyInfo().key, result: m.result, streak: m.streak, record: m.record });
+    try {
+      if (typeof navigator.share === 'function') {
+        await navigator.share({ text });
+        this.services.analytics.track('daily_shared', { how: 'share' });
+        return { how: 'shared', text };
+      }
+    } catch (e) {
+      if ((e as { name?: string })?.name === 'AbortError') return { how: 'cancel', text };
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      this.services.analytics.track('daily_shared', { how: 'clipboard' });
+      return { how: 'copied', text };
+    } catch {
+      return { how: 'failed', text };
+    }
   }
   openCollection(focus: ProductId | null = null) {
     this.ui.collectionFocus = focus;
@@ -602,7 +738,7 @@ export class Game {
       this.sim,
       {
         onOperationStation: (station) => this.operationsStation(station),
-        onPick: (p) => !cityInteractionBlocked(this.ui) && (p?.type === 'ped' ? this.showPed(Number(p.id)) : p?.type === 'object' ? this.showObject(p.id) : (this.ui.pedCard = null, this.setObjCard(null), this.select(p))),
+        onPick: (p) => !cityInteractionBlocked(this.ui) && !this.ui.photo && (p?.type === 'ped' ? this.showPed(Number(p.id)) : p?.type === 'object' ? this.showObject(p.id) : (this.ui.pedCard = null, this.setObjCard(null), this.select(p))),
         onBuildTile: (t) => { if (!cityInteractionBlocked(this.ui)) this.buildTileChanged(t); },
         onToolTap: (t) => { if (!cityInteractionBlocked(this.ui)) this.toolTap(t); },
         onCancel: () => this.back(),
@@ -782,6 +918,7 @@ export class Game {
   back(): boolean {
     const u = this.ui;
     if (u.mockAd) return true;
+    if (u.photo) { if (u.photo.shot) this.discardPhoto(); else this.endPhoto(); return true; }
     if (u.modal) {
       if (u.modal.kind === 'bankrupt') return true;
       this.closeModal();
@@ -1539,6 +1676,7 @@ export class Game {
   }
 
   async toMainMenu(force = false) {
+    this.endPhoto();
     this.closeOperations();
     if (!force && this.ui.screen === 'game' && !this.ui.daily) {
       const ok = await this.saveNow('manual');
@@ -1667,6 +1805,7 @@ export class Game {
   }
 
   select(sel: Selection) {
+    if (sel && this.ui.photo) return; // SOS-1: fotoğraf modunda haritaya dokunmak seçim yapmaz
     this.ui.selection = sel;
     // UI-2 (3.35.0): her bina önce küçük bağlamsal kartla açılır (ad, tek satır durum, ≤3 eylem); ayrıntılı kart "Bilgi" ile.
     // Şantiyenin malzeme durumu ve "Malzeme taşı" artık kartta. Araç vb. diğer seçimler doğrudan bilgi kartını açar.

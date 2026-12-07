@@ -723,6 +723,32 @@ export class GameRenderer {
     const url = c.toDataURL('image/jpeg', 0.72);
     return url.length > 100 && url.length < 60_000 ? url : null;
   }
+  /** SOS-1 fotoğraf modu: dünya etiket katmanı (isimler, simgeler, balonlar) gizlenir; fotoğrafa girmez. */
+  setLabelsHidden(hidden: boolean) {
+    this.overlay.style.display = hidden || this.operationsTarget ? 'none' : '';
+  }
+  /**
+   * SOS-1 fotoğraf: çizim tamponunu en çok PHOTO_MAX_EDGE uzun kenara kadar yüksek çözünürlükte bir kez çizer ve
+   * aynı görevde kopyalar (captureThumb deseni; preserveDrawingBuffer gerekmez). Sonra eski piksel oranına döner.
+   */
+  capturePhoto(maxEdge = 2048): HTMLCanvasElement | null {
+    const src = this.renderer.domElement;
+    const prev = this.renderer.getPixelRatio();
+    const css = Math.max(1, src.clientWidth, src.clientHeight);
+    const want = Math.min(maxEdge / css, Math.max(prev, Math.min(2, window.devicePixelRatio || 1)));
+    const boosted = want > prev + 1e-3;
+    try {
+      if (boosted) this.renderer.setPixelRatio(want);
+      this.renderer.render(this.scene, this.cam.camera);
+      if (!src.width || !src.height) return null;
+      const c = document.createElement('canvas');
+      c.width = src.width; c.height = src.height;
+      c.getContext('2d')?.drawImage(src, 0, 0);
+      return c;
+    } finally {
+      if (boosted) { this.renderer.setPixelRatio(prev); this.renderer.render(this.scene, this.cam.camera); }
+    }
+  }
   resetView() {
     this.cam.resetYaw();
     this.cb.onInteract();

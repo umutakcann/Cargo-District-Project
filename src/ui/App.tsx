@@ -1,3 +1,4 @@
+import { PhotoMode } from './PhotoMode';
 import { WelcomeChip } from './Residents';
 import { useEffect, useRef, useState } from 'react';
 import { cityInteractionBlocked } from '../game/uiBlocking';
@@ -68,7 +69,7 @@ function Hud() {
       {u.screen === 'menu' && <MainMenu />}
       {u.screen === 'game' && (
         <>
-          <div className="city-hud" style={{display:u.operations?'none':undefined}} inert={cityInteractionBlocked(u)}>
+          <div className="city-hud" style={{display:u.operations||u.photo?'none':undefined}} inert={cityInteractionBlocked(u)}>
           <TopBar />
           <ObjectiveChip />
           <WelcomeChip />
@@ -89,6 +90,7 @@ function Hud() {
           <Toasts />
           </div>
           {u.operations && <Operations />}
+          {u.photo && <PhotoMode />}
           <EventCards />
         </>
       )}

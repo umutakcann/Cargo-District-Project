@@ -1,3 +1,4 @@
+import { CameraIcon } from './PhotoMode';
 import { DemolishDialog, UpgradeDialog } from './BuildingDialogs';
 import { DailyIntro, DailyResult } from './DailyRoute';
 import { FirstReceipt } from './FirstReceipt';
@@ -71,6 +72,7 @@ function PauseMenu() {
           <button className="btn big" onClick={() => game.saveNow('manual')} data-test="pause-save"><Save size={20} /> {t('pause.save')}</button>
           <button className="btn big" onClick={() => game.openSlotName('saveAs', null, `${game.ui.active?.name ?? ''} 2`)} data-test="pause-save-as"><Copy size={20} /> {t('pause.saveAs')}</button>
         </div>
+        <button className="btn big" onClick={() => game.startPhoto()} data-test="pause-photo"><CameraIcon size={20} /> {t('photo.open')}</button>
         <button className="btn big" onClick={() => game.setOverlay('cities')} data-test="open-saves"><FolderOpen size={20} /> {t('pause.load')}</button>
         <button className="btn big" onClick={() => game.setOverlay('settings')}><Cog size={20} /> {t('menu.settings')}</button>
         {game.commerceEnabled && <button className="btn big" onClick={() => game.setOverlay('store')}><ShoppingBag size={20} /> {t('menu.store')}</button>}

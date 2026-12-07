@@ -1,4 +1,5 @@
-import { Clock, Flame, Play, RotateCcw, Route, Star } from './icons';
+import { useState } from 'react';
+import { Check, Clock, Flame, Play, RotateCcw, Route, Star, Upload } from './icons';
 import { money, num, t } from '../i18n';
 import { DAILY, dailyHoursLeft } from '../game/dailyRoute';
 import { useGame } from './context';
@@ -75,7 +76,23 @@ export function DailyResult({ result, best, record, streak }: { result: { profit
         </tbody>
       </table>
       <p>{t('daily.best', { score: num(best) })}{streak > 0 && <> · <Flame size={14} aria-hidden /> {t('daily.streak', { n: streak })}</>}</p>
+      <ShareResult />
       <p className="small muted">{t('daily.tomorrow')}</p>
     </Dialog>
+  );
+}
+
+/** SOS-1 (3.36.0): sonucu açık etmeyen emoji özeti paylaş. Paylaşım yoksa panoya kopyalar; o da olmazsa metni seçilebilir gösterir. */
+function ShareResult() {
+  const game = useGame();
+  const [st, setSt] = useState<{ how: 'shared' | 'copied' | 'cancel' | 'failed'; text: string } | null>(null);
+  return (
+    <div className="daily-share">
+      <button className="btn" onClick={() => void game.shareDaily().then(setSt)} data-test="daily-share">
+        {st?.how === 'copied' || st?.how === 'shared' ? <Check size={16} aria-hidden /> : <Upload size={16} aria-hidden />} {t('share.button')}
+      </button>
+      {st && st.how !== 'cancel' && <p className="small" role="status" data-test="daily-share-note">{t(st.how === 'shared' ? 'share.shared' : st.how === 'copied' ? 'share.copied' : 'share.failed')}</p>}
+      {st?.how === 'failed' && <textarea className="share-text" readOnly value={st.text} rows={5} onFocus={(e) => e.currentTarget.select()} data-test="daily-share-text" />}
+    </div>
   );
 }

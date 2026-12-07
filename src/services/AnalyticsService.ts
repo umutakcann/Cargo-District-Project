@@ -47,6 +47,8 @@ export type AnalyticsEvent =
   | 'offline_offered'
   | 'daily_started'
   | 'daily_finished'
+  | 'daily_shared'
+  | 'photo_mode'
   | 'order_claimed'
   | 'loan_taken'
   | 'loan_rescue';

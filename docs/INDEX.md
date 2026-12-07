@@ -87,4 +87,8 @@ kodla birlikte güncellenir. Bir bilgi zaten başka bir belgede varsa burada yal
 - UI-SELCARD-335 `src/game/selectionCard.ts` (birincil/ikincil ayrımı, tek satır durum), `ActionMenu.tsx` bağlamsal kart, her bina önce kartla açılır (`game.select`). Kayıt: `docs/sprints/SP-L_3.35.0_UI2_SECIM_KARTI.md`, kanıt `docs/kanit/3.35.0/`, betik `tools/kanit/ui2_card.cjs`, test `tests/selcard335.test.ts`.
 - FIX-GUIDE-3351 `Guide.tsx › targetVisible` (halka/ok yalnız görünen hedefte, balonun kendi düğmesine yok; teslimatta hız düğmesi yalnız duraklatılmışken) · FIX-CLOUD-3351 `weather.ts` gölge buluta bağlı. Kayıt: `docs/sprints/SP-L2_3.35.1_REHBER_OKU_BULUT.md`, kanıt `docs/kanit/3.35.1/`.
 
+## 3.36.0 · SOS-1 paylaşım ve fotoğraf modu
+- SOS-SHARE-336 `src/game/shareCard.ts › dailyShareText` (sonucu açık etmeyen emoji özeti), `DailyRoute.tsx › ShareResult`, `game.shareDaily`. SOS-PHOTO-336 `src/render/photoFrame.ts` (çerçeve yerleşimi ve çizimi), `renderer.capturePhoto / setLabelsHidden`, `game.startPhoto … endPhoto`, `src/ui/PhotoMode.tsx`, giriş duraklat menüsü. Kayıt: `docs/sprints/SP-M_3.36.0_SOS1_PAYLASIM_FOTO.md`, kanıt `docs/kanit/3.36.0/`, betik `tools/kanit/sos1_photo_share.cjs`, test `tests/sos1_336.test.ts`.
+- Araç istemi: `docs/araclar/GPT_PROMPT_CD_STUDIO.md` (CD Studio: varlık/mekanik kataloğu, gruplama, dosya yükleme; ayrı geliştirilecek).
+
 - [Rakip analizi ve geliştirme paketi (2026-12-07)](arastirma/RAKIP_ANALIZI_VE_GELISTIRME_PAKETI.md) · veri seti: `arastirma/CargoDistrict_Rakip_Analizi.xlsx` · sayfa: `arastirma/rapor.html`

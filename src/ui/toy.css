@@ -594,3 +594,28 @@ html[data-orientation='portrait'] .guide.corner.news .guide-coach { max-width: n
 /* kartta pasif birincil: soluk + kesik çizgi (yalnız renk değil); dokununca neden yazılır */
 .hud.screen-game .sel-card .am-btn.is-off { background: rgba(255, 245, 220, 0.07); color: #d8d0bb; box-shadow: none; }
 .hud.screen-game .sel-card .am-btn.is-off::after { border-color: rgba(255, 245, 220, 0.4); }
+
+/* ---------- SOS-1 (3.36.0) fotoğraf modu: arayüz gizli, harita sürüklenebilir (kap katmanı dokunmayı geçirir) ---------- */
+.hud > .photo-mode { position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between;
+  padding: calc(10px + var(--sa-t, 0px)) calc(10px + var(--sa-r, 0px)) calc(12px + var(--sa-b, 0px)) calc(10px + var(--sa-l, 0px)); }
+.photo-mode > * { pointer-events: auto; }
+.photo-mode .pm-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; pointer-events: none; }
+.photo-mode .pm-hint { pointer-events: none; max-width: 70%; font: 600 13px var(--font); color: #FFF5DC; background: rgba(16, 44, 64, 0.78); padding: 8px 12px; border-radius: 12px; }
+.hud .photo-mode .pm-close { pointer-events: auto; width: 48px; height: 48px; border-radius: 50%; background: #FFF5DC; color: #102C40; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); }
+.hud .photo-mode .pm-close svg { stroke: #102C40; }
+.photo-mode .pm-bar { align-self: center; display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 100%;
+  background: rgba(16, 44, 64, 0.9); border-radius: 18px; padding: 10px 12px 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
+.photo-mode .pm-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.photo-mode .pm-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 22px;
+  border: 1px solid rgba(255, 245, 220, 0.25); background: transparent; color: #FFF5DC; font: 700 14px var(--font); }
+.photo-mode .pm-chip.on { background: #48E0CE; border-color: #48E0CE; color: #102C40; }
+.photo-mode .pm-shutter { width: 64px; height: 64px; border-radius: 50%; border: 4px solid #FFF5DC; background: #48E0CE; color: #102C40;
+  display: inline-flex; align-items: center; justify-content: center; }
+.photo-mode .pm-shutter:active { transform: scale(0.94); }
+.photo-mode .pm-shutter:disabled { opacity: 0.6; }
+.photo-preview { max-width: min(560px, 94vw); }
+.photo-preview img { display: block; width: 100%; height: auto; max-height: 58vh; object-fit: contain; border-radius: 6px; background: #0b1f2e; -webkit-touch-callout: default; user-select: auto; }
+.photo-preview .dialog-actions .btn { min-height: 48px; }
+.daily-share { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 6px 0; }
+.daily-share .btn { min-height: 44px; }
+.daily-share .share-text { width: 100%; font: 14px/1.4 var(--font); color: #FFF5DC; background: #102C40; border: 1px solid rgba(255, 245, 220, 0.3); border-radius: 8px; padding: 8px; }

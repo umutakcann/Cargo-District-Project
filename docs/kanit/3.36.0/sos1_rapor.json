@@ -1,0 +1,237 @@
+{
+ "896": {
+  "open": {
+   "photo": true,
+   "hudHidden": true,
+   "labelsHidden": true,
+   "simRunning": false,
+   "time": 30.000000000000156,
+   "previewHour": null
+  },
+  "timeAfter1500ms": 30.000000000000156,
+  "simPaused": true,
+  "targets": [
+   [
+    "photo-close",
+    48,
+    48
+   ],
+   [
+    "photo-hour-now",
+    63,
+    44
+   ],
+   [
+    "photo-hour-morning",
+    85,
+    44
+   ],
+   [
+    "photo-hour-noon",
+    75,
+    44
+   ],
+   [
+    "photo-hour-evening",
+    89,
+    44
+   ],
+   [
+    "photo-hour-night",
+    76,
+    44
+   ],
+   [
+    "photo-frame-none",
+    49,
+    44
+   ],
+   [
+    "photo-frame-polaroid",
+    80,
+    44
+   ],
+   [
+    "photo-frame-postcard",
+    95,
+    44
+   ],
+   [
+    "photo-shoot",
+    64,
+    64
+   ]
+  ],
+  "minTarget": 44,
+  "mapDragged": true,
+  "selectionAfterTap": null,
+  "previewHourMorning": 7,
+  "shots": {
+   "polaroid": {
+    "img": {
+     "w": 1866,
+     "h": 1006
+    },
+    "download": "cargo-district-2026-12-07-gun1.png",
+    "pngSig": true,
+    "pngW": 1866,
+    "pngH": 1006,
+    "kb": 249,
+    "note": "Fotoğraf indirildi"
+   },
+   "postcard": {
+    "img": {
+     "w": 1850,
+     "h": 985
+    },
+    "download": "cargo-district-2026-12-07-gun1.png",
+    "pngSig": true,
+    "pngW": 1850,
+    "pngH": 985,
+    "kb": 247,
+    "note": "Fotoğraf indirildi"
+   },
+   "none": {
+    "img": {
+     "w": 1792,
+     "h": 828
+    },
+    "download": "cargo-district-2026-12-07-gun1.png",
+    "pngSig": true,
+    "pngW": 1792,
+    "pngH": 828,
+    "kb": 224,
+    "note": "Fotoğraf indirildi"
+   }
+  },
+  "closed": {
+   "photo": false,
+   "hudHidden": false,
+   "labelsHidden": false,
+   "simRunning": true,
+   "time": 31.60000000000018,
+   "previewHour": null
+  },
+  "simResumed": true,
+  "errors": []
+ },
+ "390p": {
+  "open": {
+   "photo": true,
+   "hudHidden": true,
+   "labelsHidden": true,
+   "simRunning": false,
+   "time": 30.000000000000156,
+   "previewHour": null
+  },
+  "timeAfter1500ms": 30.000000000000156,
+  "simPaused": true,
+  "targets": [
+   [
+    "photo-close",
+    48,
+    48
+   ],
+   [
+    "photo-hour-now",
+    63,
+    44
+   ],
+   [
+    "photo-hour-morning",
+    85,
+    44
+   ],
+   [
+    "photo-hour-noon",
+    75,
+    44
+   ],
+   [
+    "photo-hour-evening",
+    89,
+    44
+   ],
+   [
+    "photo-hour-night",
+    76,
+    44
+   ],
+   [
+    "photo-frame-none",
+    49,
+    44
+   ],
+   [
+    "photo-frame-polaroid",
+    80,
+    44
+   ],
+   [
+    "photo-frame-postcard",
+    95,
+    44
+   ],
+   [
+    "photo-shoot",
+    64,
+    64
+   ]
+  ],
+  "minTarget": 44,
+  "mapDragged": true,
+  "selectionAfterTap": null,
+  "previewHourMorning": 7,
+  "shots": {
+   "polaroid": {
+    "img": {
+     "w": 850,
+     "h": 1856
+    },
+    "download": "cargo-district-2026-12-07-gun1.png",
+    "pngSig": true,
+    "pngW": 850,
+    "pngH": 1856,
+    "kb": 108,
+    "note": "Fotoğraf indirildi"
+   },
+   "postcard": {
+    "img": {
+     "w": 834,
+     "h": 1836
+    },
+    "download": "cargo-district-2026-12-07-gun1.png",
+    "pngSig": true,
+    "pngW": 834,
+    "pngH": 1836,
+    "kb": 107,
+    "note": "Fotoğraf indirildi"
+   },
+   "none": {
+    "img": {
+     "w": 780,
+     "h": 1688
+    },
+    "download": "cargo-district-2026-12-07-gun1.png",
+    "pngSig": true,
+    "pngW": 780,
+    "pngH": 1688,
+    "kb": 89,
+    "note": "Fotoğraf indirildi"
+   }
+  },
+  "closed": {
+   "photo": false,
+   "hudHidden": false,
+   "labelsHidden": false,
+   "simRunning": true,
+   "time": 31.500000000000178,
+   "previewHour": null
+  },
+  "simResumed": true,
+  "navigatorShare": "undefined",
+  "shareText": "Cargo District · Günün Rotası 2026-12-07\n📦📦📦\n❌\nPuan 1.200 · ⭐ Rekor · 🔥 1 gün seri\n#CargoDistrict",
+  "shareNote": "Sonuç panoya kopyalandı",
+  "errors": []
+ }
+}
