@@ -42,20 +42,33 @@ Aşama 1 (simülasyon) tamamlandı: `src/sim/*.ts` içindeki 42 modülün tamam�
 | `SimParityTests.BotPlaythrough…` | 4 senaryo (klasik 2, küçük başlangıç 2). Aynı deterministik bot iki dilde 4 oyun günü oynar. Her 240 sn'de tam durum karşılaştırılır (13 nokta). 3. günün sonunda TS kaydı C#'ta açılır ve devam edilir. | 52 noktanın hepsi aynı · onarım listeleri aynı |
 | `SimParityTests.Save_RoundTrip…` | kaydet → aç → kaydet → aç değişmez; bozuk özet, bozuk JSON, ileri sürüm reddedilir | geçti |
 | `JsNumberFormatting…` | JSON sayı biçimi JSON.stringify ile aynı | geçti |
+| `SimOpsParityTests.ModuleOps…` | 4 senaryo: klasik, küçük başlangıç, kuruluş (düzen 6) ×2. TS senaryosu ~900 işlemi adım numarasıyla kaydeder, C# aynı adımda oynatır. Her işlemin sonucu ve 13 noktada tam durum karşılaştırılır; TS kaydından devam da test edilir. | hepsi aynı |
+| `SimOpsParityTests.LegacyAndBrokenSaves…` | 2 tohum × 22 kayıt: v1–v14 geçişleri, v15, onarım gerektiren kayıt, değiştirilmiş özet, ileri sürüm, yarım dosya, bozuk şekil, yolsuz araç, v13+düzen 5. Açılış sonucu, onarım listesi, açılan durum ve 360 sn sonrası karşılaştırılır. | hepsi aynı |
 
-Bot neyi çalıştırır: sözleşme kabulü ve araç atama, iç sevkiyatlar, araç alma, konut kurma, şantiye malzemesi, depo yükseltme (koşul sağlanınca), günlük devir, üretim, şehir hizmetleri, trafik.
+**İşlem senaryosunun kapsadığı akışlar** (başarılı yolları da dahil):
+- kuruluş: depo ve yol;
+- hava bağlantısı, uçuş, hava rotası (kur/durdur);
+- liman: açma, rıhtıma aktarma, gemi seferi;
+- tarla ekimi ve hasat;
+- dağıtım hattı (dönüş yüküyle), kapatma/açma;
+- kredi alma/ödeme;
+- günlük siparişler ve ödülleri;
+- girişim başlatma/ödül, araştırma;
+- sakinlerin hoş geldin ziyaretleri;
+- şehir düzenlemesi (stil/kaldır/geri getir), dekor;
+- parsel satın alma, geri alma (undo).
 
-**Karşılaştırma testinin kapsamadığı modüller.** Bunlar yalnız "kodda var" durumundadır:
-- dağıtım hatları ve dönüş yükü;
-- hava bağlantısı;
-- liman ve gemi;
-- tarlalar;
-- girişimler, krediler, günlük siparişler, çevrimdışı gelir;
-- sakinler, şehir düzenlemeleri, görünümler;
-- v1–v14 kayıt geçişleri;
-- kuruluş akışı (düzen 6).
+**Testin hata yakaladığı doğrulandı.** C# koduna geçici olarak iki kasıtlı hata eklendi:
+- gemi gelirine +1;
+- v13 geçişinde katsayı değişikliği.
 
-Sonraki adım: bu akışlar için ayrı bot senaryoları eklemek.
+Her ikisi de ilgili testte yakalandı, sonra geri alındı.
+
+**Hâlâ karşılaştırılmayanlar:**
+- Konut yükseltmesinin başarılı yolu. Hizmet koşulları senaryoda sağlanmadı; yalnız reddedilen yol test edildi.
+- Çevrimdışı gelirin pozitif tutarlı yolu. Bu senaryoda tutar 0 çıktı.
+- Klasik ve küçük haritada dekor yerleştirme. Uygun yer bulunamadı; kuruluş haritalarında test edildi.
+- İflas ve kurtarma kredisi.
 
 ## Bilinen farklar / kurallar
 - **Infinity.** TS'de `JSON.stringify` Infinity'yi `null` yazar. C# bunu `double` alanlara `+Infinity` olarak geri okur ve yine `null` yazar. Etkilenen alan: iç sevkiyatların `expiresAt` değeri. Bu sözleşmeler açık durumda olmadığından son kullanma kuralı onlara uygulanmaz.

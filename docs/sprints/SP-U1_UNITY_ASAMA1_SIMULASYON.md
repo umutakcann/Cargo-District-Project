@@ -31,3 +31,30 @@
 | Durum | kodda var · .NET'te TS ile karşılaştırmalı test edildi · Unity'de derlenmedi · cihazda doğrulanmadı |
 | Açık riskler | Unity 6 derleyicisinin C# 9 desteğinde fark çıkabilir. `Math.sin`/`atan2` gibi işlevler V8 ile .NET arasında son bitte ayrışabilir; test edilen senaryolarda ayrışma görülmedi. Kapsanmayan modüllerde gizli farklar olabilir. |
 | Sonraki iş | Kapsanmayan akışlar için bot senaryoları. Ardından aşama 2: harita, bina ve araç görüntüsü, kamera ve dokunmatik kontroller. |
+
+## Ek: eksik karşılaştırma testleri tamamlandı
+
+**İstek:** "ilk adımın eksik karşılaştırma testlerini bitirelim".
+
+**Eklenen testler**
+- **İşlem kaydı ve oynatma.**
+  - TS senaryosu, botun dokunmadığı modüllerde işlem yapar ve her işlemi adım numarasıyla kaydeder.
+  - C# aynı işlemleri aynı adımda oynatır.
+  - Hem işlem sonuçları hem oyun durumu karşılaştırılır.
+- **Eski ve bozuk kayıtlar.** 2 tohum × 22 dosya.
+
+Ayrıntılar `unity/PORT_STATUS.md` içinde.
+
+### Devir kaydı
+| Alan | Kayıt |
+|---|---|
+| Tarih / sürüm | 07.12.2026 · web 3.36.0 (değişmedi) · Unity aşama 1 · kayıt biçimi v15 (değişmedi) |
+| İstek | Aşama 1'in eksik TS↔C# karşılaştırma testlerini bitir. |
+| Uygulanan roller | geliştirici → test → reality-checker. Ayrı ajan çalıştırılmadı. |
+| Değişen dosyalar | `tests/unity/parity.dump.test.ts` (işlem ve kayıt dökümleri) · `unity/dotnet/Tests/SimOpsParityTests.cs` (yeni) · `unity/PORT_STATUS.md` · bu belge. Simülasyon C# kodu değişmedi. |
+| Gerçekten çalıştırılan testler | `CD_PARITY_OUT=… npx vitest run tests/unity` → dökümler üretildi. `CD_PARITY_OUT=… dotnet test` → 7/7 geçti. Kasıtlı hata denemesi: gemi geliri +1 → `ModuleOps` kontrol 5'te yakaladı; v13 katsayısı → `LegacyAndBroken` yakaladı; ikisi de geri alındı ve testler yeniden geçti. `npx tsc --noEmit` → temiz. `npx vitest run` → 70 dosya / 488 test geçti, 4 test (dökümler) atlandı. |
+| Çalıştırılmayanlar | Unity Editor'de derleme (Unity yok). ESLint (depoda ESLint 9 yapılandırması yok). |
+| Test kısayolları | Fikstürler TS'de kayıtlı `set` işlemleriyle, iki dilde aynı uygulanır: kasa 200.000, seviye 3, havacılık rütbesi 1. Depoya stok yazılır: raw_food 60 (5. sn), goods 40 (760. sn), materials 200 (her 120 sn). Kuruluşta depo yeri öneriden, yol en kısa yoldan seçilir. Dekor sahiplik kontrolü atlanır (tüm ürünler sahipli). |
+| Durum | kodda var · .NET'te TS ile karşılaştırmalı test edildi · Unity'de derlenmedi · cihazda doğrulanmadı |
+| Açık riskler | Konut yükseltmesinin başarılı yolu, pozitif çevrimdışı gelir, iflas ve kurtarma kredisi karşılaştırılmadı. Unity 6 derleyici farkları. |
+| Sonraki iş | Aşama 2: Unity'de harita, bina, araç görüntüsü, kamera ve dokunmatik. |
