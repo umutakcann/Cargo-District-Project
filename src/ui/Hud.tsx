@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Cloud, CloudRain, Moon, Sun,
   Building2, Check, CircleAlert, CircleCheck, Crosshair, FileText, Info, LocateFixed, Navigation2, Menu, OctagonAlert, Pause, Play, RotateCcw, RotateCw,
-  Hammer, Star, Target, Truck, X,
+  Hammer, Star, Target, Truck, X, MessageCircle,
 } from './icons';
 import { GOALS } from '../config/balance';
 import { money, pct, signed, t, tm } from '../i18n';
@@ -91,15 +91,24 @@ export function TopBar() {
         <span className="tb-label">{t('hud.day', { day: clock.day })}</span>
         <span className="tb-value">{String(clock.hour).padStart(2, '0')}:{String(clock.minute).padStart(2, '0')} <WeatherIcon hour={clock.hour} /></span>
       </div>
+      <button className={`icon-btn inbox-btn ${game.ui.inbox.open ? 'active' : ''}`} onClick={() => game.toggleInbox()} aria-expanded={game.ui.inbox.open} data-test="inbox-btn"
+        aria-label={game.ui.inbox.unread ? t('inbox.openNew', { n: game.ui.inbox.unread }) : t('inbox.title')}>
+        <MessageCircle size={20} aria-hidden />{game.ui.inbox.unread > 0 && <span className="inbox-badge" aria-hidden>{game.ui.inbox.unread > 9 ? '9+' : game.ui.inbox.unread}</span>}
+      </button>
       <div className="speed" role="group" aria-label={t('hud.speed')}>
         <button className={`spd ${game.ui.paused ? 'active' : ''}`} onClick={() => game.togglePause()} aria-pressed={game.ui.paused} aria-label={game.ui.paused ? t('hud.resume') : t('hud.pause')}>
           {game.ui.paused ? <Play size={18} /> : <Pause size={18} />}
         </button>
         {speeds.map((sp) => (
-          <button key={sp} className={`spd ${!game.ui.paused && game.ui.speed === sp ? 'active' : ''}`} aria-pressed={!game.ui.paused && game.ui.speed === sp} onClick={() => game.setSpeed(sp)}>
+          <button key={sp} className={`spd spd-fixed ${!game.ui.paused && game.ui.speed === sp ? 'active' : ''}`} aria-pressed={!game.ui.paused && game.ui.speed === sp} onClick={() => game.setSpeed(sp)}>
             {sp}×
           </button>
         ))}
+        {/* 3.34: dar ekranda tek hız düğmesi (1× → 2× → 4×) */}
+        <button className={`spd spd-cycle ${!game.ui.paused ? 'active' : ''}`} data-test="speed-cycle" aria-label={`${t('hud.speed')}: ${game.ui.speed}×`}
+          onClick={() => game.setSpeed(speeds[(speeds.indexOf(game.ui.speed) + 1) % speeds.length])}>
+          {game.ui.speed}×
+        </button>
       </div>
       {game.ui.saveError && <span className="save-warn" role="status"><CircleAlert size={14} /> {t('hud.saveFailed')} <button className="btn small" onClick={() => game.saveNow()}>{t('common.retry')}</button></span>}
     </header>
@@ -263,6 +272,7 @@ const PREFIX: Record<string, 'toast.ok' | 'toast.info' | 'toast.warn' | 'toast.e
 export function Toasts() {
   const game = useGame();
   if (cityInteractionBlocked(game.ui)) return null;
+  if (game.ui.inbox.open) return <Inbox />;
   return (
     <div className="toasts" aria-live="polite">
       {game.ui.toasts.map((n) => {
@@ -282,6 +292,27 @@ export function Toasts() {
         );
       })}
     </div>
+  );
+}
+
+/** 3.34 · Bildirim kutusu: ekrandan kaybolan bildirimler burada kalır (oturum boyunca, en yeni üstte). */
+function Inbox() {
+  const game = useGame(), list = game.ui.inbox.list;
+  // oyun saati (üst çubuktaki saatle aynı ölçek: 1 sim-sn = 2 oyun dakikası)
+  const ago = (s: number) => { const tot = s * 2 + 360, d = Math.floor(tot / 1440) + 1, m = Math.floor(tot % 1440);
+    return t('inbox.at', { day: d, time: `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}` }); };
+  return (
+    <section className="inbox" role="dialog" aria-label={t('inbox.title')} data-test="inbox">
+      <header><b>{t('inbox.title')}</b><button className="toast-x" onClick={() => game.toggleInbox(false)} aria-label={t('common.close')}><X size={18} /></button></header>
+      {list.length === 0 ? <p className="inbox-empty">{t('inbox.empty')}</p> : <ul>
+        {list.map((n) => { const Icon = ICON[n.kind]; return (
+          <li key={n.id} className={`toast ${n.kind}`}>
+            <Icon size={18} aria-hidden /><span className="sr">{t(PREFIX[n.kind])}</span>
+            <span className="toast-text">{tm(n.text)}<small>{ago(n.time)}</small></span>
+            {n.action && <button className="btn small ghost" onClick={() => { n.action!.run(); game.toggleInbox(false); }}>{tm(n.action.label)}</button>}
+          </li>); })}
+      </ul>}
+    </section>
   );
 }
 

@@ -286,8 +286,10 @@ export class OperationsScene {
       if(phase==='unloading'){const q=Math.min(1,(age-130)/(AIR_DURATION-130));this.aircraft.position.set(4-5*q,0,-2+2*q)}
     }
     this.camera.aspect=width/height;
-    const intro=reduced?1:Math.min(1,this.elapsed/0.75);const radius=(view==='air'?23:this.station==='docks'?16:18)*this.zoomScale+(1-intro)*6;
-    this.camera.position.set(Math.sin(this.yaw)*radius,view==='air'?17:12,Math.cos(this.yaw)*radius);
+    const intro=reduced?1:Math.min(1,this.elapsed/0.75);// dikeyde yatay görüş açısı daralır: depo kadraja sığsın diye uzaklaşılır (yatay ekranda değişmez)
+    const fit=width<height?Math.min(1.9,Math.max(1,0.62/Math.max(0.3,width/height))):1;
+    const radius=(view==='air'?23:this.station==='docks'?16:18)*this.zoomScale*fit+(1-intro)*6;
+    this.camera.position.set(Math.sin(this.yaw)*radius,(view==='air'?17:12)*fit,Math.cos(this.yaw)*radius);
     // Sağdaki bilgi paneli için sahne sola kaydırılır.
     this.camera.lookAt(width>height?2:0,width>height?0.5:-3,view==='air'?-.5:this.station==='docks'?3.4:this.station==='works'?-2:-.5);this.camera.updateProjectionMatrix();
   }

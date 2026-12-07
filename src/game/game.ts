@@ -154,6 +154,8 @@ export interface UIState {
   linePlan: LinePlan | null;
   showLines: boolean;
   toasts: Toast[];
+  /** 3.34: oturum bildirim kutusu (son 30; kayda yazılmaz) */
+  inbox: { list: Toast[]; unread: number; open: boolean };
   cards: EventCard[];
   modal: Modal | null;
   paused: boolean;
@@ -215,7 +217,7 @@ export class Game {
   settings!: Settings;
   ui: UIState = {
     screen: 'boot', selection: null, infoOpen: false, panel: 'none', overlay: 'none', mode: 'select', buildTile: null, placement: null, tool: null, buildTab: 'homes', roadPlan: null, coverage: null, fleetTab: 'vehicles', lineEdit: null, linePlan: null, showLines: readShowLines(),
-    toasts: [], cards: [], modal: null, paused: false, speed: 1, following: null, saveInfo: { exists: false, savedAt: null }, archiveInfo: { exists: false, savedAt: null },
+    toasts: [], inbox: { list: [], unread: 0, open: false }, cards: [], modal: null, paused: false, speed: 1, following: null, saveInfo: { exists: false, savedAt: null }, archiveInfo: { exists: false, savedAt: null },
     lastSaved: null, saveError: false, storeProducts: null, storeBusy: null, mockAd: null, adsReady: false, orientationPrompt: false, portraitAccepted: false, gfxLost: false, gfxFailed: false, bootPhase: 'start', lastError: null, recovered: null, saving: false, preImport: false,
     slots: [], slotsStatus: 'loading', slotsError: null, lastPlayed: null, active: null, saveErrorKind: null, thumbs: {}, lastSaveKind: null,
     lookPreview: null, pedCard: null, collectionFocus: null, collectionNote: null,
@@ -1154,13 +1156,24 @@ export class Game {
       toast.action = { label: msg('lines.tab'), run: () => { this.ui.panel = 'fleet'; this.setFleetTab('lines'); } };
     }
     list.push(toast);
-    while (list.length > 3) {
+    // 3.34: bildirim kutusuna da yazılır; ekranda dikeyde 1, yatayda en çok 2 bildirim
+    const box = this.ui.inbox;
+    box.list = [toast, ...box.list.filter((x) => x.key !== toast.key || x.text.k !== toast.text.k)].slice(0, 30);
+    if (!box.open) box.unread = Math.min(99, box.unread + 1);
+    const maxToasts = typeof window !== 'undefined' && window.innerHeight > window.innerWidth ? 1 : 2;
+    while (list.length > maxToasts) {
       const old = list.shift()!;
       clearTimeout(this.toastTimers.get(old.id));
     }
     this.ui.toasts = list;
     const timer = window.setTimeout(() => this.dismissToast(n.id), n.kind === 'error' ? 6000 : n.kind === 'success' ? 7000 : 4000);
     this.toastTimers.set(n.id, timer);
+  }
+  toggleInbox(open = !this.ui.inbox.open) {
+    this.ui.inbox.open = open;
+    if (open) { this.ui.inbox.unread = 0; this.ui.toasts = []; }
+    this.sfx('tap');
+    this.bump();
   }
   dismissToast(id: number) {
     this.ui.toasts = this.ui.toasts.filter((n) => n.id !== id);
@@ -1456,6 +1469,7 @@ export class Game {
     this.ui.following = null;
     this.ui.panel = 'none';
     this.ui.toasts = [];
+    this.ui.inbox = { list: [], unread: 0, open: false };
     this.ui.cards = [];
     this.ui.paused = false;
     this.ui.speed = 1;

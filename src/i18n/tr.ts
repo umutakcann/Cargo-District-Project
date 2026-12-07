@@ -2133,6 +2133,10 @@ export const tr = {
   'news.fields': 'Patron, tarlaları artık biz kuruyoruz! Arazine 3×3 tarla ek; hasadı traktör biçer, ürün depoya gelir. Yoldaki örnek buğday tarlasına bir bak.',
   'field.eta': 'Hasada {s} sn',
   'field.ready': 'Hasat hazır; traktör yola çıkıyor',
+  'inbox.title': 'Bildirimler',
+  'inbox.openNew': 'Bildirimler · {n} yeni',
+  'inbox.empty': 'Henüz bildirim yok. Teslimat, uyarı ve görev haberleri burada birikir.',
+  'inbox.at': 'Gün {day} · {time}',
 };
 
 export type Dict = Record<keyof typeof tr, string>;

@@ -2108,4 +2108,8 @@ export const en: Dict = {
   'news.fields': 'Boss, we plant our own fields now! Plant a 3×3 field on your land; a tractor harvests it and the crop comes to the depot. Check the sample wheat field by the road.',
   'field.eta': 'Harvest in {s} s',
   'field.ready': 'Ready; the tractor is heading out',
+  'inbox.title': 'Notifications',
+  'inbox.openNew': 'Notifications · {n} new',
+  'inbox.empty': 'No notifications yet. Deliveries, warnings and task news collect here.',
+  'inbox.at': 'Day {day} · {time}',
 };

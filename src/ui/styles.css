@@ -1486,3 +1486,7 @@ button.chip.on { background: rgba(42, 212, 196, 0.2); border-color: var(--signal
 .port-chain .ops-big { margin: 0; }
 .port-auto { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
 .port-auto input { width: 22px; height: 22px; }
+/* 3.34: kaydırma iç kutuda (dış kabuk kaydırılmaz) — dikeyde WebGL üstünde kayan katmanın üstte boş blok bırakması giderildi */
+.ops-panel{overflow:hidden;display:flex;flex-direction:column}
+.ops-panel[hidden]{display:none}
+.ops-panel-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}

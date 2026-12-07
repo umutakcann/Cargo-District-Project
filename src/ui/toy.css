@@ -525,7 +525,43 @@
 .field-bar .field-facts{margin:4px 0}
 .field-bar .badge{margin-left:6px}
 @media (min-width:900px){.field-bar .field-crops{grid-template-columns:repeat(4,minmax(0,1fr))}}
-html[data-orientation='portrait'] .build-bar.field-bar { flex-wrap: wrap; }
-html[data-orientation='portrait'] .build-bar.field-bar .build-info { flex: 1 1 100%; min-width: 0; }
-html[data-orientation='portrait'] .build-bar.field-bar .build-actions { flex: 1 1 100%; justify-content: stretch; }
-html[data-orientation='portrait'] .build-bar.field-bar .build-actions .btn { flex: 1 1 0; min-height: 48px; }
+/* 3.34: dikeyde tüm inşa çubukları iki satır: bilgi tam genişlik, düğmeler altta eşit genişlikte (metin sütuna sıkışmaz) */
+html[data-orientation='portrait'] .hud .build-bar { flex-wrap: wrap; }
+html[data-orientation='portrait'] .hud .build-bar .build-info { flex: 1 1 100%; min-width: 0; }
+html[data-orientation='portrait'] .hud .build-bar .build-actions { flex: 1 1 100%; flex-wrap: wrap; justify-content: stretch; }
+html[data-orientation='portrait'] .hud .build-bar .build-actions .btn { flex: 1 1 0; min-height: 48px; }
+
+/* 3.34 · dar ekran üst çubuk: tek hız düğmesi, bilgi grupları sıkışmaz */
+.spd-cycle { display: none; }
+@media (max-width: 560px) {
+  .hud.screen-game .speed .spd-fixed { display: none; }
+  .hud.screen-game .speed .spd-cycle { display: inline-flex; align-items: center; justify-content: center; }
+  .hud.screen-game .topbar { gap: 0; }
+  .hud.screen-game .topbar .tb-group { padding: 0 6px; flex: 0 1 auto; }
+  .hud.screen-game .topbar .tb-group.level { min-width: 64px; }
+  .hud.screen-game .topbar .tb-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hud.screen-game .topbar .speed { margin-left: auto; padding-left: 4px; flex-shrink: 0; }
+}
+
+/* 3.34 · bildirim kutusu */
+.hud.screen-game .topbar .inbox-btn { position: relative; min-width: 44px; min-height: 44px; flex-shrink: 0; margin-left: auto; }
+.hud.screen-game .topbar .inbox-btn.active { background: rgba(72, 224, 206, 0.22); border-radius: 12px; }
+.hud.screen-game .topbar .inbox-btn + .speed { margin-left: 0; }
+.inbox-badge { position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #e2483c; color: #fff; font: 800 11px/18px var(--toy-font, inherit); text-align: center; }
+.inbox { position: absolute; z-index: 40; top: calc(64px + var(--sa-t, 0px)); right: calc(10px + var(--sa-r, 0px)); width: min(380px, calc(100vw - 20px)); max-height: min(62vh, 520px); display: flex; flex-direction: column;
+  background: #102C40; color: #FFF5DC; border-radius: 16px; box-shadow: 0 0 0 2px rgba(72, 224, 206, 0.5), 0 14px 30px rgba(0, 0, 0, 0.35); pointer-events: auto; overflow: hidden; }
+.inbox header { display: flex; align-items: center; justify-content: space-between; padding: 6px 6px 6px 16px; font-size: 16px; }
+.inbox header .toast-x { min-width: 44px; min-height: 44px; color: #FFF5DC; background: none; border: 0; }
+.inbox ul { list-style: none; margin: 0; padding: 0 8px 8px; overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 6px; }
+.inbox li.toast { position: static; margin: 0; width: auto; display: flex; gap: 8px; align-items: center; }
+.inbox li .toast-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.inbox li .toast-text small { opacity: 0.7; font-size: 11px; margin-top: 2px; }
+.inbox li .btn { min-height: 44px; }
+.inbox-empty { padding: 4px 16px 16px; margin: 0; opacity: 0.85; }
+/* dikeyde rehber balonu görünürken bildirim balonu çakışmasın (kutuda kalır) */
+html[data-orientation='portrait'] .city-hud:has(.guide) ~ .toasts, html[data-orientation='portrait'] .hud:has(.guide) .toasts { display: none; }
+/* 3.34: dikeyde Artie balonu ekran genişliğinde (vw sınırı 150–200 px'e düşürüp metni sütuna kırıyordu) */
+html[data-orientation='portrait'] .guide :is(.guide-coach) { max-width: none; left: calc(10px + var(--sa-l, 0px)); right: calc(10px + var(--sa-r, 0px)); width: auto; }
+html[data-orientation='portrait'] .guide.corner .guide-coach, html[data-orientation='portrait'] .guide.top .guide-coach { top: calc(var(--top-h) + var(--sa-t) + 8px); }
+html[data-orientation='portrait'] .guide .guide-bubble { flex: 1 1 auto; min-width: 0; }
+html[data-orientation='portrait'] .guide.corner.news .guide-coach { max-width: none; }
