@@ -1,0 +1,36 @@
+{
+ "foundingRoad": {
+  "arrow": false,
+  "ring": false,
+  "hitUnderRing": null,
+  "text": "Başlangıç ucu depo girişinde hazır. Arazi kenarındaki bölge yolunun uc",
+  "coachTop": 60
+ },
+ "foundingDepotSelected": {
+  "arrow": false,
+  "ring": false,
+  "hitUnderRing": null,
+  "text": "Başlangıç ucu depo girişinde hazır. Arazi kenarındaki bölge yolunun uc",
+  "coachTop": 60
+ },
+ "moving": {
+  "step": 3,
+  "moving": true
+ },
+ "deliverStep": 3,
+ "deliverRunning": {
+  "arrow": false,
+  "ring": false,
+  "hitUnderRing": null,
+  "text": "Minibüs yükü alıyor ve müşteriye götürüyor; kasadaki renkli plaka yükü",
+  "coachTop": 731
+ },
+ "deliverPaused": {
+  "arrow": true,
+  "ring": true,
+  "hitUnderRing": "BUTTON.spd active",
+  "text": "Oyun duraklatıldı. Minibüsün yola çıkması için ▶ düğmesine dokun; bekl",
+  "coachTop": 731
+ },
+ "errors": []
+}

@@ -2122,4 +2122,5 @@ export const en: Dict = {
   'sel.houseUpgrading': 'Level {l} · renovating',
   'sel.market': '{u} sales today',
   'sel.service': 'Serving {n} residents',
+  'guide.resumePaused': 'The game is paused. Tap ▶ so the van can set off; speed up if you don\'t want to wait.',
 };

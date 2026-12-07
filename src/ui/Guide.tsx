@@ -125,7 +125,9 @@ function tutorialView(game: ReturnType<typeof useGame>): StepView | null {
     case 'follow':
       if (u.panel === 'contracts' && document.querySelector('[data-test=follow-btn]')) return v('guide.follow', '[data-test=follow-btn]', true);
       return v('guide.followMap', undefined, false);
-    case 'deliver': return v(quick ? 'intro318.deliver' : 'guide.deliver', '.topbar .speed', false);
+    // 3.35.1: hız düğmesi yalnız oyun duraklatılmışken ve metin bunu söylerken gösterilir (önceden minibüsü anlatan
+    // metinle birlikte işlevsiz bir ok hız düğmesini gösteriyordu — telefonda gözlendi)
+    case 'deliver': return u.paused ? v('guide.resumePaused', '.topbar .speed', false) : v(quick ? 'intro318.deliver' : 'guide.deliver', undefined, false);
     case 'upgrade': {
       if (document.querySelector('[data-test=upgrade-dock]')) return v('guide.upgrade', '[data-test=upgrade-dock]:not([disabled])', true);
       const depot = game.sim.ownedDepots()[0];
@@ -136,18 +138,38 @@ function tutorialView(game: ReturnType<typeof useGame>): StepView | null {
   }
 }
 
+/**
+ * 3.35.1: hedef gerçekten görünüyor mu? Merkezi ekran dışındaysa ya da oyunun başka bir öğesinin (seçim kartı, panel,
+ * üst çubuk) altında kalıyorsa halka ve ok çizilmez — önceden ok balonun arkasındaki görünmez bir noktayı gösteriyordu (telefonda gözlendi).
+ * Dünya hedefi için noktadaki öğe harita tuvali olmalı; düğme hedefi için düğmenin kendisi (ya da içi).
+ */
+function targetVisible(r: Rect, el: HTMLElement | null) {
+  const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+  if (cx < 8 || cy < 8 || cx > window.innerWidth - 8 || cy > window.innerHeight - 8) return false;
+  if (typeof document.elementsFromPoint !== 'function') return true;
+  // rehberin kendi katmanı (balon, karartma, halka) sayılmaz: balon hedefe göre yerleşir, kendisi hedefi "gizlemiş" sayılmaz
+  const hit = document.elementsFromPoint(cx, cy).find((e) => !e.closest('.guide'));
+  if (!hit) return true;
+  // harita üstü etiketler (bina adı çipi vb.) hedefi gizlemez
+  return el ? el === hit || el.contains(hit) || hit.contains(el) : hit.tagName === 'CANVAS' || !!hit.closest('.world-overlay');
+}
+
 function rectOf(v: StepView): Rect | null {
   if (v.selector) {
     const el = document.querySelector<HTMLElement>(v.selector);
     if (!el) return null;
+    // 3.35.1: balonun kendi düğmesine (ör. "İlk yolu çiz") halka/ok çizilmez: haritadan balona dönen ok bir şey göstermiyordu
+    if (el.closest('.guide-coach')) return null;
     const r = el.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) return null;
-    return { x: r.left, y: r.top, w: r.width, h: r.height };
+    const rr = { x: r.left, y: r.top, w: r.width, h: r.height };
+    return targetVisible(rr, el) ? rr : null;
   }
   if (v.world) {
     const p = v.world();
     if (!p || !Number.isFinite(p.x)) return null;
-    return { x: p.x - 34, y: p.y - 34, w: 68, h: 68 };
+    const rr = { x: p.x - 34, y: p.y - 34, w: 68, h: 68 };
+    return targetVisible(rr, null) ? rr : null;
   }
   return null;
 }

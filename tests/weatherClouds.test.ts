@@ -10,14 +10,13 @@ const view = (zoom: number) => { cam.left = -zoom * 2.16; cam.right = zoom * 2.1
 const step = (w: WeatherView, n: number, zoom: number, o = run) => { view(zoom); for (let i = 0; i < n; i++) w.update(1 / 30, 9, 100, target, zoom, o, cam); };
 
 describe('3.7 volumetric cloud layer and moving cloud shadows', () => {
-  it('cloud shadows show and drift at gameplay zoom; the clouds themselves only when zoomed out', () => {
+  it('clouds drift; at gameplay zoom neither clouds nor their shadows darken the city; both appear when zoomed out (3.35.1)', () => {
     const w = new WeatherView(72, 9, 0);
     w.forced = { kind: 'cloudy', cover: 0.75, rain: 0 };
     step(w, 60, 6);
     const a = w.cloudState();
-    expect(a.shadow).toBeGreaterThan(0.15);
-    expect(a.shadow).toBeLessThan(0.25); // hafif: şehri karartmaz
-    expect(a.clouds.every((c) => c.shadow)).toBe(true);
+    expect(a.shadow).toBeLessThan(0.005); // 3.35.1: bulutsuz gölge yok (telefonda koyu leke gibi görünüyordu)
+    expect(a.clouds.every((c) => !c.shadow)).toBe(true);
     expect(a.clouds.every((c) => !c.visible)).toBe(true); // zoom 6: no cloud sprites over the player's work
     step(w, 90, 6);
     const b = w.cloudState();
@@ -35,6 +34,8 @@ describe('3.7 volumetric cloud layer and moving cloud shadows', () => {
     const z = w.cloudState();
     expect(z.opacity).toBeGreaterThan(0.5);
     expect(z.clouds.every((c) => c.visible)).toBe(true);
+    expect(z.shadow).toBeGreaterThan(0.08); // bulut görünürken gölgesi de var
+    expect(z.shadow).toBeLessThan(0.15); // hafif: şehri karartmaz
     w.dispose();
   });
 
@@ -47,9 +48,10 @@ describe('3.7 volumetric cloud layer and moving cloud shadows', () => {
     expect(w.cloudState().drift).toBe(d0);
     step(w, 30, 6, { ...run, still: true });
     expect(w.cloudState().drift).toBe(d0);
+    step(w, 120, 20);
     const cloudy = w.cloudState().shadow;
     w.forced = { kind: 'clear', cover: 0.15, rain: 0 };
-    step(w, 120, 6);
+    step(w, 120, 20);
     expect(w.cloudState().shadow).toBeLessThan(cloudy * 0.7);
     w.update(1 / 30, 9, 100, target, 6, { ...run, enabled: false }, cam);
     expect(w.root.visible).toBe(false);
@@ -62,6 +64,7 @@ describe('3.7 volumetric cloud layer and moving cloud shadows', () => {
     const portrait = (z: number) => { cam.left = -z * 0.75; cam.right = z * 0.75; cam.top = z; cam.bottom = -z; for (let i = 0; i < 90; i++) w.update(1 / 30, 9, 100, target, z, run, cam); };
     portrait(13);
     expect(w.cloudState().clouds.every((c) => !c.visible)).toBe(true);
+    expect(w.cloudState().shadow).toBeLessThan(0.005);
     portrait(27);
     expect(w.cloudState().opacity).toBeGreaterThan(0.5);
     w.dispose();

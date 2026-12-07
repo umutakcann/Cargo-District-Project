@@ -126,8 +126,8 @@ export class WeatherView {
    * bakan yüz aydınlık, alt ve iç taraf gölgeli, kenarlar ışık geçirir. Yerde aynı gürültüden gölge kayar.
    * - Gürültü dünya koordinatında: bulutlar kamerayla kaymaz, tek yönde (rüzgâr) yavaşça ilerler; kamera çevresinde
    *   yuvarlak bir alanda çizilir, kenarda yumuşakça kaybolur (sarma/zıplama yok).
-   * - Bulut katmanının kendisi uzak görünümde belirir (oyun yakınlığında şehrin üstünü kapatmaz); gölgeler her yakınlıkta
-   *   hafif (en çok %24).
+   * - Bulut katmanının kendisi uzak görünümde belirir (oyun yakınlığında şehrin üstünü kapatmaz); gölgeleri de yalnız o
+   *   zaman ve hafif düşer (3.35.1: en çok ~%14; bulutsuz gölge "kararma" gibi görünüyordu).
    * - Duraklatınca durur, "Hareketi azalt"ta kaymaz, hava efektleri kapalıyken hiç çizilmez; gece koyulaşır.
    * - Çizim: 1 örnekli bulut ağı (kaliteye göre 5/7/10 dilim) + 1 gölge düzlemi = 2 çizim çağrısı. Gürültü dokudan okunur
    *   (köşe başına gürültü hesabı yok), telefon için ucuz.
@@ -245,8 +245,9 @@ export class WeatherView {
     const k = Math.min(1, dt * 3);
     const cu = this.cloudMat.uniforms, su = this.shadowMat.uniforms;
     cu.uOpacity.value += (op - cu.uOpacity.value) * k;
-    // gölgeler her yakınlıkta ama hafif: açık havada ~%8, bulutluda ~%18; inşa modunda yarıya iner
-    const sh = (0.08 + 0.16 * w.cover) * (opts.building ? 0.5 : 1);
+    // 3.35.1: gölge yalnız bulutun kendisi görünürken düşer (önceden her yakınlıkta %8–24 idi; dikey ekranda bulut
+    // katmanı hiç görünmediği için gölgeler sebepsiz koyu leke gibi duruyordu — telefonda gözlendi). En çok ~%14.
+    const sh = (0.05 + 0.09 * w.cover) * zf * (opts.building ? 0.5 : 1);
     su.uOpacity.value += (sh - su.uOpacity.value) * k;
     // açık havada da birkaç küme olsun (örtü en az 0,32)
     const cover = Math.max(0.32, w.cover);

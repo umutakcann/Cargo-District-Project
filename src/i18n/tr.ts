@@ -2147,6 +2147,7 @@ export const tr = {
   'sel.houseUpgrading': 'Seviye {l} · yenileniyor',
   'sel.market': 'Bugün {u} satış',
   'sel.service': '{n} sakine hizmet',
+  'guide.resumePaused': 'Oyun duraklatıldı. Minibüsün yola çıkması için ▶ düğmesine dokun; beklemek istemezsen hızı artır.',
 };
 
 export type Dict = Record<keyof typeof tr, string>;
