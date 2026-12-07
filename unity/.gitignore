@@ -1,0 +1,9 @@
+dotnet/**/bin/
+dotnet/**/obj/
+CargoDistrict/Library/
+CargoDistrict/Temp/
+CargoDistrict/Logs/
+CargoDistrict/obj/
+CargoDistrict/UserSettings/
+CargoDistrict/*.csproj
+CargoDistrict/*.sln
