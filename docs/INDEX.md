@@ -84,3 +84,5 @@ kodla birlikte güncellenir. Bir bilgi zaten başka bir belgede varsa burada yal
 
 ## 3.34.0 · Arayüz düzeni (UI-1)
 - UI-INBOX-334 `Hud.tsx › Inbox`, `game.toggleInbox`; üst çubuk tek hız düğmesi; dikey inşa çubuğu; operasyon paneli iç kaydırma + dikey kamera; Artie dikey genişlik. Kayıt: `docs/sprints/SP-K_3.34.0_ARAYUZ.md`, kanıt `docs/kanit/3.34.0/`, betik `tools/kanit/ui_tour.cjs`.
+
+- [Rakip analizi ve geliştirme paketi (2026-12-07)](arastirma/RAKIP_ANALIZI_VE_GELISTIRME_PAKETI.md) · veri seti: `arastirma/CargoDistrict_Rakip_Analizi.xlsx` · sayfa: `arastirma/rapor.html`
