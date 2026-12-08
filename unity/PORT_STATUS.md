@@ -95,6 +95,7 @@ Kurulum ve ilk açılış kontrol listesi: `unity/UNITY_KURULUM.md`.
 | Görüntü: zemin, yol, su, dekor, bina, şantiye, yangın, araç, gün/gece | `Game/View/*` | kodda var |
 | Kamera ve dokunma | `Game/View/CameraRig.cs`, `PointerInput.cs` | kodda var |
 | Arayüz: üst şerit, alt menü, Sözleşmeler, Filo, İnşa, Şirket, seçim kartı, onay çubuğu, rehber, bildirim, sakin/makbuz/çevrimdışı/gün sonu/haber kartları | `Game/UI/UiKit.cs`, `UiRoot.cs` | kodda var |
+| Görevler (Bölüm 1–2), şirket hedefleri, serbest oyun; günlük siparişler; Şehir Atölyesi (proje + araştırma); dağıtım hatları (liste, yeni/düzenle formu); depo kartında hava kargo ve liman; ana menü; kayıt dışa/içe aktarma ve geri alma | `Game/UI/UiScreens.cs`, `Core/GameController.cs`, `Core/SaveStore.cs` | kodda var |
 | Ses efektleri (8 efekt, web tarifleriyle sentez) | `Game/Audio/Sfx.cs` | kodda var |
 | Test mağazası, test reklamı, reklam politikası | `Game/Platform/*` | kodda var · politika .NET'te test edildi (4 test) |
 
@@ -102,12 +103,12 @@ Kurulum ve ilk açılış kontrol listesi: `unity/UNITY_KURULUM.md`.
 (UnityEngine.Modules) ve UGUI 2018.3 NuGet paketleri; Unity 6 ile birebir aynı değildir.
 
 **Taşınmayan / sadeleştirilen (dürüst liste):**
-- Ana menü, şehir yuvaları, günlük meydan okuma, kayıt içe/dışa aktarma ekranı.
-- Hatlar, hava ve liman, girişimler, günlük siparişler, hedefler, geçmiş sekmesi için **arayüz** (simülasyon ve kayıt tamam; ekranı yok).
+- Şehir yuvaları (birden çok kayıtlı şehir), günlük meydan okuma, "önceki oyuna dön".
+- Haritada hat çizme (hatlar yalnız formdan kurulur), hava rotası otomasyonu kartı, hava/kara karşılaştırma kartı, depo içi operasyon sahnesi.
 - Şehir düzenleme, dekor yerleştirme, görünüm/kaplama seçimi; satın alınan kozmetiklerin görüntüye uygulanması.
-- Müzik, ortam sesi, titreşim; grafik kalitesi ayarı; fotoğraf modu.
-- Web'deki GLB araç/bina modelleri: Unity'de basit kutu/silindir geometrisi (kendi görünümü; başka oyun kopyalanmadı).
-- Konut yükseltmesi ve depo işleri ilerleme metinleri sade; trafik renk katmanı yok.
+- Müzik, ortam sesi, titreşim; grafik kalitesi ayarı; fotoğraf modu; geçmiş sekmesi.
+- Web'deki GLB araç/bina modelleri: Unity'de basit kutu/silindir geometrisi.
+- Kayıt içe aktarma dosya seçici yok: `persistentDataPath/cargo_import.json` dosyası ya da pano kullanılır.
 
 ## Sonraki aşamalar
 - Unity Editor'de ilk açılış, derleme hatalarının giderilmesi, kontrol listesi (`UNITY_KURULUM.md` §7).

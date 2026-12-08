@@ -75,6 +75,7 @@ namespace CargoDistrict.Game
                 Sim = r.Sim;
                 RecoveredFromBackup = i == 1;
                 if (r.Repairs.Count > 0) Debug.Log("Kayıt onarıldı: " + string.Join(", ", r.Repairs));
+                LoadedExisting = true;
                 OnSimReady();
                 CheckReturn();
                 return true;
@@ -87,6 +88,35 @@ namespace CargoDistrict.Game
             acc = 0; pendingReceipt = null; Paused = false; PauseReasons.Clear();
             lastDay = Sim.State.Day;
             SimReplaced?.Invoke(Sim);
+        }
+
+        /// <summary>Açılışta kayıtlı şehir açıldıysa true (ana menüde "Devam Et").</summary>
+        public bool LoadedExisting { get; private set; }
+
+        /// <summary>Dışa aktarma: güncel kayıt metni (web ile aynı biçim, sağlama toplamlı).</summary>
+        public string ExportText() => Sim == null ? null : Save.Serialize(Sim);
+
+        /// <summary>İçe aktarma: önce doğrulanmış sonuç verilir; onaylanınca mevcut şehir ayrı yuvaya yedeklenir.</summary>
+        public bool ImportSave(LoadResult r, out string error)
+        {
+            error = null;
+            if (r == null || !r.Ok) { error = "corrupt"; return false; }
+            var cur = ExportText();
+            if (cur != null && !SaveStore.WriteRaw(SaveStore.PreImportPath, cur, out var e1)) { error = "write"; Debug.LogError(e1); return false; }
+            Sim = r.Sim; RecoveredFromBackup = false;
+            OnSimReady();
+            if (!SaveNow()) { error = "write"; return false; }
+            return true;
+        }
+
+        public bool CanUndoImport => System.IO.File.Exists(SaveStore.PreImportPath);
+        public bool UndoImport()
+        {
+            var r = Save.Deserialize(SaveStore.ReadRaw(SaveStore.PreImportPath));
+            if (!r.Ok) return false;
+            Sim = r.Sim; OnSimReady(); SaveNow();
+            SaveStore.DeleteRaw(SaveStore.PreImportPath);
+            return true;
         }
 
         public bool SaveNow()

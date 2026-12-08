@@ -16,7 +16,7 @@ namespace CargoDistrict.Game.UI
     /// (sakin ziyareti, ilk teslimat makbuzu, çevrimdışı gelir, gün sonu, anlatıcı haberi).
     /// Paneller imza değişince yeniden kurulur; düğmeler basılırken yok edilmesin diye her karede kurulmaz.
     /// </summary>
-    public class UiRoot : MonoBehaviour
+    public partial class UiRoot : MonoBehaviour
     {
         GameController gc; CameraRig rig; ToolController tools;
         SimCore Sim => gc.Sim;
@@ -51,12 +51,12 @@ namespace CargoDistrict.Game.UI
             tools.Failed += m => { ShowToast(m, "warn"); Audio.Sfx.Play("error"); };
             gc.MoneyShown += list => { if (list.Any(m => m.Amount > 0)) Audio.Sfx.Play("cash"); };
             gc.GameEventRaised += e => { if (e.Type == "unloaded") Audio.Sfx.Play("drop"); };
-            gc.SimReplaced += sim => { lastLevel = sim.Level; if (gc.RecoveredFromBackup) ShowToast(L("Ana kayıt açılamadı; en son yedek açıldı.", "Main save could not be opened; the latest backup was loaded."), "warn"); };
+            gc.SimReplaced += sim => { if (firstLoad) { firstLoad = false; ShowMainMenu(); } lastLevel = sim.Level; if (gc.RecoveredFromBackup) ShowToast(L("Ana kayıt açılamadı; en son yedek açıldı.", "Main save could not be opened; the latest backup was loaded."), "warn"); };
             var ads = Platform.TestAds.Instance;
             ads.Presenter = PresentTestAd;
             // ilk yol (kuruluş), ilk sevkiyat (rehber) ve kayıt kurtarma sırasında reklam yok
             ads.Blocked = () => gc.Sim == null || Founding.Phase(gc.Sim) != null || (gc.Sim.State.Tutorial.Active && !gc.Sim.State.Tutorial.Completed) || gc.RecoveredFromBackup;
-            Loc.Changed += () => { var p = panel; Destroy(canvas.gameObject); badges.Clear(); toasts.Clear(); modalOpen = false; Build(); if (p != "none") OpenPanel(p); };
+            Loc.Changed += () => { var p = panel; Destroy(canvas.gameObject); badges.Clear(); toasts.Clear(); modalOpen = false; Build(); if (p != "none") OpenPanel(p); if (menuOpen) ShowMainMenu(); };
         }
 
         // ================================================================== kurulum
@@ -213,7 +213,7 @@ namespace CargoDistrict.Game.UI
         }
 
         /// <summary>Ekran kurtarma ve ilk yol/ilk sevkiyat sırasında kart açılmaz (reklam/araya girme kuralı ile aynı ilke).</summary>
-        bool BlocksModal() => Founding.Phase(Sim) != null || tools.Pending != null;
+        bool BlocksModal() => menuOpen || Founding.Phase(Sim) != null || tools.Pending != null;
 
         void SetBadge(string id, DockAlert a)
         {
@@ -244,7 +244,7 @@ namespace CargoDistrict.Game.UI
             if (s.Chapter.Flags.Contains("guideOff") && phase == null) text = null;
             guide.gameObject.SetActive(text != null && panel == "none");
             if (text != null) guideText.text = text;
-            if (phase == "depot" && tools.Mode == "select" && panel == "none" && tools.Pending == null) tools.SetMode("build", "depot");
+            if (!menuOpen && phase == "depot" && tools.Mode == "select" && panel == "none" && tools.Pending == null) tools.SetMode("build", "depot");
         }
 
         // ================================================================== araç çubuğu
@@ -324,14 +324,14 @@ namespace CargoDistrict.Game.UI
             switch (panel)
             {
                 case "contracts": return string.Join(",", s.Contracts.Where(c => c.Internal != true).Select(c => c.Id + c.Status + c.VehicleId + c.Delivered)) + "|" + s.Vehicles.Count(v => v.State == "idle") + "|" + Js.Round(s.Cash / 100);
-                case "fleet": return string.Join(",", s.Vehicles.Select(v => v.Id + v.State + v.Cargo)) + "|" + Js.Round(s.Cash / 100) + Sim.Level;
+                case "fleet": return string.Join(",", s.Vehicles.Select(v => v.Id + v.State + v.Cargo + v.LineId)) + "|" + Js.Round(s.Cash / 100) + Sim.Level + LinesSig();
                 case "build": return Sim.Level + "|" + Js.Round(s.Cash / 100) + "|" + s.Land.Owned.Count;
-                case "company": return Js.Round(s.Cash / 100) + "|" + Loan.Debt(Sim) + "|" + Sim.Level + "|" + s.Day + newGameArm;
+                case "company": return Js.Round(s.Cash / 100) + "|" + Loan.Debt(Sim) + "|" + Sim.Level + "|" + s.Day + newGameArm + CompanySig();
                 case "info":
                 {
                     var sel = tools.Selection; if (sel == null) return "";
                     var (k, id) = sel.Value;
-                    if (k == "building") { var b = Sim.Building(id); return b == null ? "gone" : id + b.Kind + b.CapacityLevel + b.DockLevel + b.Level + b.Upgrade?.Phase + b.Construction?.Phase + Js.Round(Sim.DepotUsed(b)) + Js.Round(s.Cash / 100); }
+                    if (k == "building") { var b = Sim.Building(id); return b == null ? "gone" : id + DepotSig(b) + b.Kind + b.CapacityLevel + b.DockLevel + b.Level + b.Upgrade?.Phase + b.Construction?.Phase + Js.Round(Sim.DepotUsed(b)) + Js.Round(s.Cash / 100); }
                     if (k == "vehicle") { var v = Sim.Vehicle(id); return v == null ? "gone" : id + v.State + v.Cargo; }
                     if (k == "field") { var f = Fields.Of(Sim).FirstOrDefault(x => x.Id == id); return f == null ? "gone" : id + Fields.Stage(f, s.Time) + f.HarvestAt + Js.Round(Fields.Eta(f, s.Time) / 10); }
                     return k + id + Js.Round(s.Cash / 100) + s.Land.Owned.Count;
@@ -349,9 +349,9 @@ namespace CargoDistrict.Game.UI
             switch (panel)
             {
                 case "contracts": sheetTitle.text = Loc.T("contracts.title"); Tabs(("open", "contracts.tab.open"), ("active", "contracts.tab.active")); ContractsBody(); break;
-                case "fleet": sheetTitle.text = Loc.T("fleet.title"); Tabs(("vehicles", "fleet.tab.vehicles"), ("buy", "fleet.tab.buy")); FleetBody(); break;
+                case "fleet": sheetTitle.text = Loc.T("fleet.title"); Tabs(("vehicles", "fleet.tab.vehicles"), ("buy", "fleet.tab.buy"), ("lines", "lines.tab")); FleetBody(); break;
                 case "build": sheetTitle.text = Loc.T("dock.build"); Tabs(("roads", "build.tab.roads"), ("buildings", "build.tab.buildings"), ("land", "build.tab.land")); BuildBody(); break;
-                case "company": sheetTitle.text = Loc.T("company.title"); Tabs(("finance", "company.tab.finance"), ("settings", "settings.title")); CompanyBody(); break;
+                case "company": sheetTitle.text = Loc.T("company.title"); Tabs(("finance", "company.tab.finance"), ("goals", L("Görevler", "Goals")), ("orders", L("Sipariş", "Orders")), ("lab", L("Atölye", "Lab")), ("settings", "settings.title")); CompanyBody(); break;
                 case "info": InfoBody(); break;
             }
             sheetContent.anchoredPosition = Vector2.zero;
@@ -362,7 +362,7 @@ namespace CargoDistrict.Game.UI
             foreach (var (id, key) in list)
             {
                 var k = id; var on = tab == id;
-                K.Button(sheetTabs, Loc.T(key), () => { tab = k; RebuildPanel(); }, on ? K.Action : K.PanelHi, on ? K.ActionText : K.Text, 14);
+                K.Button(sheetTabs, Loc.Has(key) ? Loc.T(key) : key, () => { tab = k; RebuildPanel(); }, on ? K.Action : K.PanelHi, on ? K.ActionText : K.Text, list.Length >= 4 ? 12 : 14);
             }
         }
 
@@ -445,6 +445,7 @@ namespace CargoDistrict.Game.UI
         void FleetBody()
         {
             var s = Sim.State;
+            if (tab == "lines") { LinesBody(); return; }
             if (tab == "vehicles")
             {
                 if (s.Vehicles.Count == 0) Empty("fleet.empty");
@@ -545,6 +546,9 @@ namespace CargoDistrict.Game.UI
         void CompanyBody()
         {
             var s = Sim.State;
+            if (tab == "goals") { GoalsBody(); return; }
+            if (tab == "orders") { OrdersBody(); return; }
+            if (tab == "lab") { LabBody(); return; }
             if (tab == "finance")
             {
                 var lp = Sim.LevelProgress();
@@ -593,6 +597,7 @@ namespace CargoDistrict.Game.UI
                 var sv = Card();
                 Line(sv, Loc.T("save.title"), 15, K.Text, FontStyle.Bold);
                 Line(sv, Loc.T("save.deviceOnly"), 13, K.Dim);
+                SaveTransfer(sv);
                 K.Button(sv, L("Şimdi kaydet", "Save now"), () => { if (gc.SaveNow()) ShowToast(L("Kaydedildi.", "Saved."), "success"); else ShowToast(Loc.T("save.err.write"), "warn"); }, K.PanelHi, K.Text);
 
                 var ng = Card();
@@ -676,6 +681,7 @@ namespace CargoDistrict.Game.UI
                     b.interactable = ui.Ok;
                     if (!ui.Ok) Line(main, Loc.M(ui.Reason), 12, K.Warn);
                 }
+                DepotLogistics(main, bd);
                 K.Button(main, Loc.T("fleet.tab.buy"), () => { var keep = tools.Selection; OpenPanel("fleet"); tab = "buy"; if (keep != null) tools.Select(keep.Value.kind, keep.Value.id); panel = "fleet"; RebuildPanel(); }, K.PanelHi, K.Text);
             }
             else if (bd.Kind == "house")

@@ -31,3 +31,32 @@ Ayrıntı ve taşınmayanlar: `unity/PORT_STATUS.md`. Kurulum: `unity/UNITY_KURU
 | Durum | kodda var · reklam politikası .NET'te test edildi · Unity'de derlenmedi · tarayıcıda/cihazda doğrulanmadı |
 | Açık riskler | Unity 6 API farkları (başvuru DLL'leri 2021.3/UGUI 2018.3). `LegacyRuntime.ttf` yazı tipi bulunamazsa metin görünmez. Input System etkin ve paket yoksa giriş çalışmaz. URP/Standard shader cihaz derlemesinde atılabilir (Always Included Shaders). Paneller 0,5 sn'de bir imza değişince yeniden kurulur; çok kalabalık listelerde kare düşebilir. |
 | Sonraki iş | Unity'de ilk açılış ve `UNITY_KURULUM.md` §7 kontrol listesi; çıkan derleme hatalarını düzelt. Ardından taşınmayan ekranlar (hatlar, hava/liman, girişimler, siparişler, ana menü, kayıt içe/dışa aktarma) ve GLB modeller. |
+
+## Ek: kalan ekranlar (aşama 3b)
+
+**İstek:** "devam et".
+
+**Eklenenler** (`Game/UI/UiScreens.cs`)
+- Şirket → **Görevler**: Bölüm 1–2 görevleri (geçerli görev, açıklama, ilerleme, ödül), şirket hedefleri, serbest oyun kademeleri.
+- Şirket → **Sipariş**: günlük siparişler, ilerleme, topla, seri bonusu.
+- Şirket → **Atölye**: proje seçimi (tempo), devam eden proje hedefleri, ödül al, projeyi bırak (iki adımlı); araştırma.
+- Filo → **Hatlar**: hat listesi (durum, sefer, duraklat/çalıştır, düzenle, sil) ve yeni/düzenle formu
+  (ürün, kaynak, hedef, araç, en çok/en az yük, hedef stok, dönüş yükü, günlük plan tahmini, doğrulama).
+- Depo kartı: hava bağlantısı aç, hava sevkiyatı (aşama adı), liman aç / rıhtıma gönder / gemiyi kaldır / otomatik kalkış.
+- **Ana menü** açılışta (oyun duraklar): Devam Et / Başla, yeni şehir (kayıt varsa iki dokunuşla onay), dil.
+- **Kayıt dışa/içe aktarma**: dosya + pano; içe aktarma önce doğrular, özet gösterir, onayla mevcut şehri ayrı yuvaya
+  yedekler; "içe aktarmayı geri al".
+
+### Devir kaydı
+| Alan | Kayıt |
+|---|---|
+| Tarih / sürüm | 08.12.2026 · web 3.36.0 (değişmedi) · Unity aşama 3b · kayıt biçimi v15 (değişmedi) |
+| İstek | "devam et" — taşınmayan ekranları ekle. |
+| Uygulanan roller | geliştirici → test → reality-checker, tek oturumda sırayla. Ayrı ajan çalıştırılmadı. |
+| Değişen dosyalar | Yeni: `Game/UI/UiScreens.cs`. Değişen: `Game/UI/UiRoot.cs` (partial, sekmeler, imzalar, menü/kart engeli), `Game/Core/GameController.cs` (LoadedExisting, ExportText, ImportSave, UndoImport), `Game/Core/SaveStore.cs` (ham yazma/okuma, içe aktarma yuvaları), `unity/PORT_STATUS.md`, bu belge. |
+| Gerçekten çalıştırılan testler | `dotnet build UnityCheck` → 0 hata, 0 uyarı. `CD_PARITY_OUT=… dotnet test` → 11/11. |
+| Çalıştırılmayanlar | Unity Editor'de derleme ve Play; görsel kontrol; cihaz. Yeni ekranlar için otomatik test yok (UGUI; Unity olmadan çalıştırılamaz). |
+| Test kısayolları | Yok (yeni kısayol eklenmedi). |
+| Durum | kodda var · Unity'de derlenmedi · cihazda doğrulanmadı |
+| Açık riskler | Şirket panelinde 5 sekme dar ekranda sıkışabilir (yazı 12). Pano erişimi mobilde platforma göre sınırlı olabilir. Hat formunda seçim "›" ile döngüsel; çok kaynaklı haritada yavaş. |
+| Sonraki iş | Unity'de ilk açılış ve kontrol listesi; ardından dekor/görünüm, şehir yuvaları, haritada hat çizme, GLB modeller. |
