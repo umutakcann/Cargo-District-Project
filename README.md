@@ -10,6 +10,20 @@ aynı kod tarayıcıda da çalışır (tarayıcıda reklam ve mağaza sahte/test
   (Google Play Billing / StoreKit), `@capacitor/preferences`, `@capacitor/app`, `@capacitor/haptics`, `@capacitor/splash-screen`
 - **Backend:** yok. Satın alma doğrulaması yönetilen servis (RevenueCat) ile yapılır.
 
+## Oyunu oyna ve görseller
+
+- **Oynanabilir son sürüm (3.36.0, tek dosya):** [`docs/oyun/index.html`](docs/oyun/index.html). İndirip Chrome/Edge ile aç;
+  internet ve kurulum gerekmez. Adımlar: [`docs/oyun/NASIL_DENENIR.md`](docs/oyun/NASIL_DENENIR.md).
+  GitHub Pages açılırsa (Settings → Pages → Branch `main`, klasör `/docs`) adres: `https://umutakcann.github.io/Cargo-District-Project/oyun/`.
+- **Aynı sürümü kaynaktan üret:** `npm install` → `npm run build:single` → `dist-single/index.html`.
+- **Oyun içi görseller (2560×1440):** [`docs/gorseller/`](docs/gorseller/). Sahne test kısayollarıyla kuruldu
+  (nakit/seviye yükseltildi, inşaat malzemesi anında tamamlandı); bina, araç ve nüfus değerleri oyundan.
+- **Unity sürümü:** [`unity/UNITY_KURULUM.md`](unity/UNITY_KURULUM.md) ve [`unity/PORT_STATUS.md`](unity/PORT_STATUS.md).
+  Durum: kodda var, Unity editöründe henüz derlenmedi, cihazda doğrulanmadı.
+
+![Mahalle](docs/gorseller/01_mahalle_yakin.png)
+![Fotoğraf modu](docs/gorseller/09_foto_modu_gunduz.png)
+
 ## Komutlar
 
 ```bash
