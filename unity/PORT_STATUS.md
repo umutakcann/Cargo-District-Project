@@ -116,3 +116,7 @@ Kurulum ve ilk açılış kontrol listesi: `unity/UNITY_KURULUM.md`.
 - Gerçek mağaza/reklam SDK'sı — hesap ve onay gerektirir, bu çalışmada yapılmadı.
 
 Web sürümü bu aşamalar bitene kadar ana sürüm olarak kalır.
+
+
+## Web 3.37.0 sonrası aktarılacaklar
+Web sürümü 3.37.0'da CANLI-1 eklendi; Unity bu sürümü henüz içermiyor. Liste: `docs/sprints/SP-N_3.37.0_CANLI1_GUNLUK_RITIM.md` → "Unity'ye aktarılacaklar".

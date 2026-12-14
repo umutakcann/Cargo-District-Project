@@ -1,6 +1,6 @@
 import { Banknote, Check, Clock, Flame, Gift, Landmark, ListChecks, Moon } from './icons';
 import { LOAN, OFFLINE } from '../config/balance';
-import { money, num, t, tm } from '../i18n';
+import { money, num, t } from '../i18n';
 import { loanDebt, loanLimit, loanOptions } from '../sim/loan';
 import { offlineRatePerHour, workingLines } from '../sim/offline';
 import { currentStreak, orderProgress, streakBonus } from '../sim/orders';
@@ -114,22 +114,19 @@ export function OfflineInfo() {
 export function OfflineDialog() {
   const game = useGame();
   const o = game.sim.state.offline;
-  const status = game.rewardedStatus('offline_double');
+  const lines = workingLines(game.sim).length;
   const h = Math.floor(o.pendingHours), m = Math.round((o.pendingHours - h) * 60);
+  // CANLI-1 (3.37.0): özet kartında reklam yok (katlama düğmesi kaldırıldı); tek eylem: topla
   return (
     <Dialog title={<><Moon size={20} aria-hidden /> {t('offline.dialogTitle')}</>} onClose={() => game.collectOffline()} actions={<>
       <button className="btn primary" onClick={() => game.collectOffline()} data-test="offline-collect">{t('offline.collect', { amount: money(o.pending) })}</button>
-      {game.commerceEnabled && (
-        <button className="btn" disabled={!status.ok} onClick={() => { game.closeModal(); void game.watchRewarded('offline_double'); }} data-test="offline-double">
-          <Gift size={16} aria-hidden /> {t('offline.double', { amount: money(o.pending * OFFLINE.adMul) })}
-        </button>
-      )}
     </>}>
       <p className="reward-line" data-test="offline-amount">{money(o.pending)}</p>
-      <p>{t('offline.body', { h, m, cap: OFFLINE.capHours })}</p>
+      <ul className="away-summary" data-test="offline-summary">
+        <li><Clock size={14} aria-hidden /> {t('offline.body', { h, m, cap: OFFLINE.capHours })}</li>
+        <li><ListChecks size={14} aria-hidden /> {t('offline.lines', { n: lines })}</li>
+      </ul>
       <p className="small muted">{t('offline.honest')}</p>
-      {game.commerceEnabled && !status.ok && <p className="reason">{tm(status.reason)}</p>}
-      {game.commerceEnabled && game.services.ads.kind === 'mock' && <p className="hint">{t('ad.mockNote')}</p>}
     </Dialog>
   );
 }

@@ -12,7 +12,7 @@ aynı kod tarayıcıda da çalışır (tarayıcıda reklam ve mağaza sahte/test
 
 ## Oyunu oyna ve görseller
 
-- **Oynanabilir son sürüm (3.36.0, tek dosya):** [`docs/oyun/index.html`](docs/oyun/index.html). İndirip Chrome/Edge ile aç;
+- **Oynanabilir son sürüm (3.37.0, tek dosya):** [`docs/oyun/index.html`](docs/oyun/index.html). İndirip Chrome/Edge ile aç;
   internet ve kurulum gerekmez. Adımlar: [`docs/oyun/NASIL_DENENIR.md`](docs/oyun/NASIL_DENENIR.md).
   GitHub Pages açılırsa (Settings → Pages → Branch `main`, klasör `/docs`) adres: `https://umutakcann.github.io/Cargo-District-Project/oyun/`.
 - **Aynı sürümü kaynaktan üret:** `npm install` → `npm run build:single` → `dist-single/index.html`.

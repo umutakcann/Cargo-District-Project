@@ -44,13 +44,14 @@ describe('3.12 Günün Rotası', () => {
     expect(r.days['2026-11-10']).toEqual({ best: 800, tries: 3 });
   });
 
-  it('gün serisi: bugün oynanmadıysa dünden geriye sayar; boşlukta kopar', () => {
+  it('gün serisi: bugün oynanmadıysa dünden geriye sayar; iki boş günde kopar', () => {
     const r = emptyRecords();
     for (const k of ['2026-11-07', '2026-11-08', '2026-11-09']) recordResult(r, k, 10);
     expect(dailyStreak(r, '2026-11-10')).toBe(3); // bugün henüz oynanmadı
     recordResult(r, '2026-11-10', 10);
     expect(dailyStreak(r, '2026-11-10')).toBe(4);
-    expect(dailyStreak(r, '2026-11-12')).toBe(0); // 11'i kaçırdı
+    expect(dailyStreak(r, '2026-11-12')).toBe(4); // 11'i kaçırdı: 3.37 haftalık mola günü
+    expect(dailyStreak(r, '2026-11-13')).toBe(0); // 11 ve 12 boş: kopar
     // ay sınırı
     const m = emptyRecords();
     recordResult(m, '2026-10-31', 1); recordResult(m, '2026-11-01', 1);

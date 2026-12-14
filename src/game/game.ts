@@ -57,7 +57,8 @@ import { buildingActions, hasActionMenu, type ActionId } from './actions';
 import { cancelHouseUpgrade, startHouseUpgrade } from '../sim/upgrade';
 import { Sim } from '../sim/sim';
 import { msg, type Building, type DaySummary, type GameEvent, type GameNotification, type Msg, type Point } from '../sim/types';
-import { dailyOver, dailyScore, dailySeed, dailyStart, dailyStreak, parseRecords, recordResult, type DailyRecords, type DailyScore, type DailyStart } from './dailyRoute';
+import { weekTheme as themeForKey, type WeekTheme } from './weekTheme';
+import { dailyOver, dailyScore, dailySeed, dailyStart, dailyStreak, dailyStreakInfo, parseRecords, recordResult, type DailyRecords, type DailyScore, type DailyStart } from './dailyRoute';
 
 export type Screen = 'boot' | 'menu' | 'game';
 export type Panel = 'none' | 'contracts' | 'fleet' | 'company';
@@ -1025,7 +1026,7 @@ export class Game {
       this.updateTutorial();
       this.orderTimer -= dt;
       if (this.ui.daily) this.tickDaily();
-      else if (this.orderTimer <= 0) { this.orderTimer = 5; if (refreshOrders(this.sim, this.todayKey())) { this.dirty = true; this.bump(); } }
+      else if (this.orderTimer <= 0) { this.orderTimer = 5; this.applyWeekTheme(); if (refreshOrders(this.sim, this.todayKey())) { this.dirty = true; this.bump(); } }
       this.autosaveTimer += dt;
       if (!this.pauseReasons.has('background')) this.playMs += dt * 1000;
       // 3.2: değişiklik varsa ≈45 sn'de bir (simülasyon akıyorsa durum değişiyordur; duraklatmada yalnız işlem yapıldıysa)
@@ -1621,9 +1622,20 @@ export class Game {
       this.renderer.refreshLooks();
     }
     pruneDecor(this.sim);
+    this.applyWeekTheme();
     this.captureCamStart();
     this.checkReturn();
     this.bump();
+  }
+
+  // ------------------------------------------------------------------ CANLI-1 (3.37.0) haftalık tema
+  /** Bu haftanın teması; Günün Rotası'nda null (puanlar aynı kuralla karşılaştırılsın). */
+  weekTheme(): WeekTheme | null {
+    return this.ui.daily ? null : themeForKey(this.todayKey());
+  }
+  private applyWeekTheme() {
+    const th = this.weekTheme();
+    this.sim.weekBoost = th ? { product: th.product, mul: th.mul } : null;
   }
 
   // ------------------------------------------------------------------ 3.6 ekonomi: dönüş, günlük siparişler, kredi
@@ -2987,7 +2999,8 @@ export class Game {
   }
   dailyInfo() {
     const key = this.todayKey();
-    return { key, best: this.dailyRecords.days[key]?.best ?? null, tries: this.dailyRecords.days[key]?.tries ?? 0, streak: dailyStreak(this.dailyRecords, key) };
+    const si = dailyStreakInfo(this.dailyRecords, key);
+    return { key, best: this.dailyRecords.days[key]?.best ?? null, tries: this.dailyRecords.days[key]?.tries ?? 0, streak: si.streak, restUsedThisWeek: si.restUsedThisWeek };
   }
   /** Bugünün şehrini açar. Açık şehir önce kaydedilir (kaydedilemezse oturum başlamaz); günlük oturum hiçbir yuvaya yazmaz. */
   async startDaily() {
@@ -3005,6 +3018,7 @@ export class Game {
     this.enterGame(sim);
     this.ui.guideIntro = null;
     this.ui.daily = dailyStart(sim, key);
+    this.applyWeekTheme();
     this.ui.paused = true;
     this.ui.modal = { kind: 'daily-intro' };
     this.services.analytics.track('daily_started', { key });

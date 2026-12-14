@@ -83,10 +83,43 @@ const prevKey = (key: string) => {
   return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
 };
 
-/** Gün serisi: bugünden (bugün oynanmadıysa dünden) geriye kesintisiz oynanan gün sayısı. */
-export function dailyStreak(rec: DailyRecords, today: string): number {
-  let k = rec.days[today]?.tries ? today : prevKey(today);
+/** Tarih anahtarı → UTC gün numarası (yaz saatinden etkilenmez). */
+const dayNum = (key: string) => { const [y, m, d] = key.split('-').map(Number); return Math.floor(Date.UTC(y, m - 1, d) / 86_400_000); };
+/** Haftanın kimliği: o haftanın pazartesisi (UTC gün numarası). 1970-01-01 perşembeydi → +3. */
+export const weekOf = (key: string) => { const n = dayNum(key); return n - ((n + 3) % 7); };
+
+export interface StreakInfo {
+  /** kesintisiz oynanan gün sayısı (mola günü sayılmaz ama seriyi kırmaz) */
+  streak: number;
+  /** bu hafta (bugünün haftası) mola hakkı kullanıldı mı */
+  restUsedThisWeek: boolean;
+  /** seride mola sayılan günler */
+  restDays: string[];
+}
+
+/**
+ * CANLI-1 (3.37.0) gün serisi + haftalık mola günü:
+ * - Bugün oynanmadıysa sayım dünden başlar (bugün henüz bitmedi).
+ * - Oynanmamış bir gün, o günün haftasında (pazartesi–pazar) mola hakkı kullanılmadıysa ve bir önceki gün
+ *   oynandıysa "mola günü" sayılır: seriyi kırmaz, seriye de eklenmez. Ard arda iki boş gün seriyi kırar.
+ * - Yalnızca cihazdaki kayıtlardan türetilir; ayrı sayaç saklanmaz (bozuk kayıtta parseRecords → boş seri).
+ */
+export function dailyStreakInfo(rec: DailyRecords, today: string): StreakInfo {
+  const played = (k: string) => !!rec.days[k]?.tries;
+  let k = played(today) ? today : prevKey(today);
   let n = 0;
-  while (rec.days[k]?.tries) { n++; k = prevKey(k); }
-  return n;
+  const restWeeks = new Set<number>();
+  const restDays: string[] = [];
+  for (let guard = 0; guard < 400; guard++) {
+    if (played(k)) { n++; k = prevKey(k); continue; }
+    const before = prevKey(k);
+    if (!restWeeks.has(weekOf(k)) && played(before)) { restWeeks.add(weekOf(k)); restDays.push(k); k = before; continue; }
+    break;
+  }
+  return { streak: n, restUsedThisWeek: restWeeks.has(weekOf(today)), restDays };
+}
+
+/** Gün serisi (mola günleriyle). Ayrıntı için dailyStreakInfo. */
+export function dailyStreak(rec: DailyRecords, today: string): number {
+  return dailyStreakInfo(rec, today).streak;
 }

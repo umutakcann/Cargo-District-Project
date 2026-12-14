@@ -106,6 +106,8 @@ export class Sim {
   private lastNotifByKey = new Map<string, number>();
   /** Son inşa işlemi (geri alma). Kayda yazılmaz. */
   undo: UndoEntry | null = null;
+  /** CANLI-1 (3.37.0) haftalık tema: bu ürünün yeni sözleşme ödemesi ×mul. Kayda yazılmaz; oyun katmanı verir (testlerde null). */
+  weekBoost: { product: ProductId; mul: number } | null = null;
 
   constructor(state: GameState, map: MapData) {
     this.state = state;

@@ -202,7 +202,7 @@ export function generateContract(sim: Sim, onlyDest?: string): Contract | null {
   // 3.11: müşteri pazarlığı (±payVariance) ve itibar çarpanı — iyi ve kötü teklif ayrışır, itibar kaybı fiyattan da vurur
   const haggle = 1 + (sim.rng.next() * 2 - 1) * CONTRACTS.payVariance;
   const repMul = 1 + ((s.reputation - 50) / 50) * CONTRACTS.repPayRange;
-  const payment = Math.round(priceFor(tiles, qty) * kdef.payMul * premium * (grown(pick.dst)?.payMul ?? 1) * (onlyDest ? 1 : haggle * repMul));
+  const payment = Math.round(priceFor(tiles, qty) * kdef.payMul * premium * (grown(pick.dst)?.payMul ?? 1) * (onlyDest ? 1 : haggle * repMul) * (sim.weekBoost?.product === pick.product ? sim.weekBoost.mul : 1));
   const cap = bestCapacity(sim);
   const trips = Math.ceil(qty / cap);
   const tripSeconds = (2 * sim.routeCost(pick.src.access, pick.dst.access)) / VEHICLE_TYPES.medium.speed + 2 * (LOADING.baseTime + cap / LOADING.businessRate);

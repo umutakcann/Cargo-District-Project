@@ -55,6 +55,7 @@ export function DailyIntro() {
       </ul>
       <p className="small muted">{t('daily.sameCity', { key: info.key })}{info.best != null ? ` · ${t('daily.menuBest', { score: num(info.best) })}` : ''}</p>
       <p className="small muted">{t('daily.noSave')}</p>
+      <RestLine />
     </Dialog>
   );
 }
@@ -76,6 +77,7 @@ export function DailyResult({ result, best, record, streak }: { result: { profit
         </tbody>
       </table>
       <p>{t('daily.best', { score: num(best) })}{streak > 0 && <> · <Flame size={14} aria-hidden /> {t('daily.streak', { n: streak })}</>}</p>
+      <RestLine />
       <ShareResult />
       <p className="small muted">{t('daily.tomorrow')}</p>
     </Dialog>
@@ -94,5 +96,16 @@ function ShareResult() {
       {st && st.how !== 'cancel' && <p className="small" role="status" data-test="daily-share-note">{t(st.how === 'shared' ? 'share.shared' : st.how === 'copied' ? 'share.copied' : 'share.failed')}</p>}
       {st?.how === 'failed' && <textarea className="share-text" readOnly value={st.text} rows={5} onFocus={(e) => e.currentTarget.select()} data-test="daily-share-text" />}
     </div>
+  );
+}
+
+/** CANLI-1 (3.37.0): haftalık mola hakkı durumu. */
+function RestLine() {
+  const game = useGame();
+  const info = game.dailyInfo();
+  return (
+    <p className="small daily-rest" data-test="daily-rest">
+      <Flame size={14} aria-hidden /> {t('daily.rest', { state: t(info.restUsedThisWeek ? 'daily.restUsed' : 'daily.restFree') })} · {t('daily.restRule')}
+    </p>
   );
 }

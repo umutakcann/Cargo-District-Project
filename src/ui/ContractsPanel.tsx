@@ -3,6 +3,8 @@ import { ResidentTag } from './Residents';
 import { ShipmentTrace } from './LivingDistrict';
 import { useEffect, useState } from 'react';
 import { deliveryIntroOn } from '../sim/deliveryIntro';
+import { Star as Sparkles } from './icons';
+import { weekThemeDaysLeft } from '../game/weekTheme';
 import { ArrowRight, ChevronDown, Clock, Gift, Package, RefreshCw, Route, Zap } from './icons';
 import { BUSINESS_DEFS, CONTRACTS, PRODUCTS, REWARDS, SIM_SECONDS_PER_GAME_HOUR, VEHICLE_TYPES, type VehicleTypeId } from '../config/balance';
 import { duration, hours, km, money, signed, t, tm } from '../i18n';
@@ -68,6 +70,7 @@ export function ContractsPanel() {
     >
       {tab !== 'history' && lastDelivery && <DeliveryReceipt c={lastDelivery} />}
       {tab === 'open' && game.sim.state.smallStart && game.sim.state.progress.totalDeliveries === 0 && <p className="card small">{t('intro318.flow')}</p>}
+      {tab === 'open' && <WeekThemeBanner />}
       {tab === 'open' && <CityFlow />}
       {tab === 'open' && <DailyOrders />}
       {tab === 'open' && game.commerceEnabled && (
@@ -97,6 +100,19 @@ function KindBadge({ c }: { c: Contract }) {
   );
 }
 
+/** CANLI-1 (3.37.0): haftalık tema bandı (Günün Rotası'nda yok). */
+function WeekThemeBanner() {
+  const game = useGame();
+  const th = game.weekTheme();
+  if (!th) return null;
+  return (
+    <div className="card week-theme" data-test="week-theme">
+      <strong><Sparkles size={16} aria-hidden /> {t('week.title', { name: t(`week.${th.id}` as 'week.harvest') })}</strong>
+      <span className="small">{t('week.body', { product: t(`product.${th.product}` as 'product.goods'), pct: Math.round((th.mul - 1) * 100), days: weekThemeDaysLeft(game.todayKey()) })}</span>
+    </div>
+  );
+}
+
 function ContractCard({ c }: { c: Contract }) {
   const game = useGame();
   const sim = game.sim;
@@ -110,6 +126,7 @@ function ContractCard({ c }: { c: Contract }) {
         <span className="chip"><span className="dot" style={{ background: PRODUCTS[c.product].color }} />{t(`product.${c.product}` as 'product.goods')}</span>
         <span className="qty"><Package size={14} aria-hidden /> {t('contracts.units', { n: c.quantity })}</span>
         <KindBadge c={c} />
+        {c.status === 'open' && !c.internal && game.weekTheme()?.product === c.product && <span className="chip week-tag" data-test="week-tag"><Sparkles size={12} aria-hidden /> {t('week.tag', { pct: Math.round((game.weekTheme()!.mul - 1) * 100) })}</span>}
         <span className={`status-tag st-${c.status}`}>{t(`cstatus.${c.status}` as 'cstatus.open')}</span>
       </div>
       <div className="route-line">
