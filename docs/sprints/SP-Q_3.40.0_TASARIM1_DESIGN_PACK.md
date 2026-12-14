@@ -39,3 +39,12 @@ Kanıt: `docs/kanit/3.40.0/tasarim_{sozlesme,tarla,filo}.png`, `docs/ikon/vitrin
 | Çalıştırılmayanlar | Gerçek iPhone/Safari (WebKit burada yok); GitHub Pages açılışı (API erişimi yok, kullanıcı açacak); App Store/TestFlight |
 | Durum | kodda var · emülasyonda test edildi (Chromium cihaz öykünmesi); cihazda doğrulanmadı |
 | Açık riskler | iOS ana ekran uygulamasının kaydı Safari kaydından ayrı. Çevrimdışı önbellek (service worker) yok. 7 MB ilk yükleme mobil veride yavaş olabilir |
+
+## Ek · 3.40.2 (build 53) — giriş ekranı başlık yazı tipi
+| Alan | Kayıt |
+|---|---|
+| İstek | "Giriş ekranındaki yazının fontunu değiştir, sanki tarih oyunu fontu gibi" |
+| Yapılan | `coast.css`: ana menü başlığı Georgia (serif) → oyunun kendi yazı tipi Baloo 2 ExtraBold (zaten pakette, OFL), büyük harf, katmanlı lacivert gölge; "DISTRICT" eylem rengi #48E0CE; alt yazı Nunito. Kısa ekranda (yükseklik ≤500 px, telefon yatay) başlık tek satır ve 30–40 px — iki satıra taşıp Ayarlar'ı aşağı itmesin diye |
+| Gerçekten çalıştırılan testler | `npx vitest run` → 507 geçti / 4 atlandı · `npm run typecheck` 0 hata · `npm run build:single` · Chromium: iPhone 13 yatay, iPhone 13 dikey, masaüstü 1280×720 ana menü görüntüleri (`docs/kanit/3.40.1/ios_menu.png`, `menu_dikey.png`, `menu_masaustu.png`), hata 0 |
+| Durum | kodda var · emülasyonda test edildi; cihazda doğrulanmadı |
+| Açık riskler | Oyun içi panel başlıklarında (`coast.css` satır 17) Georgia hâlâ tanımlı ama oyun ekranında toy teması Baloo 2 ile eziyor; istenirse ayrıca temizlenir |

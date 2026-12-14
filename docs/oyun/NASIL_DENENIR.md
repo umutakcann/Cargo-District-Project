@@ -1,4 +1,4 @@
-# Cargo District 3.40.1 — telefona kurulum (iPhone / Android)
+# Cargo District 3.40.2 — telefona kurulum (iPhone / Android)
 
 Oyun bir web uygulaması olarak kurulur: ana ekranda Depo ikonu çıkar, tarayıcı çubukları olmadan tam ekran açılır.
 App Store / TestFlight sürümü değildir (o, Mac + Xcode + Apple geliştirici hesabı ister).
