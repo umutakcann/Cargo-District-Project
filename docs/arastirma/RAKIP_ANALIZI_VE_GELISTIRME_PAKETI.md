@@ -319,6 +319,41 @@ Kapsam: 25 oyun/oyun kümesi, 109 özellik satırı, 22 kaçınılacak desen, 18
 - **Kapsam:** Gün kareleri → klip; kısa şehir kodu + QR
 - **Kabul:** Kare deposu kayıt dosyasından ayrı; 30 kare tavanı; kod içe aktarılınca kozmetik hak vermez
 
+### 19. LOJ-1 · Hat karnesi (efor M, bağımlılık: UI-3) — *3.40.2 eki, Shipping Manager analizi*
+
+- **Kapsam:** Hat başına son 7 oyun günü gelir/maliyet/net, sefer, boşta oranı; listede tek satır + 7 günlük çubuk; kural tabanlı tek öneri; gün sonunda en iyi/en zayıf hat
+- **Kabul:** Net defterle birebir (test); 10 hatta panel <16 ms; SAVE_VERSION 16, eski kayıt boş tamponla açılır
+
+### 20. LOJ-2 · "Bunu hat yap" (efor M, bağımlılık: LOJ-1)
+
+- **Kapsam:** Tamamlanan sözleşme fişinden aynı rota ile hat taslağı; 3. elle tekrarda bir kez öneri kartı; hat sayısı satılmaz
+- **Kabul:** Fişten hat ≤2 dokunuş; öneri oturum başına ≤1; rehber akışında gösterilmez
+
+### 21. EKO-1 · Piyasa dalgası (efor S–M, bağımlılık: CANLI-1)
+
+- **Kapsam:** Oyun gününde 1–2 kez 2 oyun saatlik fırsat penceresi (talep ×1,3 / toptan %15 ucuz); yalnız fırsat, ceza yok; oyun saatine bağlı
+- **Kabul:** Kayıt biçimi değişmez; Günün Rotası'nda kapalı; TS↔C# eşlik testleri geçer
+
+### 22. MOD-1 · Rahat / Usta (efor M, bağımlılık: AYAR-1; ERI-1 F101 ile birleşir)
+
+- **Kapsam:** Şehir başına seçim; Rahat: süre cezası yok, kredi faizi yok, günde 1 reklamsız teklif yenileme; Usta: bugünkü denge
+- **Kabul:** Rahatta ceza 0 (test); mod kayıtta korunur (SAVE_VERSION 16, LOJ-1 ile tek atlama); Günün Rotası her zaman Usta
+
+### 23. ADIL-1 · Adil ekonomi kilidi (efor S, bağımlılık: —)
+
+- **Kapsam:** `docs/ADIL_EKONOMI.md` (satılabilir / satılmaz listesi); mağaza ürünlerinin yalnız kozmetik/reklam alanına dokunduğunu doğrulayan test; ikinci para birimi yok
+- **Kabul:** Test kırmızıyken yeni ürün eklenemez; MAG-1'den önce biter
+
+### 24. KAYIT-1 · Kayıt güveni (efor S, AYAR-1'e katıldı)
+
+- **Kapsam:** Son yedek zamanı, tek dokunuş dışa aktarma, iOS ana ekran kaydının Safari'den ayrı olduğu bilgisi, 7 günde bir kapatılabilir hatırlatma
+- **Kabul:** İlk yol / ilk sevkiyat / kayıt kurtarmada hatırlatma yok
+
+### Güncel sıra (3.40.2)
+
+UI-2 ✓ → SOS-1 ✓ → CANLI-1 ✓ → UI-3 ✓ → IKON-1 ✓ → TASARIM-1 ✓ → **AYAR-1 (+KAYIT-1)** → **LOJ-1** → **LOJ-2** → **ADIL-1** → ERI-1 (+**MOD-1**) → **EKO-1** → MENU-1 → MAG-1 → HIS-1 → UI-4 → HARITA-1 → UI-5 → UI-6 → UI-7 → FTUE-1 → CANLI-2 → SOS-2.
+Gerekçe ve ayrıntı: `docs/arastirma/SHIPPING_MANAGER_ANALIZI_VE_GELISTIRME_RAPORU.md`.
+
 ## 5. Oyun profilleri
 
 - **Pocket City 2** (Şehir kurma (mobil), Premium, reklamsız). Sevilen: Tek seferlik ödeme; bekleme süresi yok; dokunmatik kontroller ve doğrudan inşa; üçüncü şahıs karakterle şehirde dolaşma. Şikâyet: Büyük şehirde ısınma ve pil; menü derinliği yeni oyuncuyu yorabiliyor. Ders: Adil para modeli tek başına övgü sebebi; performans/pil ayarı görünür olmalı. Kaynak: [S06](https://toucharcade.com/2023/04/18/pocket-city-2-review-mobile-iphone-ipad-premium-city-builder/), [S07](https://gamingonphone.com/reviews/pocket-city-2-game-review), [S08](https://www.pocketgamer.com/pocket-city/pocket-city-review-an-addictive-city-builder-without-the-wait-time/)

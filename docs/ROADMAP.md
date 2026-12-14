@@ -1,5 +1,7 @@
 # Yol haritası (v1.8 · "Teslimatların şehrin geleceğini şekillendiriyor")
 
+> **Güncel ürün yol haritası (3.40.2):** `docs/arastirma/RAKIP_ANALIZI_VE_GELISTIRME_PAKETI.md` §4 (24 modül) ve `docs/arastirma/SHIPPING_MANAGER_ANALIZI_VE_GELISTIRME_RAPORU.md`. Bu dosya v1.8 dönemi paket planının arşividir.
+
 Her paket ancak arayüzden erişilebilir, simülasyonda gerçek etkisi olan, kayıtla korunan ve testi olan hâliyle eklenir.
 Boş düğme veya menü olarak önceden eklenmez. Bir paket doğrulanmadan sonrakine geçilmez.
 
