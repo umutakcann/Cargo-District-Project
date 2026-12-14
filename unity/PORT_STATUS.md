@@ -118,5 +118,7 @@ Kurulum ve ilk açılış kontrol listesi: `unity/UNITY_KURULUM.md`.
 Web sürümü bu aşamalar bitene kadar ana sürüm olarak kalır.
 
 
-## Web 3.37.0 sonrası aktarılacaklar
-Web sürümü 3.37.0'da CANLI-1 eklendi; Unity bu sürümü henüz içermiyor. Liste: `docs/sprints/SP-N_3.37.0_CANLI1_GUNLUK_RITIM.md` → "Unity'ye aktarılacaklar".
+## Web 3.37.0 ve 3.38.0 sonrası aktarılacaklar
+Unity hâlâ web 3.36.0 seviyesinde. Aktarılacak listeler ("Unity'ye aktarılacaklar" bölümleri):
+- 3.37.0 CANLI-1: `docs/sprints/SP-N_3.37.0_CANLI1_GUNLUK_RITIM.md`
+- 3.38.0 UI-3: `docs/sprints/SP-O_3.38.0_UI3_SOZLESME_FILO_KARTLARI.md`

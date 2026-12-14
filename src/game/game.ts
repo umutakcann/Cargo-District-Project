@@ -57,6 +57,7 @@ import { buildingActions, hasActionMenu, type ActionId } from './actions';
 import { cancelHouseUpgrade, startHouseUpgrade } from '../sim/upgrade';
 import { Sim } from '../sim/sim';
 import { msg, type Building, type DaySummary, type GameEvent, type GameNotification, type Msg, type Point } from '../sim/types';
+import { planBatchAssign } from './cardView';
 import { weekTheme as themeForKey, type WeekTheme } from './weekTheme';
 import { dailyOver, dailyScore, dailySeed, dailyStart, dailyStreak, dailyStreakInfo, parseRecords, recordResult, type DailyRecords, type DailyScore, type DailyStart } from './dailyRoute';
 
@@ -2714,6 +2715,16 @@ export class Game {
 
   // ------------------------------------------------------------------ oyun eylemleri
   accept(id: string) { return this.report(acceptContract(this.sim, id)); }
+  /** UI-3 (3.38.0): seçili araçları bekleyen işlere toplu ata (plan: cardView.planBatchAssign). Döner: atanan sayısı. */
+  batchAssign(vehicleIds: string[]) {
+    const plan = planBatchAssign(this.sim, vehicleIds);
+    let n = 0;
+    for (const p of plan) if (this.assign(p.contractId, p.vehicleId).ok) n++;
+    if (n > 0) this.info('success', msg('fleet.batchDone', { n }));
+    else { this.info('error', msg('fleet.batchNone')); this.sfx('error'); }
+    this.bump();
+    return n;
+  }
   assign(contractId: string, vehicleId: string) {
     const r = this.report(assignVehicle(this.sim, contractId, vehicleId));
     // 3.24: rehberli ilk teslimatta panel kapanır, kamera minibüsü izler: yükün gerçekten yola çıktığı görülür

@@ -10,6 +10,7 @@ import { km, money, signed, t, tm } from '../i18n';
 import { canBuyVehicle, vehicleName, vehicleArrivalSeconds } from '../sim/fleet';
 import type { Building, DeliveryLine, LineStatus, Vehicle } from '../sim/types';
 import { useGame } from './context';
+import { filterVehicles, selectable, type FleetFilter } from '../game/cardView';
 import { ActionButton, Sheet, Tabs } from './components';
 
 export function FleetPanel() {
@@ -30,12 +31,7 @@ export function FleetPanel() {
         { id: 'buy', label: t('fleet.tab.buy') },
       ]} />}
     >
-      {tab === 'vehicles' && (
-        <ul className="vehicle-list">
-          {sim.state.vehicles.length === 0 && <p className="empty">{t('fleet.empty')}</p>}
-          {sim.state.vehicles.map((v) => <VehicleRow key={v.id} v={v} />)}
-        </ul>
-      )}
+      {tab === 'vehicles' && <VehiclesTab />}
       {tab === 'lines' && <LinesTab />}
       {tab === 'buy' && (
         <>
@@ -54,6 +50,47 @@ export function FleetPanel() {
         </>
       )}
     </Sheet>
+  );
+}
+
+/** UI-3 (3.38.0): durum çipleri + çoklu seçim + bekleyen işlere toplu atama. */
+function VehiclesTab() {
+  const game = useGame();
+  const sim = game.sim;
+  const [f, setF] = useState<FleetFilter>('all');
+  const [sel, setSel] = useState<Set<string> | null>(null);
+  const all = sim.state.vehicles;
+  const shown = filterVehicles(all, f);
+  const waiting = sim.state.contracts.filter((c) => c.status === 'accepted' && !c.vehicleId && !c.internal).length;
+  const count = (x: FleetFilter) => filterVehicles(all, x).length;
+  const toggle = (id: string) => setSel((cur) => { const n = new Set(cur ?? []); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  return (
+    <>
+      {all.length > 1 && (
+        <div className="filter-row" role="group" aria-label={t('filter.label')} data-test="fleet-filters">
+          {(['all', 'idle', 'busy', 'line'] as FleetFilter[]).filter((x) => x === 'all' || count(x) > 0).map((x) => (
+            <button key={x} className={`chip-btn${f === x ? ' on' : ''}`} aria-pressed={f === x} onClick={() => setF(x)} data-test={`fleet-filter-${x}`}>
+              {t(`fleet.filter.${x}` as 'fleet.filter.all')} <span className="muted">{count(x)}</span>
+            </button>
+          ))}
+          {!sel && all.some(selectable) && <button className="chip-btn select-btn" onClick={() => setSel(new Set())} data-test="fleet-select">{t('fleet.select')}</button>}
+        </div>
+      )}
+      {sel && (
+        <div className="batch-bar" data-test="batch-bar">
+          <span className="small"><b>{t('fleet.selectN', { n: sel.size })}</b> · {t('fleet.batchHint', { n: waiting })}</span>
+          <div className="btn-row">
+            <button className="btn small" onClick={() => setSel(new Set(all.filter((v) => selectable(v) && v.state === 'idle').map((v) => v.id)))} data-test="fleet-select-idle">{t('fleet.selectIdle')}</button>
+            <button className="btn small" onClick={() => setSel(null)}>{t('fleet.cancelSelect')}</button>
+            <button className="btn small primary" disabled={sel.size === 0 || waiting === 0} onClick={() => { if (game.batchAssign([...sel]) > 0) setSel(null); }} data-test="fleet-batch-assign">{t('fleet.batchAssign')}</button>
+          </div>
+        </div>
+      )}
+      <ul className="vehicle-list">
+        {all.length === 0 && <p className="empty">{t('fleet.empty')}</p>}
+        {shown.map((v) => <VehicleRow key={v.id} v={v} pick={sel && selectable(v) ? { on: sel.has(v.id), toggle: () => toggle(v.id) } : undefined} />)}
+      </ul>
+    </>
   );
 }
 
@@ -78,14 +115,19 @@ function BuyCard({ type, depot }: { type: VehicleTypeId; depot?: Building }) {
   );
 }
 
-export function VehicleRow({ v }: { v: Vehicle }) {
+export function VehicleRow({ v, pick }: { v: Vehicle; pick?: { on: boolean; toggle: () => void } }) {
   const game = useGame();
   const c = game.sim.contract(v.contractId);
   const selected = game.ui.selection?.id === v.id;
   const arrival = vehicleArrivalSeconds(game.sim, v);
   const tone = arrival ? 'go' : stateTone(v.state);
   return (
-    <li className={`vehicle-row ${selected ? 'selected' : ''}`}>
+    <li className={`vehicle-row ${selected ? 'selected' : ''}${pick?.on ? ' picked' : ''}`}>
+      {pick && (
+        <label className="pick" data-test="fleet-pick">
+          <input type="checkbox" checked={pick.on} onChange={pick.toggle} aria-label={tm(vehicleName(v))} />
+        </label>
+      )}
       <div className="v-main">
         <span className="v-name">{tm(vehicleName(v))}</span>
         <span className={`state-pill t-${tone}`}><span className="state-dot" aria-hidden />{arrival ? t('intro318.arriving', { s: arrival }) : t(`veh.state.${v.state}` as 'veh.state.idle')}</span>

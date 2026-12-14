@@ -1498,3 +1498,23 @@ button.chip.on { background: rgba(42, 212, 196, 0.2); border-color: var(--signal
 .away-summary { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 4px; }
 .away-summary li { display: flex; align-items: center; gap: 6px; }
 .daily-rest { display: flex; align-items: center; gap: 6px; }
+
+/* UI-3 (3.38.0) sözleşme ve filo kartları */
+.filter-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
+.chip-btn { min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid rgba(16, 44, 64, 0.25); background: #fff; color: #102C40; font: inherit; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.chip-btn.on { background: #48E0CE; border-color: #48E0CE; color: #102C40; font-weight: 700; }
+.chip-btn .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.chip-btn.select-btn { margin-left: auto; }
+.net-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 6px 0; }
+.net-line b { font-size: 18px; }
+.net-line .badge { margin-left: auto; }
+.badge.len-short { background: rgba(72, 224, 206, 0.2); }
+.badge.len-long { background: rgba(16, 44, 64, 0.12); }
+.card-more > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 14px; }
+.card-actions.primary-right { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.card-actions.primary-right > :last-child { margin-left: auto; flex: 0 0 auto; }
+.batch-bar { position: sticky; top: 0; z-index: 2; background: #102C40; color: #FFF5DC; border-radius: 12px; padding: 8px 10px; margin-bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.batch-bar .btn-row { margin-left: auto; display: flex; gap: 6px; }
+.vehicle-row .pick { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+.vehicle-row .pick input { width: 22px; height: 22px; }
+.vehicle-row.picked { outline: 2px solid #48E0CE; }

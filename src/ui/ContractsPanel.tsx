@@ -1,10 +1,12 @@
 import { contractReceipt } from '../sim/receipt';
 import { ResidentTag } from './Residents';
 import { ShipmentTrace } from './LivingDistrict';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { deliveryIntroOn } from '../sim/deliveryIntro';
 import { Star as Sparkles } from './icons';
 import { weekThemeDaysLeft } from '../game/weekTheme';
+import { contractNet, filterContracts, jobLength, NO_FILTER, productsIn, type ContractFilter } from '../game/cardView';
+import type { ProductId } from '../config/balance';
 import { ArrowRight, ChevronDown, Clock, Gift, Package, RefreshCw, Route, Zap } from './icons';
 import { BUSINESS_DEFS, CONTRACTS, PRODUCTS, REWARDS, SIM_SECONDS_PER_GAME_HOUR, VEHICLE_TYPES, type VehicleTypeId } from '../config/balance';
 import { duration, hours, km, money, signed, t, tm } from '../i18n';
@@ -56,6 +58,8 @@ export function ContractsPanel() {
   // 3.24: rehberli ilk teslimatta kabul edilen iş kendiliğinden Aktif sekmesinde açılır (araç ataması tek ekranda)
   const introAccepted = deliveryIntroOn(game.sim.state) && game.sim.state.tutorial.active && lists.active.some((c) => c.status === 'accepted');
   useEffect(() => { if (introAccepted && tab === 'open') setTab('active'); }, [introAccepted]);
+  const [filter, setFilter] = useState<ContractFilter>(NO_FILTER);
+  const shown = tab === 'history' ? lists.history : filterContracts(game.sim, lists[tab], filter);
   const refresh = game.rewardedStatus('refresh_offers');
   const left = REWARDS.refreshPerDay - game.sim.state.progress.refreshesToday;
   return (
@@ -81,9 +85,33 @@ export function ContractsPanel() {
           </button>
         </div>
       )}
+      {tab !== 'history' && lists[tab].length > 1 && <FilterChips list={lists[tab]} f={filter} set={setFilter} />}
       {lists[tab].length === 0 && <p className="empty">{t(`contracts.empty.${tab}` as 'contracts.empty.open')}</p>}
-      {lists[tab].map((c) => <ContractCard key={c.id} c={c} />)}
+      {lists[tab].length > 0 && shown.length === 0 && (
+        <p className="empty" data-test="filter-empty">{t('filter.none')} <button className="btn small" onClick={() => setFilter(NO_FILTER)}>{t('filter.clear')}</button></p>
+      )}
+      {shown.map((c) => <ContractCard key={c.id} c={c} />)}
     </Sheet>
+  );
+}
+
+/** UI-3 (3.38.0): ürün / mesafe / kâr çipleri. Seçili çip yeniden dokununca kalkar. */
+function FilterChips({ list, f, set }: { list: Contract[]; f: ContractFilter; set: (f: ContractFilter) => void }) {
+  const prods = productsIn(list);
+  const chip = <K extends keyof ContractFilter>(dim: K, val: ContractFilter[K], label: ReactNode, test: string) => {
+    const on = f[dim] === val;
+    return (
+      <button key={test} className={`chip-btn${on ? ' on' : ''}`} aria-pressed={on} data-test={`filter-${test}`}
+        onClick={() => set({ ...f, [dim]: on ? 'all' : val })}>{label}</button>
+    );
+  };
+  return (
+    <div className="filter-row" role="group" aria-label={t('filter.label')} data-test="contract-filters">
+      {prods.length > 1 && prods.map((p: ProductId) => chip('product', p, <><span className="dot" style={{ background: PRODUCTS[p].color }} />{t(`product.${p}` as 'product.goods')}</>, `p-${p}`))}
+      {chip('dist', 'near', t('filter.near'), 'near')}
+      {chip('dist', 'far', t('filter.far'), 'far')}
+      {chip('profit', 'gain', t('filter.gain'), 'gain')}
+    </div>
   );
 }
 
@@ -137,24 +165,46 @@ function ContractCard({ c }: { c: Contract }) {
       {c.status === 'in_transit' && <ShipmentTrace contract={c} />}
       {(dst.kind === 'depot' || src.kind === 'depot') && <p className="note">{t(dst.kind === 'depot' ? 'contracts.toDepot' : 'contracts.fromDepot')}</p>}
       {c.internal && <p className="note">{t('contracts.internalNote')}</p>}
-      <dl className="facts">
-        {!c.internal && <div><dt>{t('contracts.pay')}</dt><dd className="pos">{money(c.payment)}</dd></div>}
-        {!c.internal && <div><dt>{t('contracts.penalty')}</dt><dd className="neg">{money(c.penalty)}</dd></div>}
-        <div>
-          <dt><Clock size={12} aria-hidden /> {c.status === 'open' || c.finishedAt !== null ? t('contracts.duration') : t('contracts.timeLeft')}</dt>
-          <dd>{c.internal ? '—' : c.status === 'open' || c.deadline === null || c.finishedAt !== null ? hours(c.durationHours) : duration(c.deadline - now)}</dd>
-        </div>
-        <div><dt><Route size={12} aria-hidden /> {t('contracts.distance')}</dt><dd>{km(c.routeTiles)}</dd></div>
-        {/* 3.11 erken teslim hedefi görünür: bu sürede biterse +%15 */}
-        {!c.internal && earlyHours(c) !== null && (c.status === 'open' || c.status === 'accepted' || c.status === 'in_transit') && (
-          <div data-test="early-target"><dt><Zap size={12} aria-hidden /> {t('contracts.earlyTarget')}</dt><dd className="pos">{hours(earlyHours(c)!)}</dd></div>
-        )}
-      </dl>
+      <NetLine c={c} />
+      <details className="card-more">
+        <summary>{t('contracts.details')}</summary>
+        <dl className="facts">
+          {!c.internal && <div><dt>{t('contracts.pay')}</dt><dd className="pos">{money(c.payment)}</dd></div>}
+          {!c.internal && <div><dt>{t('contracts.penalty')}</dt><dd className="neg">{money(c.penalty)}</dd></div>}
+          <div>
+            <dt><Clock size={12} aria-hidden /> {c.status === 'open' || c.finishedAt !== null ? t('contracts.duration') : t('contracts.timeLeft')}</dt>
+            <dd>{c.internal ? '—' : c.status === 'open' || c.deadline === null || c.finishedAt !== null ? hours(c.durationHours) : duration(c.deadline - now)}</dd>
+          </div>
+          <div><dt><Route size={12} aria-hidden /> {t('contracts.distance')}</dt><dd>{km(c.routeTiles)}</dd></div>
+          {/* 3.11 erken teslim hedefi görünür: bu sürede biterse +%15 */}
+          {!c.internal && earlyHours(c) !== null && (c.status === 'open' || c.status === 'accepted' || c.status === 'in_transit') && (
+            <div data-test="early-target"><dt><Zap size={12} aria-hidden /> {t('contracts.earlyTarget')}</dt><dd className="pos">{hours(earlyHours(c)!)}</dd></div>
+          )}
+        </dl>
+      </details>
       {c.status === 'open' && <OpenActions c={c} />}
       {c.status === 'accepted' && <AssignList c={c} />}
       {c.status === 'in_transit' && <TransitInfo c={c} />}
       {(c.status === 'completed' || c.status === 'failed') && <Outcome c={c} />}
     </article>
+  );
+}
+
+/** UI-3 (3.38.0): kart başına tek sayı satırı — net kâr; yanında süre, mesafe ve kısa/uzun etiketi. */
+function NetLine({ c }: { c: Contract }) {
+  const game = useGame();
+  const net = contractNet(game.sim, c);
+  const done = c.status === 'completed' || c.status === 'failed';
+  const live = c.status === 'accepted' || c.status === 'in_transit';
+  return (
+    <p className="net-line" data-test="net-line">
+      {net !== null && <><span className="muted small">{t(done ? 'contracts.netActual' : 'contracts.netEst')}</span> <b className={net >= 0 ? 'pos' : 'neg'}>{signed(net)}</b></>}
+      <span className="muted small">
+        {net !== null ? ' · ' : ''}<Clock size={12} aria-hidden /> {live && c.deadline !== null ? duration(c.deadline - game.sim.state.time) : hours(c.durationHours)}
+        {' · '}<Route size={12} aria-hidden /> {km(c.routeTiles)}
+      </span>
+      {!c.internal && !done && <span className={`badge len-${jobLength(c)}`} data-test="job-length">{t(jobLength(c) === 'short' ? 'contracts.short' : 'contracts.long')}</span>}
+    </p>
   );
 }
 
@@ -205,7 +255,7 @@ function OpenActions({ c }: { c: Contract }) {
   return (
     <>
       <Recommendation c={c} />
-      <div className="card-actions">
+      <div className="card-actions primary-right">
         <span className="muted small">{t('contracts.expiresIn', { time: duration(c.expiresAt - game.sim.state.time) })}</span>
         <ActionButton variant="primary" dataTest="contract-accept" label={t('contracts.accept')} onClick={() => game.accept(c.id)} disabledReason={chk.ok ? null : chk.reason} />
       </div>
