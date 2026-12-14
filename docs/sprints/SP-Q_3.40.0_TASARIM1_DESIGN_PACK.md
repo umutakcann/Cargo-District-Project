@@ -9,7 +9,8 @@ Kapsam dar tutuldu: oynanış, kayıt biçimi ve denge değişmedi.
 - **Ürün ve mahsul görselleri:** paketin 512 px PNG'lerinden 128 px WebP (`src/assets/items/`, toplam ~64 KB) — `tools/design-pack.py`. `ProductIcon`/`CropIcon` artık bu görselleri `<img alt="" aria-hidden>` olarak gösteriyor (ad her yerde yazıyla da var). 3.39.0'daki elle çizilmiş semboller kaldırıldı.
 - **Arayüz ikonları:** yeni üretici `tools/ui-icons.mjs` → `src/ui/uiIcons.generated.ts` + `src/ui/icons.tsx`. Paketin 19 ikonu ilgili adlara bağlı (İnşa, Sözleşmeler, Filo, Şirket, Depo, Tarla, Para, İtibar, Saat, Ayarlar, Gelen kutusu, Duraklat, Oynat, Paylaş, Kapat, Geri, Bilgi, Yol, Fotoğraf modu). Geri kalan 82 ikon aynı sade çizgi stilinde (Lucide, ISC) — el çizimi titreme kaldırıldı, set tek tip. `speed_2x` bağlanmadı: hız düğmeleri metin (1×/2×/4×).
 - **Eski üreticiler kaldırıldı:** `tools/hand-icons.mjs`, `tools/symbol-icons.mjs` ve üretilmiş dosyaları (git geçmişinde duruyor). 3.39.0'daki kendi uygulama ikonu taslaklarım (`docs/ikon/app_*`) silindi.
-- **Uygulama ikonu:** paketin 3 adayı (A Kamyon, B Sevkiyatçı, C Depo) vitrinde (`docs/ikon/vitrin.png`). **Yayın ikonu değiştirilmedi** — seçim kullanıcıda.
+- **Uygulama ikonu:** paketin 3 adayı (A Kamyon, B Sevkiyatçı, C Depo) vitrinde (`docs/ikon/vitrin.png`). Kullanıcı **C · Depo**'yu seçti ("bence 3").
+- **Ek (aynı sürüm):** `assets/icon-only.png` (C), `assets/icon-background.png` (#061243, C'nin kenar rengi), `assets/icon-foreground.png` (C %62 — Android daire maskesinde kenarlar kesilmesin diye; %72 denendi, çimen köşeleri kesildi), `assets/splash.png` / `splash-dark.png` (2732 px). `npm run assets` ile Android (74 dosya) ve iOS (7 dosya) ikon + açılış ekranı üretildi; arka plan rengi `package.json` `assets` betiğinde `#112228` → `#061243`. Önizleme: `docs/ikon/uygulama_ikonu_C.png`. Not: `sharp` yerel modülü eksikti, `npm rebuild sharp` ile kuruldu (kilit dosyası değişmedi).
 - **Unity:** paket varlıkları `unity/CargoDistrict/Assets/CargoDistrict/Art/{Items,AppIcons,UI/Icons}` altına kopyalandı. Bağlama (sprite atama, SVG içe aktarma) yapılmadı; Unity burada derlenmedi.
 
 ## Devir kaydı
@@ -24,6 +25,7 @@ Kapsam dar tutuldu: oynanış, kayıt biçimi ve denge değişmedi.
 | Test kısayolları | Kanıt betiği Günün Rotası şehrini kullanır, seviye 3 verilir, 400 adım ilerletilir |
 | Durum | kodda var · tarayıcıda gözlendi (masaüstü Chromium); cihazda doğrulanmadı |
 | Açık riskler | Ayçiçeği görselinde hafif açık renk hale var (paketteki kaynakta da var; koyu zeminde 18 px'te zor seçiliyor). Öğe görselleri 18 px'te detay kaybediyor; şekil yine ayırt ediliyor. Paket ~21 MB (originals) depoyu büyütür |
-| Sonraki iş | Uygulama ikonu seçimi (A/B/C) → `assets/icon.png` + `npm run assets` · Unity'de sprite bağlama · AYAR-1 |
+| Uygulama ikonu eki | Seçim: C · Depo · `npm run assets` → android 74 / ios 7 dosya · önizleme daire maske ve küçük boyutlarda gözlendi (görsel, cihaz değil) · Unity PlayerSettings ikonu atanmadı (evde, Unity açıkken) |
+| Sonraki iş | Unity'de PlayerSettings ikonu + sprite bağlama · AYAR-1 |
 
 Kanıt: `docs/kanit/3.40.0/tasarim_{sozlesme,tarla,filo}.png`, `docs/ikon/vitrin.png`.

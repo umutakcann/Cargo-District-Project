@@ -147,4 +147,4 @@ yok
 | B · Sevkiyatçı | `art/design-pack-v1/assets/app_icons/B_dispatcher.png` |
 | C · Depo | `art/design-pack-v1/assets/app_icons/C_warehouse.png` |
 
-Yayın ikonu **değiştirilmedi**; seçim kullanıcıda. Seçilen PNG `assets/icon.png` olarak konur ve `npm run assets` çalıştırılır. Mağazaya gönderim yok.
+**Seçilen yayın ikonu: C · Depo** (kullanıcı onayı, 3.40.0). Kaynak: `assets/icon-only.png`, `assets/icon-foreground.png` (%62, Android güvenli alan), `assets/icon-background.png` (#061243), `assets/splash*.png`; Android/iOS dosyaları `npm run assets` ile üretildi. Önizleme: `docs/ikon/uygulama_ikonu_C.png`. Mağazaya gönderim yok.

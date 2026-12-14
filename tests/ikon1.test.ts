@@ -43,9 +43,12 @@ describe('TASARIM-1 · arayüz ikonları', () => {
     }
   });
 
-  it('envanter tüm arayüz ikonlarını listeliyor; yayın ikonu değişmedi', () => {
+  it('envanter tüm arayüz ikonlarını listeliyor; yayın ikonu seçilen aday (C) ile aynı', () => {
     const md = fs.readFileSync('docs/IKON_ENVANTERI.md', 'utf8');
     for (const n of Object.keys(UI_ICONS)) expect(md, n).toContain('`' + n + '`');
-    expect(md).toContain('Yayın ikonu **değiştirilmedi**');
+    expect(md).toContain('Seçilen yayın ikonu: C · Depo');
+    expect(fs.existsSync('assets/icon-only.png')).toBe(true);
+    expect(fs.existsSync('ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png')).toBe(true);
+    expect(fs.existsSync('android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png')).toBe(true);
   });
 });

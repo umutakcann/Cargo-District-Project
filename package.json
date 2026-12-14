@@ -22,7 +22,7 @@
     "app-id": "node scripts/set-app-id.mjs",
     "android:open": "cap open android",
     "ios:open": "cap open ios",
-    "assets": "capacitor-assets generate --android --ios --iconBackgroundColor '#112228' --iconBackgroundColorDark '#112228' --splashBackgroundColor '#112228' --splashBackgroundColorDark '#112228'",
+    "assets": "capacitor-assets generate --android --ios --iconBackgroundColor '#061243' --iconBackgroundColorDark '#061243' --splashBackgroundColor '#061243' --splashBackgroundColorDark '#061243'",
     "build:desktop": "vite build --mode desktop",
     "desktop": "npm run build:desktop && electron .",
     "desktop:win": "npm run build:desktop && electron-builder --win",

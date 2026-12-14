@@ -30,7 +30,7 @@ md += `## Arayüz ikonları (${names.length})\n| İkon | Kaynak | Kullanıldığ
 md += `Paketteki \`speed_2x\` bağlanmadı: hız düğmeleri metin (1×/2×/3×) gösteriyor; dosya \`art/design-pack-v1/assets/ui_icons/\` altında duruyor.\n\n`;
 md += `## Setin dışındaki SVG'ler (${INLINE.length})\n| Dosya | Çizim | Karar |\n|---|---|---|\n` + INLINE.map((r) => `| \`${r[0]}\` | ${r[1]} | ${r[2]} |`).join('\n') + '\n\n';
 md += `## Kullanılmayan ikonlar (${unused.length})\n${unused.length ? unused.map((n) => '`' + n + '`').join(', ') : 'yok'}\n\n`;
-md += `## Uygulama ikonu adayları (Design Pack V1, 1024 px)\n| Aday | Dosya |\n|---|---|\n` + APPS.map(([f, l]) => `| ${l} | \`art/design-pack-v1/assets/app_icons/${f}.png\` |`).join('\n') + `\n\nYayın ikonu **değiştirilmedi**; seçim kullanıcıda. Seçilen PNG \`assets/icon.png\` olarak konur ve \`npm run assets\` çalıştırılır. Mağazaya gönderim yok.\n`;
+md += `## Uygulama ikonu adayları (Design Pack V1, 1024 px)\n| Aday | Dosya |\n|---|---|\n` + APPS.map(([f, l]) => `| ${l} | \`art/design-pack-v1/assets/app_icons/${f}.png\` |`).join('\n') + `\n\n**Seçilen yayın ikonu: C · Depo** (kullanıcı onayı, 3.40.0). Kaynak: \`assets/icon-only.png\`, \`assets/icon-foreground.png\` (%62, Android güvenli alan), \`assets/icon-background.png\` (#061243), \`assets/splash*.png\`; Android/iOS dosyaları \`npm run assets\` ile üretildi. Önizleme: \`docs/ikon/uygulama_ikonu_C.png\`. Mağazaya gönderim yok.\n`;
 fs.writeFileSync(path.join(root, 'docs/IKON_ENVANTERI.md'), md);
 
 const svg = (n, size, color = '#102C40') => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${UI[n].map(([t, a]) => `<${t} ${Object.entries(a).map(([k, v]) => `${k}="${v}"`).join(' ')}/>`).join('')}</svg>`;
@@ -52,7 +52,7 @@ body{margin:0;background:#FFF5DC;color:#102C40;font:15px/1.4 system-ui,-apple-sy
 <h2>Ürün ve mahsul görselleri</h2>
 <div class="grid sym">${ITEMS.map(([n, l]) => `<div class="c">${item(n, 96)}<small>${l}</small></div>`).join('')}</div>
 <div class="chips">${ITEMS.slice(0, 4).map(([n, l]) => `<span class="chip">${item(n, 18)}${l}</span>`).join('')}<span class="note">← sözleşme kartında 18 px</span></div>
-<h2>Uygulama ikonu adayları — seçim bekliyor (yayın ikonu değişmedi)</h2>
+<h2>Uygulama ikonu adayları — seçilen: C · Depo</h2>
 <div class="grid apps">${APPS.map(([f, l]) => { const s = `../../art/design-pack-v1/assets/app_icons/${f}.png`; return `<div class="c"><img class="big" src="${s}"><br><b>${l}</b><div class="sm"><img src="${s}" width="120"><img src="${s}" width="60"><img src="${s}" width="32"></div></div>`; }).join('')}</div>
 <h2>Arayüz ikon seti (${names.length}; paketten ${packNames.length})</h2>
 <div class="grid ui">${names.map((n) => SRC[n].startsWith('pack') ? `<div class="c p">${svg(n, 28, '#FFF5DC')}${n}</div>` : `<div class="c">${svg(n, 28)}${n}</div>`).join('')}</div>
