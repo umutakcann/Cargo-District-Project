@@ -1,0 +1,201 @@
+[
+  {
+    "id": "A_truck",
+    "path": "assets/app_icons/A_truck.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "alpha": false
+  },
+  {
+    "id": "B_dispatcher",
+    "path": "assets/app_icons/B_dispatcher.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "alpha": false
+  },
+  {
+    "id": "C_warehouse",
+    "path": "assets/app_icons/C_warehouse.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "alpha": false
+  },
+  {
+    "id": "raw_food",
+    "path": "assets/items/raw_food.png",
+    "size": [
+      512,
+      512
+    ],
+    "alpha": true
+  },
+  {
+    "id": "processed_food",
+    "path": "assets/items/processed_food.png",
+    "size": [
+      512,
+      512
+    ],
+    "alpha": true
+  },
+  {
+    "id": "goods",
+    "path": "assets/items/goods.png",
+    "size": [
+      512,
+      512
+    ],
+    "alpha": true
+  },
+  {
+    "id": "materials",
+    "path": "assets/items/materials.png",
+    "size": [
+      512,
+      512
+    ],
+    "alpha": true
+  },
+  {
+    "id": "wheat",
+    "path": "assets/items/wheat.png",
+    "size": [
+      512,
+      512
+    ],
+    "alpha": true
+  },
+  {
+    "id": "corn",
+    "path": "assets/items/corn.png",
+    "size": [
+      512,
+      512
+    ],
+    "alpha": true
+  },
+  {
+    "id": "sunflower",
+    "path": "assets/items/sunflower.png",
+    "size": [
+      512,
+      512
+    ],
+    "alpha": true
+  },
+  {
+    "id": "olive",
+    "path": "assets/items/olive.png",
+    "size": [
+      512,
+      512
+    ],
+    "alpha": true
+  },
+  {
+    "id": "warehouse",
+    "path": "assets/ui_icons/warehouse.svg",
+    "viewBox": "0 0 24 24"
+  },
+  {
+    "id": "speed_2x",
+    "path": "assets/ui_icons/speed_2x.svg",
+    "viewBox": "0 0 24 24"
+  },
+  {
+    "id": "road",
+    "path": "assets/ui_icons/road.svg",
+    "viewBox": "0 0 24 24"
+  },
+  {
+    "id": "inbox",
+    "path": "assets/ui_icons/inbox.svg",
+    "viewBox": "0 0 24 24"
+  },
+  {
+    "id": "time",
+    "path": "assets/ui_icons/time.svg",
+    "viewBox": "0 0 24 24"
+  },
+  {
+    "id": "contracts",
+    "path": "assets/ui_icons/contracts.svg",
+    "viewBox": "0 0 24 24"
+  },
+  {
+    "id": "play",
+    "path": "assets/ui_icons/play.svg",
+    "viewBox": "0 0 24 24"
+  },
+  {
+    "id": "field",
+    "path": "assets/ui_icons/field.svg",
+    "viewBox": "0 0 24 24"
+  },
+  {
+    "id": "share",
+    "path": "assets/ui_icons/share.svg",
+    "viewBox": "0 0 24 24"
+  },
+  {
+    "id": "build",
+    "path": "assets/ui_icons/build.svg",
+    "viewBox": "0 0 24 24"
+  },
+  {
+    "id": "info",
+    "path": "assets/ui_icons/info.svg",
+    "viewBox": "0 0 24 24"
+  },
+  {
+    "id": "settings",
+    "path": "assets/ui_icons/settings.svg",
+    "viewBox": "0 0 24 24"
+  },
+  {
+    "id": "back",
+    "path": "assets/ui_icons/back.svg",
+    "viewBox": "0 0 24 24"
+  },
+  {
+    "id": "fleet",
+    "path": "assets/ui_icons/fleet.svg",
+    "viewBox": "0 0 24 24"
+  },
+  {
+    "id": "photo_mode",
+    "path": "assets/ui_icons/photo_mode.svg",
+    "viewBox": "0 0 24 24"
+  },
+  {
+    "id": "company",
+    "path": "assets/ui_icons/company.svg",
+    "viewBox": "0 0 24 24"
+  },
+  {
+    "id": "money",
+    "path": "assets/ui_icons/money.svg",
+    "viewBox": "0 0 24 24"
+  },
+  {
+    "id": "close",
+    "path": "assets/ui_icons/close.svg",
+    "viewBox": "0 0 24 24"
+  },
+  {
+    "id": "reputation",
+    "path": "assets/ui_icons/reputation.svg",
+    "viewBox": "0 0 24 24"
+  },
+  {
+    "id": "pause",
+    "path": "assets/ui_icons/pause.svg",
+    "viewBox": "0 0 24 24"
+  }
+]

@@ -1,16 +1,16 @@
-/* OTOMATİK ÜRETİLDİ — tools/hand-icons.mjs. 3.8 el çizimi ikonlar: lucide-react ile aynı adlar ve özellikler. */
-import { forwardRef, type SVGProps } from 'react';
-import { HAND_ICONS } from './handIcons.generated';
+/* OTOMATİK ÜRETİLDİ — tools/ui-icons.mjs. 3.40.0 arayüz ikonları: lucide-react ile aynı adlar ve özellikler. */
+import { createElement, forwardRef, type SVGProps } from 'react';
+import { UI_ICONS } from './uiIcons.generated';
 
 export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'ref'> { size?: number | string; strokeWidth?: number | string; absoluteStrokeWidth?: boolean }
 export type LucideIcon = ReturnType<typeof make>;
 
 function make(name: string) {
-  const C = forwardRef<SVGSVGElement, IconProps>(({ size = 24, strokeWidth = 1.9, absoluteStrokeWidth: _a, className, ...rest }, ref) => (
+  const C = forwardRef<SVGSVGElement, IconProps>(({ size = 24, strokeWidth = 2, absoluteStrokeWidth: _a, className, ...rest }, ref) => (
     <svg ref={ref} xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className ? 'hand-icon ' + className : 'hand-icon'}
-      aria-hidden={rest['aria-label'] ? undefined : true} {...rest}>
-      <path d={HAND_ICONS[name]} />
+      strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className ? 'ui-icon ' + className : 'ui-icon'}
+      aria-hidden={rest['aria-label'] ? undefined : true} data-icon={name} {...rest}>
+      {UI_ICONS[name].map(([tag, a], i) => createElement(tag, { key: i, ...a }))}
     </svg>
   ));
   C.displayName = name;
@@ -25,6 +25,7 @@ export const ArrowUpRight = make('ArrowUpRight');
 export const BadgeCheck = make('BadgeCheck');
 export const Banknote = make('Banknote');
 export const Building2 = make('Building2');
+export const Camera = make('Camera');
 export const Check = make('Check');
 export const ChevronDown = make('ChevronDown');
 export const CircleAlert = make('CircleAlert');

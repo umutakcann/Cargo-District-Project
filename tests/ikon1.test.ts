@@ -2,33 +2,50 @@ import { describe, expect, it } from 'vitest';
 import fs from 'fs';
 import { PRODUCTS } from '../src/config/balance';
 import { CROPS } from '../src/sim/fields';
-import { SYMBOL_ICONS } from '../src/ui/symbolIcons.generated';
-import { HAND_ICONS } from '../src/ui/handIcons.generated';
+import { UI_ICONS, UI_ICON_SOURCE } from '../src/ui/uiIcons.generated';
 
-// ProductIcon.tsx JSX içerir; eşlemeyi kaynak metinden okuruz (test ortamı DOM'suz).
+// 3.40.0 TASARIM-1: Design Pack V1 bağlantısı. ProductIcon.tsx JSX içerir; eşlemeyi kaynak metinden okuruz (DOM'suz test).
 const src = fs.readFileSync('src/ui/ProductIcon.tsx', 'utf8');
-const mapOf = (name: string) => Object.fromEntries([...src.slice(src.indexOf(name)).split('};')[0].matchAll(/(\w+): '(\w+)'/g)].map((m) => [m[1], m[2]]));
 
-describe('IKON-1 · ürün ve mahsul sembolleri', () => {
-  it('her ürünün ve mahsulün kendi silueti var (renk tek başına değil)', () => {
-    const prod = mapOf('PRODUCT_SYMBOL'), crop = mapOf('CROP_SYMBOL');
-    expect(Object.keys(prod).sort()).toEqual(Object.keys(PRODUCTS).sort());
-    expect(Object.keys(crop).sort()).toEqual(Object.keys(CROPS).sort());
-    const names = [...Object.values(prod), ...Object.values(crop)];
-    for (const n of names) expect(SYMBOL_ICONS[n], n).toBeTruthy();
-    expect(new Set(names.map((n) => SYMBOL_ICONS[n])).size).toBe(names.length); // hepsi farklı çizim
-    expect(new Set(Object.values(PRODUCTS).map((p) => p.color)).size).toBe(Object.keys(PRODUCTS).length);
+describe('TASARIM-1 · ürün ve mahsul görselleri', () => {
+  it('her ürün ve mahsulün paketten gelen kendi görseli var', () => {
+    for (const id of [...Object.keys(PRODUCTS), ...Object.keys(CROPS)]) {
+      expect(fs.existsSync(`src/assets/items/${id}.webp`), id).toBe(true);
+      expect(fs.existsSync(`art/design-pack-v1/assets/items/${id}.png`), id).toBe(true);
+      expect(src, id).toMatch(new RegExp(`assets/items/${id}\\.webp`));
+    }
+    const sizes = Object.keys(CROPS).concat(Object.keys(PRODUCTS)).map((id) => fs.statSync(`src/assets/items/${id}.webp`).size);
+    expect(Math.max(...sizes)).toBeLessThan(16 * 1024); // tek HTML derlemesine gömülür: küçük kalmalı
   });
 
-  it('arayüzde renkli nokta kalmadı; ürün gösterimi ProductIcon ile', () => {
+  it('arayüzde renkli nokta kalmadı; görsel süs, ad metinle veriliyor', () => {
+    expect(src).toContain('alt=""');
     for (const f of fs.readdirSync('src/ui').filter((f) => f.endsWith('.tsx'))) {
       expect(fs.readFileSync(`src/ui/${f}`, 'utf8'), f).not.toMatch(/className="dot" style=\{\{ background: PRODUCTS/);
     }
   });
+});
 
-  it('envanter tüm arayüz ikonlarını listeliyor', () => {
+describe('TASARIM-1 · arayüz ikonları', () => {
+  it('paketin 19 ikonu bağlı, speed_2x bilinçli olarak dışarıda', () => {
+    const pack = Object.values(UI_ICON_SOURCE).filter((s) => s.startsWith('pack:')).map((s) => s.slice(5));
+    expect(pack.length).toBe(19);
+    const files = fs.readdirSync('art/design-pack-v1/assets/ui_icons').filter((f) => f.endsWith('.svg')).map((f) => f.slice(0, -4));
+    expect(files.filter((f) => !pack.includes(f))).toEqual(['speed_2x']);
+    expect(UI_ICON_SOURCE.Truck).toBe('pack:fleet');
+    expect(UI_ICON_SOURCE.Hammer).toBe('pack:build');
+  });
+
+  it('ikonlar yalnız güvenli çizim öğelerinden oluşuyor', () => {
+    for (const [n, els] of Object.entries(UI_ICONS)) {
+      expect(els.length, n).toBeGreaterThan(0);
+      for (const [tag] of els) expect(['path', 'circle', 'ellipse', 'rect', 'line', 'polyline', 'polygon'], n).toContain(tag);
+    }
+  });
+
+  it('envanter tüm arayüz ikonlarını listeliyor; yayın ikonu değişmedi', () => {
     const md = fs.readFileSync('docs/IKON_ENVANTERI.md', 'utf8');
-    for (const n of Object.keys(HAND_ICONS)) expect(md, n).toContain('`' + n + '`');
-    for (const n of Object.keys(SYMBOL_ICONS)) expect(md, n).toContain('`' + n + '`');
+    for (const n of Object.keys(UI_ICONS)) expect(md, n).toContain('`' + n + '`');
+    expect(md).toContain('Yayın ikonu **değiştirilmedi**');
   });
 });

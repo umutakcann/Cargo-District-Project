@@ -21,7 +21,7 @@
 }
 
 /* el çizimi ikonlar her yerde biraz daha yumuşak */
-.hand-icon { overflow: visible; }
+.hand-icon, .ui-icon { overflow: visible; }
 
 /* ------------------------------------------------------------------ ana menü */
 .main-menu.toy .mm-shade {

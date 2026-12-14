@@ -1,18 +1,13 @@
 import { useEffect } from 'react';
-import { Download, Moon, Sun, Undo2, Upload, X } from './icons';
+import { Camera, Download, Moon, Sun, Undo2, Upload, X } from './icons';
 import { t, tm } from '../i18n';
 import { useGame } from './context';
 import { isNative } from '../platform/platform';
 import { PHOTO_FRAMES, type PhotoFrame } from '../render/photoFrame';
 
-/** Fotoğraf makinesi simgesi (özgün çizim; simge kütüphanesinde yok). */
+/** Fotoğraf makinesi simgesi — 3.40.0: Design Pack V1 photo_mode çizgisi (icons.tsx → Camera). */
 export function CameraIcon({ size = 20 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z" />
-      <circle cx="12" cy="13.2" r="3.4" />
-    </svg>
-  );
+  return <Camera size={size} />;
 }
 
 /** Saat seçenekleri (oyun saati, 0–24). null = oyunun kendi saati. */

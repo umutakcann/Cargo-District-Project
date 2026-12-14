@@ -1,32 +1,30 @@
-import { PRODUCTS, type ProductId } from '../config/balance';
+import type { ProductId } from '../config/balance';
 import type { CropId } from '../sim/fields';
-import { SYMBOL_ICONS } from './symbolIcons.generated';
+import rawFood from '../assets/items/raw_food.webp';
+import processedFood from '../assets/items/processed_food.webp';
+import goods from '../assets/items/goods.webp';
+import materials from '../assets/items/materials.webp';
+import wheat from '../assets/items/wheat.webp';
+import corn from '../assets/items/corn.webp';
+import sunflower from '../assets/items/sunflower.webp';
+import olive from '../assets/items/olive.webp';
 
 /**
- * IKON-1 (3.39.0): ürün ve mahsul sembolü — renk + ayrı siluet (renk körlüğünde de ayırt edilir).
- * Ana ikon setiyle aynı ızgara ve çizgi (24×24, 1.9). Renk ürün paletinden (config/balance PRODUCTS).
+ * 3.40.0 TASARIM-1: ürün ve mahsul ikonu — Design Pack V1 öğe görselleri (art/design-pack-v1/assets/items, 512 px kaynak).
+ * Oyunda 128 px WebP (tools/design-pack.py). Her ürünün ayrı silueti var; renk körlüğünde de ayırt edilir.
+ * Metnin yanında süs olarak durur (alt="" + aria-hidden); ürün adı her zaman yazıyla da verilir.
  */
-const PRODUCT_SYMBOL: Record<ProductId, string> = {
-  raw_food: 'ProductRawFood', processed_food: 'ProductProcessedFood', goods: 'ProductGoods', materials: 'ProductMaterials',
-};
-const CROP_SYMBOL: Record<CropId, string> = { wheat: 'CropWheat', corn: 'CropCorn', sunflower: 'CropSunflower', olive: 'CropOlive' };
+export const PRODUCT_ART: Record<ProductId, string> = { raw_food: rawFood, processed_food: processedFood, goods, materials };
+export const CROP_ART: Record<CropId, string> = { wheat, corn, sunflower, olive };
 
-function Symbol({ name, size, color, className }: { name: string; size: number; color?: string; className?: string }) {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color ?? 'currentColor'}
-      strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" className={`hand-icon sym ${className ?? ''}`} aria-hidden data-symbol={name}>
-      <path d={SYMBOL_ICONS[name]} />
-    </svg>
-  );
+function Art({ src, size, kind, id }: { src: string; size: number; kind: string; id: string }) {
+  return <img src={src} width={size} height={size} alt="" aria-hidden className={`item-icon ${kind}-icon`} data-item={id} draggable={false} />;
 }
 
-export function ProductIcon({ product, size = 16 }: { product: ProductId; size?: number }) {
-  return <Symbol name={PRODUCT_SYMBOL[product]} size={size} color={PRODUCTS[product].color} className="product-icon" />;
+export function ProductIcon({ product, size = 18 }: { product: ProductId; size?: number }) {
+  return <Art src={PRODUCT_ART[product]} size={size} kind="product" id={product} />;
 }
 
-export function CropIcon({ crop, size = 16 }: { crop: CropId; size?: number }) {
-  return <Symbol name={CROP_SYMBOL[crop]} size={size} className="crop-icon" />;
+export function CropIcon({ crop, size = 18 }: { crop: CropId; size?: number }) {
+  return <Art src={CROP_ART[crop]} size={size} kind="crop" id={crop} />;
 }
-
-export const PRODUCT_SYMBOLS = PRODUCT_SYMBOL;
-export const CROP_SYMBOLS = CROP_SYMBOL;
