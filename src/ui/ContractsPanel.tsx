@@ -8,7 +8,7 @@ import { weekThemeDaysLeft } from '../game/weekTheme';
 import { contractNet, filterContracts, jobLength, NO_FILTER, productsIn, type ContractFilter } from '../game/cardView';
 import type { ProductId } from '../config/balance';
 import { ArrowRight, ChevronDown, Clock, Gift, Package, RefreshCw, Route, Zap } from './icons';
-import { BUSINESS_DEFS, CONTRACTS, PRODUCTS, REWARDS, SIM_SECONDS_PER_GAME_HOUR, VEHICLE_TYPES, type VehicleTypeId } from '../config/balance';
+import { BUSINESS_DEFS, CONTRACTS, REWARDS, SIM_SECONDS_PER_GAME_HOUR, VEHICLE_TYPES, type VehicleTypeId } from '../config/balance';
 import { duration, hours, km, money, signed, t, tm } from '../i18n';
 
 /** Süre tahmini: rampa sırası belirsizse aralık olarak (ör. "2 sa – 3 sa") gösterilir. */
@@ -20,6 +20,7 @@ import { canAccept, canAssign, canClaimSponsor, estimate, offerFlow, recommendVe
 import { vehicleName, vehicleArrivalSeconds } from '../sim/fleet';
 import type { Contract } from '../sim/types';
 import { useGame } from './context';
+import { ProductIcon } from './ProductIcon';
 import { DailyOrders } from './Economy36';
 import { ActionButton, Sheet, Tabs } from './components';
 
@@ -107,7 +108,7 @@ function FilterChips({ list, f, set }: { list: Contract[]; f: ContractFilter; se
   };
   return (
     <div className="filter-row" role="group" aria-label={t('filter.label')} data-test="contract-filters">
-      {prods.length > 1 && prods.map((p: ProductId) => chip('product', p, <><span className="dot" style={{ background: PRODUCTS[p].color }} />{t(`product.${p}` as 'product.goods')}</>, `p-${p}`))}
+      {prods.length > 1 && prods.map((p: ProductId) => chip('product', p, <><ProductIcon product={p} />{t(`product.${p}` as 'product.goods')}</>, `p-${p}`))}
       {chip('dist', 'near', t('filter.near'), 'near')}
       {chip('dist', 'far', t('filter.far'), 'far')}
       {chip('profit', 'gain', t('filter.gain'), 'gain')}
@@ -151,7 +152,7 @@ function ContractCard({ c }: { c: Contract }) {
     <article className={`card contract s-${c.status}${c.residentId ? ' from-resident' : ''}`}>
       {c.residentId && <ResidentTag residentId={c.residentId} />}
       <div className="card-row">
-        <span className="chip"><span className="dot" style={{ background: PRODUCTS[c.product].color }} />{t(`product.${c.product}` as 'product.goods')}</span>
+        <span className="chip"><ProductIcon product={c.product} />{t(`product.${c.product}` as 'product.goods')}</span>
         <span className="qty"><Package size={14} aria-hidden /> {t('contracts.units', { n: c.quantity })}</span>
         <KindBadge c={c} />
         {c.status === 'open' && !c.internal && game.weekTheme()?.product === c.product && <span className="chip week-tag" data-test="week-tag"><Sparkles size={12} aria-hidden /> {t('week.tag', { pct: Math.round((game.weekTheme()!.mul - 1) * 100) })}</span>}

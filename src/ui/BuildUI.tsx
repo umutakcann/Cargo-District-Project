@@ -17,6 +17,7 @@ import { parcelInfo } from '../sim/city';
 import { parcelImpact } from '../sim/neighborhood';
 import { buildLock } from '../sim/services';
 import { useGame } from './context';
+import { CropIcon, ProductIcon } from './ProductIcon';
 import { DECOR_ITEMS, decorById } from '../config/cosmetics';
 import { decorPreview } from '../render/preview';
 import { CROPS, CROP_IDS, fieldAccess, fieldEta, fieldStage, harvestProgress, harvestWait } from '../sim/fields';
@@ -405,10 +406,10 @@ function LineBar() {
           <div className="line-chips">
             {prods.length > 1 && prods.map((p) => (
               <button key={p} className={`chip ${tool.product === p ? 'on' : ''}`} onClick={() => game.setLineProduct(p)} aria-pressed={tool.product === p} data-test={`line-prod-${p}`}>
-                <span className="dot" style={{ background: PRODUCTS[p].color }} /> {prodLabel(p, dst)}
+                <ProductIcon product={p} /> {prodLabel(p, dst)}
               </button>
             ))}
-            {prods.length === 1 && <span className="chip static"><span className="dot" style={{ background: PRODUCTS[prods[0]].color }} /> {prodLabel(prods[0], dst)}</span>}
+            {prods.length === 1 && <span className="chip static"><ProductIcon product={prods[0]} /> {prodLabel(prods[0], dst)}</span>}
             <button className="chip" onClick={() => game.cycleLineVehicle()} data-test="line-veh">
               <Truck size={14} aria-hidden /> {v ? `${tm(vehicleName(v))} · ${VEHICLE_TYPES[v.type].capacity}` : t('tool.line.noVehicle')}
             </button>
@@ -509,12 +510,12 @@ function FieldBar() {
     <div className="build-bar field-bar" role="region" aria-label={t('field.title')} data-test="field-bar">
       <TutStrip />
       <div className="build-info">
-        <div className="build-title"><Sprout size={18} aria-hidden /> {sel ? <>{t(`crop.${sel.crop}` as TKey)}{sel.sample && <span className="badge">{t('field.sample')}</span>}</> : t('field.title')}</div>
+        <div className="build-title">{sel ? <CropIcon crop={sel.crop} size={18} /> : <Sprout size={18} aria-hidden />} {sel ? <>{t(`crop.${sel.crop}` as TKey)}{sel.sample && <span className="badge">{t('field.sample')}</span>}</> : t('field.title')}</div>
         {!sel && <div className="field-crops" role="radiogroup" aria-label={t('field.title')}>
           {CROP_IDS.map((c) => {
             const d = CROPS[c], locked = sim.level < d.unlockLevel;
             return <button key={c} role="radio" aria-checked={tool.crop === c} disabled={locked} className={`field-crop ${tool.crop === c ? 'active' : ''}`} onClick={() => game.fieldAction('crop', c)} data-test={`crop-${c}`}>
-              <b>{locked && <Lock size={14} aria-hidden />} {t(`crop.${c}` as TKey)}</b>
+              <b>{locked ? <Lock size={14} aria-hidden /> : <CropIcon crop={c} size={18} />} {t(`crop.${c}` as TKey)}</b>
               <span>{locked ? t('build.locked', { level: d.unlockLevel }) : `${money(d.cost)} · ${d.yield}`}</span>
             </button>;
           })}

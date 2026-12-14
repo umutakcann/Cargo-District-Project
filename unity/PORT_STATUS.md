@@ -122,3 +122,4 @@ Web sürümü bu aşamalar bitene kadar ana sürüm olarak kalır.
 Unity hâlâ web 3.36.0 seviyesinde. Aktarılacak listeler ("Unity'ye aktarılacaklar" bölümleri):
 - 3.37.0 CANLI-1: `docs/sprints/SP-N_3.37.0_CANLI1_GUNLUK_RITIM.md`
 - 3.38.0 UI-3: `docs/sprints/SP-O_3.38.0_UI3_SOZLESME_FILO_KARTLARI.md`
+- 3.39.0 IKON-1: `docs/sprints/SP-P_3.39.0_IKON1_IKON_SEMBOL.md`

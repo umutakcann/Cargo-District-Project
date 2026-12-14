@@ -16,6 +16,7 @@ import { canSellVehicle, vehicleName } from '../sim/fleet';
 import type { Building, Vehicle } from '../sim/types';
 import type { Sim } from '../sim/sim';
 import { useGame } from './context';
+import { ProductIcon } from './ProductIcon';
 import { DistrictCard, PackagingRow } from './DistrictCard';
 import { districtOf } from '../sim/identity';
 import { buildLock as buildLockImpl } from '../sim/services';
@@ -64,7 +65,7 @@ function BuildingInfo({ b }: { b: Building }) {
         <div className="stock-list">
           {products.map((p) => (
             <div key={p} className="stock-row">
-              <span className="stock-name"><span className="dot" style={{ background: PRODUCTS[p].color }} />{t(`product.${p}` as 'product.goods')}</span>
+              <span className="stock-name"><ProductIcon product={p} />{t(`product.${p}` as 'product.goods')}</span>
               <Bar value={b.stock[p] ?? 0} max={maxStockOf(b)} reserved={b.reserved[p] ?? 0} color={PRODUCTS[p].color} label={t(`product.${p}` as 'product.goods')} />
               <span className="stock-num">
                 {Math.floor(b.stock[p] ?? 0)}/{maxStockOf(b)}
@@ -117,7 +118,7 @@ function SiteInfo({ b }: { b: Building }) {
         ))}
       </ol>
       <div className="stock-row">
-        <span className="stock-name"><span className="dot" style={{ background: PRODUCTS.materials.color }} />{t('site.materials')}</span>
+        <span className="stock-name"><ProductIcon product={'materials'} />{t('site.materials')}</span>
         <Bar value={con.delivered} max={con.required} reserved={moving} color={PRODUCTS.materials.color} label={t('site.materials')} />
         <span className="stock-num">{con.delivered}/{con.required}{moving > 0 && <span className="muted"> · {t('site.inbound', { n: moving })}</span>}</span>
       </div>
@@ -325,7 +326,7 @@ function UpgradeProgress({ b }: { b: Building }) {
         ))}
       </ol>
       <div className="stock-row">
-        <span className="stock-name"><span className="dot" style={{ background: PRODUCTS.materials.color }} />{t('site.materials')}</span>
+        <span className="stock-name"><ProductIcon product={'materials'} />{t('site.materials')}</span>
         <Bar value={u.delivered} max={u.required} reserved={moving} color={PRODUCTS.materials.color} label={t('site.materials')} />
         <span className="stock-num">{u.delivered}/{u.required}{moving > 0 && <span className="muted"> · {t('site.inbound', { n: moving })}</span>}</span>
       </div>

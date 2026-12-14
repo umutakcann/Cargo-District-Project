@@ -2,10 +2,10 @@
 // Sims 4 dersleri: istek = başlık · (neden) · ödül · esprili tek cümle · nasıl; her bilgi bir yüze bağlı; kart açıkken zaman durur.
 import { useEffect, useRef } from 'react';
 import { money, t, tm } from '../i18n';
-import { PRODUCTS } from '../config/balance';
 import { RESIDENTS, homeOf, residentDef, residents, type ResidentDef } from '../sim/residents';
 import { msg } from '../sim/types';
 import { useGame } from './context';
+import { ProductIcon } from './ProductIcon';
 import type { EventCard } from '../game/game';
 import { Check } from './icons';
 
@@ -55,7 +55,7 @@ export function ResidentCard({ card }: { card: Extract<EventCard, { kind: 'resid
         <section className="rc-want" data-test="resident-want">
           <div className="rc-want-title">{tm(msg(k('want')))}</div>
           <div className="rc-why">({tm(msg(k('why')))})</div>
-          <div className="rc-reward"><span className="dot" style={{ background: PRODUCTS[c.product].color }} /> {t('resident.reward', { amount: money(c.payment) })}</div>
+          <div className="rc-reward"><ProductIcon product={c.product} /> {t('resident.reward', { amount: money(c.payment) })}</div>
           <div className="rc-quip">{tm(msg(k('quip')))}</div>
           <div className="rc-how">{t('resident.how', { qty: c.quantity, product: tm(msg(`product.${c.product}`)), src: src ? tm(src.name) : '—', dst: home ? tm(home.name) : '—' })}</div>
         </section>

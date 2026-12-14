@@ -10,6 +10,7 @@ import { km, money, signed, t, tm } from '../i18n';
 import { canBuyVehicle, vehicleName, vehicleArrivalSeconds } from '../sim/fleet';
 import type { Building, DeliveryLine, LineStatus, Vehicle } from '../sim/types';
 import { useGame } from './context';
+import { ProductIcon } from './ProductIcon';
 import { filterVehicles, selectable, type FleetFilter } from '../game/cardView';
 import { ActionButton, Sheet, Tabs } from './components';
 
@@ -186,7 +187,7 @@ function LinesTab() {
                 <span className={`line-status ${STATUS_TONE[l.status]}`}>{t(`lines.st.${l.status}` as 'lines.st.running')}</span>
               </div>
               <div className="line-route">
-                <span className="dot" style={{ background: PRODUCTS[l.product].color }} />
+                <ProductIcon product={l.product} />
                 {src ? tm(src.name) : '—'} <ArrowRight size={14} aria-hidden /> {dst ? tm(dst.name) : '—'}
               </div>
               <div className="small muted">{v ? tm(vehicleName(v)) : t('lines.noVehicle')} · {t('lines.stats', { trips: l.trips, moved: Math.round(l.moved) })}</div>
