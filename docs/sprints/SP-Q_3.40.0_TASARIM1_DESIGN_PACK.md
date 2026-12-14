@@ -29,3 +29,13 @@ Kapsam dar tutuldu: oynanış, kayıt biçimi ve denge değişmedi.
 | Sonraki iş | Unity'de PlayerSettings ikonu + sprite bağlama · AYAR-1 |
 
 Kanıt: `docs/kanit/3.40.0/tasarim_{sozlesme,tarla,filo}.png`, `docs/ikon/vitrin.png`.
+
+## Ek · 3.40.1 (build 52) — telefona kurulum
+| Alan | Kayıt |
+|---|---|
+| İstek | "Bana oynanabilir güncel app'i ver, iOS cihazıma ekleyeceğim, logo ve her şey çalışır olsun" |
+| Yapılan | `public/` altında `apple-touch-icon.png` (180), `icon-192/512.png`, `icon-maskable-512.png` (C · Depo) ve `manifest.webmanifest`; `index.html`'e iOS ana ekran etiketleri (`apple-mobile-web-app-capable`, başlık, durum çubuğu), açılış ekranında C ikonu, tema rengi #061243. Ana menüde "Yeni Şehir" ikonunun dolu siyah görünmesi düzeltildi (`toy.css`: dolgu yalnız Oynat ikonunda). `docs/oyun/` artık ikon ve manifest dosyalarını da içeriyor; kurulum adımları `docs/oyun/NASIL_DENENIR.md` |
+| Gerçekten çalıştırılan testler | `npm run typecheck` 0 hata · `npx vitest run` → 507 geçti / 4 atlandı · `npm run build:single` · yerel sunucu + Chromium iPhone 13 yatay/dikey öykünmesi: ikon/manifest 200, sayfa hatası 0, ana menü ve yeni şehir rehberi açıldı (`docs/kanit/3.40.1/`) |
+| Çalıştırılmayanlar | Gerçek iPhone/Safari (WebKit burada yok); GitHub Pages açılışı (API erişimi yok, kullanıcı açacak); App Store/TestFlight |
+| Durum | kodda var · emülasyonda test edildi (Chromium cihaz öykünmesi); cihazda doğrulanmadı |
+| Açık riskler | iOS ana ekran uygulamasının kaydı Safari kaydından ayrı. Çevrimdışı önbellek (service worker) yok. 7 MB ilk yükleme mobil veride yavaş olabilir |

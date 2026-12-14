@@ -29,18 +29,26 @@
 </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#112228" />
+    <meta name="theme-color" content="#061243" />
+    <!-- 3.40.1: iPhone/Android "Ana Ekrana Ekle" — Design Pack V1 C · Depo ikonu, tam ekran açılış. Dosyalar public/ altında, HTML'in yanında durmalı. -->
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="icon-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Cargo District" />
     <meta name="format-detection" content="telephone=no" />
     <title>Cargo District</title>
     <style>
       html, body { margin: 0; height: 100%; background: #c9dde6; }
-      #boot-splash { position: fixed; inset: 0; display: grid; place-items: center; background: #112228; color: #eaf0ea; font: 600 20px system-ui, sans-serif; z-index: 100; }
+      #boot-splash { position: fixed; inset: 0; display: grid; place-items: center; background: #061243; color: #eaf0ea; font: 600 20px system-ui, sans-serif; z-index: 100; }
       #boot-splash b { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 8px; margin: 0 auto 14px; color: #effffd;
         background: linear-gradient(135deg, #168b8d, #123e50); font-size: 28px; }
     </style>
   </head>
   <body>
-    <div id="boot-splash"><div><b>CD</b>Cargo District<small id="boot-phase" role="status">Başlatılıyor</small></div></div>
+    <div id="boot-splash"><div><b><img src="apple-touch-icon.png" alt="" width="64" height="64" style="border-radius:14px" onerror="this.replaceWith('CD')"></b>Cargo District<small id="boot-phase" role="status">Başlatılıyor</small></div></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

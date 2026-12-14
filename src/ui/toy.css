@@ -364,7 +364,8 @@
 .main-menu.night .mm-btn svg { color: #dbe6f0; }
 .main-menu.night .mm-btn:hover { border-color: rgba(34, 199, 192, 0.6); }
 .main-menu.night .mm-btn.primary { background: var(--mm-teal); border-color: var(--mm-teal); color: var(--mm-teal-ink); font-weight: 700; box-shadow: 0 8px 24px rgba(34, 199, 192, 0.3); }
-.main-menu.night .mm-btn.primary svg { color: var(--mm-teal-ink); fill: currentColor; }
+.main-menu.night .mm-btn.primary svg { color: var(--mm-teal-ink); }
+.main-menu.night .mm-btn.primary svg[data-icon="Play"] { fill: currentColor; }
 .main-menu.night .mm-btn.selected { border: 2px solid var(--mm-teal); color: #7fe9e3; background: rgba(8, 34, 48, 0.9); }
 .main-menu.night .mm-btn.selected svg { color: #7fe9e3; }
 .main-menu.night .mm-foot { color: #e6edf4; }
