@@ -250,3 +250,37 @@ doc = SimpleDocTemplate(OUT, pagesize=A4, leftMargin=15 * mm, rightMargin=15 * m
                         title='Cargo District · ComfyUI model üretim listesi', author='Cargo District')
 doc.build(story, onFirstPage=header_footer, onLaterPages=header_footer)
 print(OUT, count)
+
+# ---- İstem listesi (kopyala–yapıştır): ortak stil önde, nesne istemi arkada; negatif ayrı ----
+import json, csv
+BASE = os.path.join(ROOT, 'docs/araclar/comfyui_istemler')
+os.makedirs(BASE, exist_ok=True)
+full = lambda it: f'{STYLE_PREFIX}, {it[6]}'
+rows = [dict(id=it[0], ad=it[1], grup=g.split(' · ')[0], alan=it[2], ucgen=it[3], oncelik=it[4], durum=it[5],
+             pozitif=full(it), negatif=NEGATIVE, not_=it[7]) for g, items in GROUPS for it in items]
+order = {'P1': 0, 'P2': 1, 'P3': 2}
+FIRST = ['bld_depot_1', 'veh_van', 'veh_medium', 'city_house_garden', 'bld_market', 'bld_farm', 'crop_wheat', 'nat_olive_tree', 'prop_pallet']
+GORDER = [g.split(' · ')[0] for g, _ in GROUPS]
+rows.sort(key=lambda r: (order[r['oncelik']], FIRST.index(r['id']) if r['id'] in FIRST else 99, GORDER.index(r['grup']), r['id']))
+for i, r in enumerate(rows, 1): r['sira'] = i
+md = ['# Cargo District · ComfyUI istem listesi', '',
+      'Her nesnede **Pozitif** kutusu tam istemdir (ortak stil dahil). **Negatif** istem hepsinde aynı — bir kez yapıştırman yeter:', '',
+      '```', NEGATIVE, '```', '',
+      'Başlangıç: 1024×1024 (tır/gemi/AVM için 1344×768), 25–30 adım, SDXL için CFG 5–7 / Flux için guidance 3–4, batch 4, seed\'i nesne başına kaydet.',
+      'Sıra numaraları önerilen üretim sırasıdır (ilk 9: ilk akşam). P1 → P2 → P3. Ayrıntılı kurallar: `CargoDistrict_ComfyUI_Model_Listesi.pdf`.', '']
+cur = None
+for r in rows:
+    if r['oncelik'] != cur:
+        cur = r['oncelik']; md += [f'## {cur}', '']
+    md += [f'### {r["sira"]:02d}. {r["ad"]} · `{r["id"]}`', f'Alan {r["alan"]} · üçgen {r["ucgen"]} · bugün: {r["durum"]}' + (f' · {r["not_"]}' if r['not_'] else ''), '',
+           '```', r['pozitif'], '```', '']
+open(os.path.join(BASE, 'ISTEMLER.md'), 'w').write('\n'.join(md))
+# Toplu üretim: satır başına bir pozitif istem (ComfyUI'da metin dosyasından satır okuyan düğümler için)
+open(os.path.join(BASE, 'istemler_satir.txt'), 'w').write('\n'.join(r['pozitif'] for r in rows) + '\n')
+open(os.path.join(BASE, 'istemler_kimlik.txt'), 'w').write('\n'.join(r['id'] for r in rows) + '\n')
+open(os.path.join(BASE, 'negatif.txt'), 'w').write(NEGATIVE + '\n')
+json.dump([{k.rstrip('_'): v for k, v in r.items()} for r in rows], open(os.path.join(BASE, 'istemler.json'), 'w'), ensure_ascii=False, indent=1)
+with open(os.path.join(BASE, 'istemler.csv'), 'w', newline='') as f:
+    w = csv.DictWriter(f, fieldnames=[k.rstrip('_') for k in rows[0]]); w.writeheader()
+    for r in rows: w.writerow({k.rstrip('_'): v for k, v in r.items()})
+print('istem listesi:', BASE, len(rows))
