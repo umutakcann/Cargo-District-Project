@@ -10,6 +10,9 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from comfyui_detay import BOYUT, DETAY, KADRAJ_SDXL, NEGATIF_SDXL, STIL_SDXL, flux, sdxl
 from reportlab.platypus import (KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -148,7 +151,7 @@ def header_footer(c, d):
     c.saveState()
     c.setFillColor(NAVY); c.rect(0, A4[1] - 12 * mm, A4[0], 12 * mm, stroke=0, fill=1)
     c.setFillColor(CREAM); c.setFont('DVB', 9); c.drawString(15 * mm, A4[1] - 8 * mm, 'Cargo District · ComfyUI model üretim listesi')
-    c.setFillColor(TEAL); c.drawRightString(A4[0] - 15 * mm, A4[1] - 8 * mm, 'v1 · 14.12.2026 · oyun 3.40.2')
+    c.setFillColor(TEAL); c.drawRightString(A4[0] - 15 * mm, A4[1] - 8 * mm, 'v2 · 14.12.2026 · oyun 3.40.2')
     c.setFillColor(GRAY); c.setFont('DV', 7.5); c.drawCentredString(A4[0] / 2, 8 * mm, f'Sayfa {d.page}')
     c.restoreState()
 
@@ -169,7 +172,7 @@ story += [P('Cargo District — 3B model üretim listesi (ComfyUI)', 'h1'),
 
 story += [P('1. Önerilen iş akışı', 'h2')]
 flow = [
-    ('1', 'Görsel üret (metinden görsele)', 'Aşağıdaki ortak stil + nesne istemiyle 1024×1024, düz açık gri zemin, tek nesne, 3/4 izometrik açı. Her nesneden 4–8 deneme; siluet en net olanı seç.'),
+    ('1', 'Görsel üret (metinden görsele)', 'Bölüm 5\'teki hazır istemle (SDXL ya da Flux), nesnenin tablodaki en-boyunda, düz açık gri zemin, tek nesne, 3/4 izometrik açı. Her nesneden 4–8 deneme; tamamı görünen ve silueti en net olanı seç.'),
     ('2', 'Arka planı temizle', 'Arka plan kaldırma düğümüyle şeffaf PNG. Gölge ve zemin kalmasın; 3B dönüştürücü zemini nesne sanabilir.'),
     ('3', 'Görselden 3B (image-to-3D)', 'ComfyUI\'da kurulu görselden-3B düğümünüzle (ör. Hunyuan3D veya TRELLIS sarmalayıcıları) GLB üret. Mümkünse önden + yandan iki görselle (çoklu görünüm) dene.'),
     ('4', 'Blender\'da temizle', 'Üçgen sayısını hedefe indir (Decimate), taban Y=0, araçlarda ön yön +X, ölçeği oyun karesine göre ayarla (bir kare = 1 birim), hareketli parçaları (kapı, mast, vinç kolu, dorse) ayrı nesne yap.'),
@@ -182,15 +185,29 @@ story += [Spacer(1, 4), P('Not: Düğüm adları ve ayarları kurulu ComfyUI ekl
                           'kesin sonuç garantisi değildir. Kullandığın görsel ve 3B modellerin lisansını <b>ticari kullanım</b> açısından kontrol et '
                           '(bazı ağırlıklar ticari kullanımı ya da belirli bölgeleri kısıtlar).', 'small')]
 
-story += [P('2. Ortak stil istemi (her istemin önüne)', 'h2'), P(esc(STYLE_PREFIX), 'mono'),
-          P('Ortak negatif istem', 'h3'), P(esc(NEGATIVE), 'mono'),
-          P('Başlangıç ayarları (metinden görsele)', 'h3'),
+story += [P('2. İstem yapısı (v2 — ayrıntılı, kadraj korumalı)', 'h2'),
+          P('İlk sürümde nesne tarifi uzun stil cümlesinin <b>sonundaydı</b>; model nesneyi zayıf algılıyor, kadraj komutu da yetersiz kalıyordu (yarım çıkan, kenardan taşan görseller). '
+            'v2\'de sıra: <b>1) nesne (vurgulu) → 2) 6–9 ayrıntı → 3) kadraj komutları (vurgulu) → 4) kısa stil</b>. Her nesne için iki sürüm var:', 'p'),
+          P('<b>SDXL / SD 1.5 / Pony:</b> etiket dizisi + <font face="DVM">(kelime:1.3)</font> vurgusu. <b>Flux:</b> doğal cümleler (Flux vurgu söz dizimini kullanmaz, negatif kutusu genelde etkisizdir — kadraj cümlesi pozitifte).', 'p'),
+          P('SDXL kadraj bloğu (her istemde var)', 'h3'), P(esc(KADRAJ_SDXL), 'mono'),
+          P('SDXL stil bloğu (her istemin sonunda)', 'h3'), P(esc(STIL_SDXL), 'mono'),
+          P('Negatif istem (SDXL)', 'h3'), P(esc(NEGATIF_SDXL), 'mono'),
+          P('Görsel hâlâ kenardan taşıyorsa', 'h3'),
+          tbl([[P('Sorun', 'cellb'), P('Çözüm', 'cellb')],
+               [P('Nesne kesik / yarım', 'cell'), P('Tablodaki en-boyu kullan: uzun nesneye 1344×768, yüksek nesneye 832×1216. Kare kutuya tır sığmaz.', 'cell')],
+               [P('Hâlâ çok yakın', 'cell'), P('<font face="DVM">(zoomed out:1.3)</font> → 1.5; <font face="DVM">60 percent</font> → <font face="DVM">45 percent</font>. CFG\'yi 1 düşür.', 'cell')],
+               [P('Kesin çözüm', 'cell'), P('Boş gri tuvalin ortasına beyaz kutu maskesi koyup inpaint et ya da çıkan görseli <b>Pad Image for Outpainting</b> ile her yandan 128–256 px büyütüp dışını doldur.', 'cell')],
+               [P('Birden çok nesne', 'cell'), P('Batch 4 ile üret, tek nesneli olanı seç; negatifte <font face="DVM">multiple objects, duplicate</font> var.', 'cell')],
+               [P('Yazı/logo çıkıyor', 'cell'), P('Negatifte <font face="DVM">text, logo</font> vurgusunu 1.4 yap; çıkanı inpaint ile sil.', 'cell')]],
+              [38 * mm, 142 * mm]),
+          P('Başlangıç ayarları', 'h3'),
           tbl([[P('Ayar', 'cellb'), P('Değer', 'cellb'), P('Not', 'cellb')],
-               [P('Çözünürlük', 'cell'), P('1024×1024', 'cell'), P('Uzun nesnede (tır, gemi) 1344×768', 'cell')],
-               [P('Adım / CFG', 'cell'), P('25–30 adım · CFG 5–7 (SDXL) / guidance 3–4 (Flux)', 'cell'), P('Daha yüksek CFG daha sert, plastik görünüm', 'cell')],
-               [P('Seed', 'cell'), P('Sabit tut, nesne başına kaydet', 'cell'), P('Varyantlarda aynı seed + farklı renk = tutarlı aile', 'cell')],
-               [P('Toplu üretim', 'cell'), P('Batch 4', 'cell'), P('En iyi siluet seçilir; 3B\'ye tek görsel gider', 'cell')]],
-              [32 * mm, 70 * mm, 78 * mm]),
+               [P('Çözünürlük', 'cell'), P('Nesne başına tabloda (kare 1024×1024 · geniş 1344×768 · uzun 832×1216)', 'cell'), P('SDXL bu üç boyutta en iyi sonucu verir', 'cell')],
+               [P('Adım / CFG', 'cell'), P('28–32 adım · CFG 5–6 (SDXL) / guidance 3–3.5 (Flux)', 'cell'), P('Yüksek CFG kadrajı sıkıştırıp plastikleştirir', 'cell')],
+               [P('Örnekleyici', 'cell'), P('dpmpp_2m + karras (SDXL) / euler + simple (Flux)', 'cell'), P('Başlangıç önerisi', 'cell')],
+               [P('Seed', 'cell'), P('Beğenileni nesne başına kaydet', 'cell'), P('Araç ailesinde aynı seed', 'cell')],
+               [P('Toplu üretim', 'cell'), P('Batch 4', 'cell'), P('3B\'ye tek, tam görünen görsel gider', 'cell')]],
+              [28 * mm, 82 * mm, 70 * mm]),
           P('3. Teknik kurallar (oyuna girmesi için)', 'h2'),
           tbl([[P('Konu', 'cellb'), P('Kural', 'cellb')],
                [P('Biçim', 'cell'), P('GLB (glTF 2.0), Y yukarı, taban Y=0, pivot tabanın ortası', 'cell')],
@@ -220,13 +237,13 @@ story.append(P(f'Toplam {sum(count.values())} nesne · P1: {count["P1"]} · P2: 
 story.append(PageBreak())
 
 story += [P('5. İstemler (kopyala–yapıştır)', 'h2'),
-          P('Her blok: <b>ortak stil istemi + nesne istemi</b>. ComfyUI\'da pozitif kutuya tamamını yapıştır; negatif kutuya ortak negatif istemi koy. '
-            'Kısalık için aşağıda yalnız nesne kısmı var; başına bölüm 2\'deki stil istemini ekle.', 'small')]
+          P('Her nesnede iki tam istem var; modeline uyanı pozitif kutuya olduğu gibi yapıştır. SDXL için negatif kutuya bölüm 2\'deki negatif istemi koy. '
+            'En-boy değerini Empty Latent Image düğümüne gir.', 'small')]
 for title, items in GROUPS:
     story.append(P(title, 'h3'))
     for it in items:
-        block = [P(f'<b>{it[1]}</b> · <font face="DVM" size="7.5">{it[0]}</font> · {it[2]} · {it[4]}', 'p'),
-                 P(esc(it[6]), 'mono')]
+        block = [P(f'<b>{it[1]}</b> · <font face="DVM" size="7.5">{it[0]}</font> · {it[2]} · {it[4]} · <b>{BOYUT[DETAY[it[0]][1]]}</b>', 'p'),
+                 P('SDXL', 'small'), P(esc(sdxl(it[0])), 'mono'), P('Flux', 'small'), P(esc(flux(it[0])), 'mono')]
         if it[7]: block.append(P('Not: ' + it[7], 'small'))
         story.append(KeepTogether(block))
 story += [PageBreak(), P('6. Varyant ve tutarlılık ipuçları', 'h2')]
@@ -234,7 +251,7 @@ for t in [
     '<b>Aile tutarlılığı:</b> Üç araç (minibüs, orta kamyon, tır) aynı seed ailesiyle ve aynı renk cümlesiyle üretilsin; yalnız boyut kelimesi değişsin.',
     '<b>Renk varyantı:</b> Ev ve konteynerlerde istemde yalnız renk kelimesini değiştir (terracotta / slate blue / sage green). Oyunda renk de koddan verilebilir; tek gri model + kodla boyama da seçenek.',
     '<b>Tarla aşamaları:</b> Aynı kare için "sprouts / half grown / fully grown" üç istem; 3B yerine yükseklik ölçekli tek model + doku değişimi daha ucuz olabilir.',
-    '<b>Uzun nesneler:</b> Tır ve gemi için 1344×768 kullan, 3B dönüştürmede yandan görünüm ekle; yoksa dorse kısalır.',
+    '<b>Uzun/yüksek nesneler:</b> Tablodaki en-boyu kullan (tır, gemi, uçak, konteyner 1344×768; vinç, kule, servi, fener, apartman 832×1216). 3B dönüştürmede yandan görünüm ekle; yoksa dorse kısalır.',
     '<b>Siluet testi:</b> Seçmeden önce görseli 64 px\'e küçült ve gri tonla: hâlâ ne olduğu anlaşılıyorsa iyi.',
     '<b>Işık:</b> Görselde gölge ne kadar az olursa 3B doku o kadar temiz olur; oyun kendi ışığını ve gölgesini verir.',
     '<b>Sıra önerisi (ilk akşam):</b> Merkez Depo 1 → minibüs → orta kamyon → bahçeli ev → market → çiftlik → buğday karesi → zeytin ağacı → palet. Bunlar ilk 10 dakikada ekranın çoğunu kaplıyor.',
@@ -257,28 +274,35 @@ BASE = os.path.join(ROOT, 'docs/araclar/comfyui_istemler')
 os.makedirs(BASE, exist_ok=True)
 full = lambda it: f'{STYLE_PREFIX}, {it[6]}'
 rows = [dict(id=it[0], ad=it[1], grup=g.split(' · ')[0], alan=it[2], ucgen=it[3], oncelik=it[4], durum=it[5],
-             pozitif=full(it), negatif=NEGATIVE, not_=it[7]) for g, items in GROUPS for it in items]
+             boyut=BOYUT[DETAY[it[0]][1]], sdxl=sdxl(it[0]), flux=flux(it[0]), negatif=NEGATIF_SDXL, not_=it[7]) for g, items in GROUPS for it in items]
 order = {'P1': 0, 'P2': 1, 'P3': 2}
 FIRST = ['bld_depot_1', 'veh_van', 'veh_medium', 'city_house_garden', 'bld_market', 'bld_farm', 'crop_wheat', 'nat_olive_tree', 'prop_pallet']
 GORDER = [g.split(' · ')[0] for g, _ in GROUPS]
 rows.sort(key=lambda r: (order[r['oncelik']], FIRST.index(r['id']) if r['id'] in FIRST else 99, GORDER.index(r['grup']), r['id']))
 for i, r in enumerate(rows, 1): r['sira'] = i
-md = ['# Cargo District · ComfyUI istem listesi', '',
-      'Her nesnede **Pozitif** kutusu tam istemdir (ortak stil dahil). **Negatif** istem hepsinde aynı — bir kez yapıştırman yeter:', '',
-      '```', NEGATIVE, '```', '',
-      'Başlangıç: 1024×1024 (tır/gemi/AVM için 1344×768), 25–30 adım, SDXL için CFG 5–7 / Flux için guidance 3–4, batch 4, seed\'i nesne başına kaydet.',
-      'Sıra numaraları önerilen üretim sırasıdır (ilk 9: ilk akşam). P1 → P2 → P3. Ayrıntılı kurallar: `CargoDistrict_ComfyUI_Model_Listesi.pdf`.', '']
+md = ['# Cargo District · ComfyUI istem listesi (v2 — ayrıntılı, kadraj korumalı)', '',
+      'Her nesnede iki tam istem var: **SDXL** (etiket + vurgu) ve **Flux** (doğal cümle). Modeline uyanı pozitif kutuya olduğu gibi yapıştır.',
+      'Boyutu (en-boy) **Empty Latent Image** düğümüne gir — uzun nesneyi kare kutuya sığdırmaya çalışmak yarım görselin ana sebebi.', '',
+      '**Negatif (SDXL)** — hepsinde aynı:', '', '```', NEGATIF_SDXL, '```', '',
+      'Ayarlar: 28–32 adım · SDXL CFG 5–6, dpmpp_2m karras · Flux guidance 3–3.5, euler simple · batch 4 · beğenilen seed\'i kaydet.',
+      'Hâlâ taşıyorsa: `(zoomed out:1.3)` → `1.5`, `60 percent` → `45 percent`; ya da çıkan görseli *Pad Image for Outpainting* ile her yandan 128–256 px büyütüp doldur.',
+      'Sıra numaraları önerilen üretim sırasıdır (ilk 9: ilk akşam). Ayrıntılı kurallar: `CargoDistrict_ComfyUI_Model_Listesi.pdf`.', '']
 cur = None
 for r in rows:
     if r['oncelik'] != cur:
         cur = r['oncelik']; md += [f'## {cur}', '']
-    md += [f'### {r["sira"]:02d}. {r["ad"]} · `{r["id"]}`', f'Alan {r["alan"]} · üçgen {r["ucgen"]} · bugün: {r["durum"]}' + (f' · {r["not_"]}' if r['not_'] else ''), '',
-           '```', r['pozitif'], '```', '']
+    md += [f'### {r["sira"]:02d}. {r["ad"]} · `{r["id"]}` · {r["boyut"]}',
+           f'Alan {r["alan"]} · üçgen {r["ucgen"]} · bugün: {r["durum"]}' + (f' · {r["not_"]}' if r['not_'] else ''), '',
+           '**SDXL**', '```', r['sdxl'], '```', '**Flux**', '```', r['flux'], '```', '']
 open(os.path.join(BASE, 'ISTEMLER.md'), 'w').write('\n'.join(md))
-# Toplu üretim: satır başına bir pozitif istem (ComfyUI'da metin dosyasından satır okuyan düğümler için)
-open(os.path.join(BASE, 'istemler_satir.txt'), 'w').write('\n'.join(r['pozitif'] for r in rows) + '\n')
+# Toplu üretim: satır başına bir istem (ComfyUI'da metin dosyasından satır okuyan düğümler için)
+for eski in ('istemler_satir.txt',):
+    if os.path.exists(os.path.join(BASE, eski)): os.remove(os.path.join(BASE, eski))
+open(os.path.join(BASE, 'istemler_sdxl.txt'), 'w').write('\n'.join(r['sdxl'] for r in rows) + '\n')
+open(os.path.join(BASE, 'istemler_flux.txt'), 'w').write('\n'.join(r['flux'] for r in rows) + '\n')
+open(os.path.join(BASE, 'istemler_boyut.txt'), 'w').write('\n'.join(f"{r['id']}\t{r['boyut']}" for r in rows) + '\n')
 open(os.path.join(BASE, 'istemler_kimlik.txt'), 'w').write('\n'.join(r['id'] for r in rows) + '\n')
-open(os.path.join(BASE, 'negatif.txt'), 'w').write(NEGATIVE + '\n')
+open(os.path.join(BASE, 'negatif.txt'), 'w').write(NEGATIF_SDXL + '\n')
 json.dump([{k.rstrip('_'): v for k, v in r.items()} for r in rows], open(os.path.join(BASE, 'istemler.json'), 'w'), ensure_ascii=False, indent=1)
 with open(os.path.join(BASE, 'istemler.csv'), 'w', newline='') as f:
     w = csv.DictWriter(f, fieldnames=[k.rstrip('_') for k in rows[0]]); w.writeheader()
