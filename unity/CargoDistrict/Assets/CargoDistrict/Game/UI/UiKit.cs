@@ -14,16 +14,73 @@ namespace CargoDistrict.Game.UI
         public static readonly Color Panel = Mats.Hex(0x102C40), PanelHi = Mats.Hex(0x1A3F58), Text = Mats.Hex(0xFFF5DC), Dim = new Color(1f, 0.96f, 0.86f, 0.65f);
         public static readonly Color Action = Mats.Hex(0x48E0CE), ActionText = Mats.Hex(0x0B2233), Danger = Mats.Hex(0xE5675A), Warn = Mats.Hex(0xF2B544), Ok = Mats.Hex(0x7FD17A);
         public const float Touch = 44;
-        static Font font;
+        static Font font, fontBold, fontTitle;
+        /// <summary>Gövde yazı tipi: web ile aynı Nunito (Resources/Fonts, OFL). Yoksa Unity'nin yerleşik yazı tipi.</summary>
         public static Font Font
         {
             get
             {
                 if (font) return font;
-                try { font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); } catch { }
+                font = Resources.Load<Font>("Fonts/Nunito-Medium");
+                if (!font) try { font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); } catch { }
                 if (!font) try { font = Resources.GetBuiltinResource<Font>("Arial.ttf"); } catch { }
                 return font;
             }
+        }
+        /// <summary>Kalın gövde: Nunito Bold (yoksa gövde + sahte kalın).</summary>
+        public static Font FontBold { get { if (!fontBold) fontBold = Resources.Load<Font>("Fonts/Nunito-Bold"); return fontBold; } }
+        /// <summary>Başlık: Baloo 2 ExtraBold (web 3.40.2 ana menü başlığı ve toy tema başlıkları).</summary>
+        public static Font FontTitle { get { if (!fontTitle) fontTitle = Resources.Load<Font>("Fonts/Baloo2-ExtraBold"); return fontTitle; } }
+
+        /// <summary>Paket yazı tiplerinde olmayan birkaç işaretin karşılığı (kutucuk görünmesin).</summary>
+        public static string Safe(string s) => string.IsNullOrEmpty(s) ? s : s.Replace("→", "›").Replace("★", "*").Replace("≈", "~").Replace("✓", "+").Replace("✕", "x").Replace("▶", "›").Replace("📦", "");
+
+        static readonly System.Collections.Generic.Dictionary<string, Sprite> sprites = new System.Collections.Generic.Dictionary<string, Sprite>();
+        /// <summary>Resources altındaki PNG'den sprite (Icons/&lt;ad&gt; ya da Items/&lt;ad&gt;). İçe aktarma ayarı gerektirmez.</summary>
+        public static Sprite LoadSprite(string path)
+        {
+            if (sprites.TryGetValue(path, out var sp)) return sp;
+            var tex = Resources.Load<Texture2D>(path);
+            sp = tex ? UnityEngine.Sprite.Create(tex, new UnityEngine.Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100) : null;
+            sprites[path] = sp;
+            return sp;
+        }
+        /// <summary>Sabit boyutlu görsel; sprite yoksa null döner ve hiçbir şey eklenmez.</summary>
+        public static Image Icon(Transform parent, string path, float size, Color? tint = null)
+        {
+            var sp = LoadSprite(path); if (!sp) return null;
+            var img = Box("Icon", parent, tint ?? Color.white); img.sprite = sp; img.preserveAspect = true; img.raycastTarget = false;
+            var le = img.gameObject.AddComponent<LayoutElement>(); le.minWidth = le.preferredWidth = size; le.minHeight = le.preferredHeight = size; le.flexibleWidth = 0;
+            return img;
+        }
+        /// <summary>Ürün/mahsul görseli (web ProductIcon): Items/&lt;ürün&gt;.</summary>
+        public static Image Item(Transform parent, string product, float size = 20) => Icon(parent, "Items/" + product, size);
+
+        /// <summary>Düğmeye görsel ekler: solda (metin sağa kayar) ya da ortada (metin yoksa). tint: ikonlar beyaz PNG, boyanır.</summary>
+        public static Image IconOn(Button b, string path, float size, bool tintToText = true)
+        {
+            var t = b.GetComponentInChildren<Text>();
+            var ic = Icon(b.transform, path, size, tintToText && t ? t.color : Color.white);
+            if (!ic) return null;
+            UnityEngine.Object.Destroy(ic.GetComponent<LayoutElement>());
+            var r = ic.rectTransform; r.sizeDelta = new Vector2(size, size);
+            if (t && !string.IsNullOrEmpty(t.text))
+            {
+                r.anchorMin = r.anchorMax = new Vector2(0, 0.5f); r.anchoredPosition = new Vector2(8 + size / 2, 0);
+                t.rectTransform.offsetMin = new Vector2(12 + size, 2);
+            }
+            else { r.anchorMin = r.anchorMax = new Vector2(0.5f, 0.5f); r.anchoredPosition = Vector2.zero; }
+            return ic;
+        }
+
+        /// <summary>Süzgeç çipi: açıkken eylem rengi. İsteğe bağlı ürün görseli.</summary>
+        public static Button Chip(Transform parent, string text, bool on, UnityAction onClick, string item = null)
+        {
+            // satırdaki çipler genişliği eşit paylaşır (Unity'de düğme genişliği metinden gelmez); uzun ad iki satıra kırılır
+            var b = Button(parent, text, onClick, on ? Action : Panel, on ? ActionText : Text, 12);
+            b.GetComponent<LayoutElement>().flexibleWidth = 1;
+            if (item != null) IconOn(b, "Items/" + item, 18, false);
+            return b;
         }
 
         public static RectTransform Rect(string name, Transform parent)
@@ -47,7 +104,8 @@ namespace CargoDistrict.Game.UI
         {
             var r = Rect("Text", parent);
             var t = r.gameObject.AddComponent<Text>();
-            t.font = Font; t.text = text; t.fontSize = size; t.color = color ?? Text; t.alignment = align; t.fontStyle = style;
+            var bold = style == FontStyle.Bold && FontBold;
+            t.font = bold ? FontBold : Font; t.text = Safe(text); t.fontSize = size; t.color = color ?? Text; t.alignment = align; t.fontStyle = bold ? FontStyle.Normal : style;
             t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Overflow; t.raycastTarget = false;
             return t;
         }
@@ -65,7 +123,7 @@ namespace CargoDistrict.Game.UI
             return b;
         }
 
-        public static void SetText(this Button b, string s) { var t = b.GetComponentInChildren<Text>(); if (t) t.text = s; }
+        public static void SetText(this Button b, string s) { var t = b.GetComponentInChildren<Text>(); if (t) t.text = Safe(s); }
 
         public static VerticalLayoutGroup VList(Transform t, float spacing = 6, int pad = 8)
         {

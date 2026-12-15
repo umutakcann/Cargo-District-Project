@@ -206,7 +206,9 @@ namespace CargoDistrict.Game.UI
             foreach (var l in s.Lines.OrderBy(x => x.Num))
             {
                 var card = Card(); var id = l.Id;
-                Line(card, $"{Loc.T("lines.name", ("n", l.Num))} · {Product(l.Product)}", 15, K.Text, FontStyle.Bold);
+                var lh = K.Row(card, 6); lh.childForceExpandWidth = false;
+                K.Item(lh.transform, l.Product, 22);
+                Line(lh.transform, $"{Loc.T("lines.name", ("n", l.Num))} · {Product(l.Product)}", 15, K.Text, FontStyle.Bold).Size(flexW: 1);
                 Line(card, $"{BName(l.SourceId)} → {BName(l.DestId)}", 13, K.Dim);
                 var veh = Sim.Vehicle(l.VehicleId);
                 Line(card, (veh != null ? Loc.M(Fleet.VehicleName(veh)) : Loc.T("lines.noVehicle")) + " · " + (Loc.Has("lines.st." + l.Status) ? Loc.T("lines.st." + l.Status) : l.Status), 13, l.Status == "running" ? K.Ok : K.Warn);
@@ -373,12 +375,21 @@ namespace CargoDistrict.Game.UI
             menuOpen = true;
             gc.PauseReasons.Add("menu");
             if (menu) Destroy(menu.gameObject);
-            var bg = K.Box("MainMenu", canvas.transform, new Color(K.Panel.r * 0.7f, K.Panel.g * 0.7f, K.Panel.b * 0.7f, 0.96f));
+            // web 3.40.1/3.40.2: marka laciverti #061243, uygulama ikonu C, başlık Baloo 2 ExtraBold büyük harf, DISTRICT eylem renginde
+            var bg = K.Box("MainMenu", canvas.transform, new Color(6 / 255f, 18 / 255f, 67 / 255f, 0.97f));
             menu = bg.rectTransform.Anchor(Vector2.zero, Vector2.one);
-            var col = K.Rect("Col", menu).Anchor(new Vector2(0.08f, 0.12f), new Vector2(0.92f, 0.88f));
+            var col = K.Rect("Col", menu).Anchor(new Vector2(0.08f, 0.06f), new Vector2(0.92f, 0.94f));
             var v = K.VList(col, 10, 0); v.childAlignment = TextAnchor.MiddleCenter;
-            K.Label(col, "Cargo District", 30, K.Text, TextAnchor.MiddleCenter, FontStyle.Bold).Size(minH: 48);
-            K.Label(col, Loc.T("menu.tagline"), 15, K.Action, TextAnchor.MiddleCenter).Size(minH: 30);
+            var shortScreen = Screen.height / Mathf.Max(1f, canvas.scaleFactor) <= 500; // telefon yatay: başlık tek satır, küçük
+            var icon = K.Icon(col, "AppIcon", shortScreen ? 56 : 88);
+            if (icon) icon.GetComponent<LayoutElement>().flexibleWidth = 1;
+            var title = K.Label(col, "CARGO <color=#48E0CE>DISTRICT</color>", shortScreen ? 34 : 42, K.Text, TextAnchor.MiddleCenter, FontStyle.Bold);
+            title.supportRichText = true; title.horizontalOverflow = HorizontalWrapMode.Overflow;
+            if (K.FontTitle) { title.font = K.FontTitle; title.fontStyle = FontStyle.Normal; }
+            var sh1 = title.gameObject.AddComponent<Shadow>(); sh1.effectColor = new Color(11 / 255f, 58 / 255f, 82 / 255f); sh1.effectDistance = new Vector2(0, -3);
+            var sh2 = title.gameObject.AddComponent<Shadow>(); sh2.effectColor = new Color(8 / 255f, 36 / 255f, 55 / 255f); sh2.effectDistance = new Vector2(0, -6);
+            title.Size(minH: shortScreen ? 44 : 60);
+            K.Label(col, Loc.T("menu.tagline"), 15, K.Text, TextAnchor.MiddleCenter, FontStyle.Bold).Size(minH: 26);
             if (gc.LoadedExisting)
             {
                 var st = Sim.State;

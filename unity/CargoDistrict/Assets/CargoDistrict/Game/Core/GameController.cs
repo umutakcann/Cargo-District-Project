@@ -87,6 +87,7 @@ namespace CargoDistrict.Game
         {
             acc = 0; pendingReceipt = null; Paused = false; PauseReasons.Clear();
             lastDay = Sim.State.Day;
+            ApplyWeekTheme();
             SimReplaced?.Invoke(Sim);
         }
 
@@ -129,12 +130,34 @@ namespace CargoDistrict.Game
             return ok;
         }
 
+        // ------------------------------------------------------------------ web 3.37.0 CANLI-1 haftalık tema
+        /// <summary>Bu haftanın teması (Unity'de Günün Rotası yok; web'de orada null).</summary>
+        public WeekTheme CurrentWeekTheme => WeekTheme.For(TodayKey());
+        void ApplyWeekTheme()
+        {
+            if (Sim == null) return;
+            var th = CurrentWeekTheme;
+            Sim.WeekBoost = new WeekBoost(th.Product, th.Mul);
+        }
+
+        // ------------------------------------------------------------------ web 3.38.0 UI-3 toplu atama
+        /// <summary>Seçili araçları kabul edilmiş araçsız işlere dağıtır; atanan iş sayısı döner.</summary>
+        public int BatchAssign(IEnumerable<string> vehicleIds)
+        {
+            var n = 0;
+            foreach (var p in CardView.PlanBatchAssign(Sim, vehicleIds))
+                if (Contracts.Assign(Sim, p.contractId, p.vehicleId).Ok) n++;
+            Dirty = true;
+            return n;
+        }
+
         static double NowMs() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         static string TodayKey() { var d = DateTime.Now; return $"{d.Year:0000}-{d.Month:00}-{d.Day:00}"; }
 
         /// <summary>Kayıt açıldı / uygulama ön plana geldi: günün siparişleri ve çevrimdışı gelir teklifi.</summary>
         void CheckReturn()
         {
+            ApplyWeekTheme();
             if (Orders.Refresh(Sim, TodayKey())) Dirty = true;
             var pending = Offline.Accrue(Sim, NowMs());
             if (pending > 0 && !Sim.State.Bankrupt) OfflineOffered?.Invoke(pending);
@@ -167,7 +190,7 @@ namespace CargoDistrict.Game
 
             UpdateTutorial();
             orderTimer -= dt;
-            if (orderTimer <= 0) { orderTimer = 5; if (Orders.Refresh(Sim, TodayKey())) Dirty = true; }
+            if (orderTimer <= 0) { orderTimer = 5; ApplyWeekTheme(); if (Orders.Refresh(Sim, TodayKey())) Dirty = true; }
             autosaveTimer += dt;
             if (autosaveTimer > 45 && (SimRunning || Dirty)) { autosaveTimer = 0; SaveNow(); }
         }

@@ -168,7 +168,7 @@ namespace CargoDistrict.Sim
             var premium = BUSINESS_DEFS[pick.Dst.Kind].Premium ? CONTRACTS.premiumCustomerMul : 1;
             var haggle = 1 + (sim.Rng.Next() * 2 - 1) * CONTRACTS.payVariance;
             var repMul = 1 + ((s.Reputation - 50) / 50) * CONTRACTS.repPayRange;
-            var payment = Js.Round(PriceFor(tiles, qty) * kdef.PayMul * premium * (Growth.Grown(pick.Dst)?.PayMul ?? 1) * (onlyDest != null ? 1 : haggle * repMul));
+            var payment = Js.Round(PriceFor(tiles, qty) * kdef.PayMul * premium * (Growth.Grown(pick.Dst)?.PayMul ?? 1) * (onlyDest != null ? 1 : haggle * repMul) * (sim.WeekBoost != null && sim.WeekBoost.Product == pick.Product ? sim.WeekBoost.Mul : 1));
             var cap = BestCapacity(sim);
             var trips = Math.Ceiling(qty / cap);
             var tripSeconds = (2 * sim.RouteCost(pick.Src.Access, pick.Dst.Access)) / VEHICLE_TYPES["medium"].Speed + 2 * (LOADING.baseTime + cap / LOADING.businessRate);

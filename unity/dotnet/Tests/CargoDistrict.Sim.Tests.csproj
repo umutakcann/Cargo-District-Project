@@ -12,5 +12,7 @@
     <ProjectReference Include="../Sim/CargoDistrict.Sim.csproj" />
     <!-- Unity bağımsız saf oyun mantığı (reklam sıklık politikası) -->
     <Compile Include="../../CargoDistrict/Assets/CargoDistrict/Game/Platform/AdPolicy.cs" Link="Game/AdPolicy.cs" />
+    <Compile Include="../../CargoDistrict/Assets/CargoDistrict/Game/Core/LiveOps.cs" Link="Game/LiveOps.cs" />
+    <Compile Include="../../CargoDistrict/Assets/CargoDistrict/Game/Core/CardView.cs" Link="Game/CardView.cs" />
   </ItemGroup>
 </Project>

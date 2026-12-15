@@ -118,9 +118,23 @@ Kurulum ve ilk açılış kontrol listesi: `unity/UNITY_KURULUM.md`.
 Web sürümü bu aşamalar bitene kadar ana sürüm olarak kalır.
 
 
-## Web 3.37.0 ve 3.38.0 sonrası aktarılacaklar
-Unity hâlâ web 3.36.0 seviyesinde. Aktarılacak listeler ("Unity'ye aktarılacaklar" bölümleri):
-- 3.37.0 CANLI-1: `docs/sprints/SP-N_3.37.0_CANLI1_GUNLUK_RITIM.md`
-- 3.38.0 UI-3: `docs/sprints/SP-O_3.38.0_UI3_SOZLESME_FILO_KARTLARI.md`
-- 3.39.0 IKON-1: `docs/sprints/SP-P_3.39.0_IKON1_IKON_SEMBOL.md`
-- 3.40.0 TASARIM-1: `docs/sprints/SP-Q_3.40.0_TASARIM1_DESIGN_PACK.md` — paket varlıkları `Assets/CargoDistrict/Art/` altında, sprite bağlama bekliyor
+## Web 3.37.0–3.40.2 aktarımı (15.12.2026) — Unity artık web 3.40.2 seviyesinde
+Ayrıntı ve devir kaydı: `docs/sprints/SP-R_UNITY_3.40.2_AKTARIM.md`.
+
+| Web sürümü | Parça | Unity dosyası | Durum |
+|---|---|---|---|
+| 3.37.0 CANLI-1 | `Sim.WeekBoost` + sözleşme ödeme çarpanı | `Sim/Sim.cs`, `Sim/Contracts.cs` | kodda var · TS ile karşılaştırıldı (ops senaryosu, tema açık/kapalı/değişen) |
+| 3.37.0 | Haftalık tema (pazartesi–pazar, 3 tema) + gün serisi/mola günü kuralı | `Game/Core/LiveOps.cs` | kodda var · 12 tarih + 30 seri durumu TS ile aynı |
+| 3.37.0 | Tema bandı (Sözleşmeler), teklifte "Tema +%20", çevrimdışı pencerede reklamla 2× kaldırıldı + çalışan hat özeti | `Game/UI/UiRoot.cs`, `Game/Core/GameController.cs` | kodda var · Unity'de çalıştırılmadı |
+| 3.38.0 UI-3 | Net satırı, süzgeçler, ürün listesi, araç grupları, toplu atama planı | `Game/Core/CardView.cs` | kodda var · 3 şehirde TS ile aynı sonuç; plan simülasyonu değiştirmiyor |
+| 3.38.0 | Sözleşme kartı (tek net satırı, katlı ayrıntı, çipler), filo çipleri, seçim modu, toplu atama | `Game/UI/UiRoot.cs`, `GameController.BatchAssign` | kodda var · Unity'de çalıştırılmadı |
+| 3.39–3.40 IKON-1/TASARIM-1 | Ürün/mahsul görselleri, alt çubuk/üst şerit/kapat ikonları (paket SVG → beyaz PNG, boyanır) | `Resources/{Items,Icons}`, `Game/UI/UiKit.cs` (`Icon`, `IconOn`, `Item`, `Chip`) | kodda var · Unity'de çalıştırılmadı |
+| 3.40.0 | Uygulama ikonu C · Depo → Player Settings | `Editor/AppIconSetup.cs` (ilk açılışta boşsa kendiliğinden; menü: Cargo District → Uygulama ikonunu ata) | kodda var · bu ortamda derlenmedi (UnityEditor başvurusu yok) |
+| 3.40.1/3.40.2 | Ana menü: marka laciverti #061243, ikon, başlık Baloo 2 ExtraBold büyük harf, DISTRICT #48E0CE, katmanlı gölge, kısa ekranda küçük başlık | `Game/UI/UiScreens.cs` | kodda var · Unity'de çalıştırılmadı |
+| 3.40 | Yazı tipleri: Nunito (gövde), Baloo 2 (başlık), OFL lisanslarıyla | `Resources/Fonts/*.ttf` | kodda var · yazı tipinde olmayan → ★ ≈ ✓ ✕ ▶ işaretleri `K.Safe` ile karşılığa çevrilir |
+| 3.40.1 PWA | Ana ekran/manifest | — | Unity'ye ait değil (web'e özgü) |
+
+**Varlıkların yeniden üretimi:** `node tools/unity-art.mjs` (SVG→PNG, öğe PNG'leri, woff2→ttf; python3 `fonttools` + `brotli` gerekir).
+**Dil dosyaları:** `node --experimental-strip-types tools/unity-i18n.mjs unity/CargoDistrict/Assets/CargoDistrict/Resources/i18n` (2163 anahtar).
+
+**Hâlâ taşınmayan (3.37–3.40'tan):** Günün Rotası ekranı Unity'de hiç yok; mola günü kuralı yalnız mantık olarak hazır. Ikon kümesindeki `speed_2x` bağlanmadı (webde de bağlı değil). Android uyarlanabilir ikon katmanları ve iOS boyut seti Unity'nin Player Settings ekranında ayrıca ayarlanmalı.

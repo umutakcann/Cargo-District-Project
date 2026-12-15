@@ -143,6 +143,8 @@ const OPS: Record<string, (sim: Sim, ...a: any[]) => unknown> = {
     sim.state.looks.decor.push({ id: `d${sim.state.nextId++}`, item, x, y, rot: ((rot % 4) + 4) % 4 }); return null;
   },
   startHouseUpgrade: (sim, id) => startHouseUpgrade(sim, id),
+  // CANLI-1 (3.37.0): haftalık tema çarpanı (kayda yazılmaz; oyun katmanı verir)
+  weekBoost: (sim, product: string | null, mul: number) => { sim.weekBoost = product ? { product: product as never, mul } : null; return null; },
 };
 /** Sonuç özeti: iki dilde karşılaştırılabilir biçim. */
 const norm = (r: unknown): unknown => r === undefined || r === null ? null : typeof r === 'object' ? ('ok' in (r as object) ? !!(r as { ok: boolean }).ok : 'obj') : r;
@@ -176,6 +178,7 @@ function opsScenario(k: typeof OPS_CASES[number]) {
   // fikstür (açıkça): para ve seviye; havacılık rütbesi hava rotası için
   call('set', ['cash'], 200000); call('set', ['progress', 'level'], 3); call('set', ['ventures', 'ranks', 'aviation'], 1);
   call('refreshOrders', '2026-12-07'); call('markSeen', 1_000_000);
+  call('weekBoost', 'raw_food', 1.2);
   checkpoints.push(plain(sim.state));
   let lineId: string | null = null; const done = new Set<string>();
   const at = (t: number, id: string) => sim.state.time >= t && !done.has(id) && (done.add(id), true);
@@ -211,6 +214,8 @@ function opsScenario(k: typeof OPS_CASES[number]) {
     if (at(200, 'parcel')) { const p = sim.map.parcels.find((q) => !s.land.owned.includes(q.id) && parcelInfo(sim, q.id).can.ok); if (p) call('buyParcel', p.id); }
     if (at(210, 'undo')) call('undoLast');
     if (at(300, 'claims')) { call('repayLoan', false); for (const o of s.orders.list ?? []) call('claimOrder', o.id); call('accrueOffline', 1_000_000 + 3_600_000); call('claimOffline'); }
+    if (at(500, 'theme2')) call('weekBoost', 'goods', 1.2);
+    if (at(700, 'themeOff')) call('weekBoost', null, 1);
     if (at(900, 'lineOff') && lineId) call('setLineActive', lineId, false);
     if (at(1000, 'lineOn') && lineId) call('setLineActive', lineId, true);
     if (at(1100, 'stopRoute')) call('stopAirRoute', dep.id);
@@ -311,4 +316,50 @@ describe.skipIf(!OUT)('parity dump: saves', () => {
     writeFileSync(`${OUT}/saves.json`, JSON.stringify(out));
     console.log(out.map((r) => `${(r as { name: string }).name}:${(r as { ok: boolean }).ok ? 'ok' : (r as { error: string }).error}`).join(' '));
   }, 600_000);
+});
+
+// ---- 4. tur (web 3.37–3.38 → Unity): kart görünümü (net, süzgeç, toplu atama planı) ve haftalık tema/mola günü.
+// Kayıt metni + beklenen sonuçlar yazılır; C# kaydı açıp aynı işlevleri çalıştırır (CardViewParityTests.cs).
+import { contractNet, filterContracts, planBatchAssign, productsIn, vehicleGroup, NO_FILTER } from '../../src/game/cardView';
+import { generateContract } from '../../src/sim/contracts';
+import { weekOf, dailyStreakInfo, emptyRecords, recordResult } from '../../src/game/dailyRoute';
+import { weekTheme, weekThemeDaysLeft } from '../../src/game/weekTheme';
+
+describe.skipIf(!OUT)('parity dump: cardview + canli1', () => {
+  it('kart görünümü ve takvim', () => {
+    mkdirSync(OUT!, { recursive: true });
+    const cases: unknown[] = [];
+    for (const seed of [11, 7, 42]) {
+      const sim = Sim.newGame(seed); sim.state.cash = 200000; sim.state.progress.level = 6;
+      const st = { last: 0, lastBuild: 0 };
+      while (sim.state.time < 300) sim.step(SIM_DT);
+      for (let i = 0; i < 30; i++) generateContract(sim);
+      const depot = sim.ownedDepots()[0];
+      for (let i = 0; i < 3; i++) buyVehicle(sim, 'van', depot.id);
+      for (const v of sim.state.vehicles) v.readyAt = undefined;
+      const open = sim.state.contracts.filter((c) => c.status === 'open' && !c.internal);
+      open.slice(0, 4).forEach((c) => acceptContract(sim, c.id));
+      void st;
+      const all = sim.state.contracts.filter((c) => !c.internal);
+      const filters = [NO_FILTER, { ...NO_FILTER, dist: 'near' as const }, { ...NO_FILTER, dist: 'far' as const }, { ...NO_FILTER, profit: 'gain' as const }, ...productsIn(all).map((p) => ({ ...NO_FILTER, product: p }))];
+      const ids = sim.state.vehicles.map((v) => v.id);
+      cases.push({
+        seed, save: serialize(sim, new Date(0)),
+        nets: all.map((c) => ({ id: c.id, net: contractNet(sim, c) })),
+        products: productsIn(all),
+        filters: filters.map((f) => ({ f, ids: filterContracts(sim, all, f).map((c) => c.id) })),
+        groups: sim.state.vehicles.map((v) => vehicleGroup(v)),
+        planAll: planBatchAssign(sim, ids), planOne: planBatchAssign(sim, ids.slice(0, 1)),
+      });
+    }
+    const days = ['2026-11-09', '2026-11-15', '2026-11-16', '2026-03-23', '2026-03-29', '2026-03-30', '2026-10-25', '2026-10-26', '2027-01-01', '2026-12-31', '2024-02-29', '1970-01-01'];
+    const cal = days.map((k) => ({ k, week: weekOf(k), theme: weekTheme(k).id, left: weekThemeDaysLeft(k) }));
+    const streaks: unknown[] = [];
+    const sets = [['2026-11-09', '2026-11-10', '2026-11-12'], ['2026-11-09', '2026-11-11', '2026-11-13'], ['2026-11-13', '2026-11-15', '2026-11-16', '2026-11-18'], ['2026-11-09', '2026-11-10'], ['2026-03-27', '2026-03-28', '2026-03-30', '2026-03-31']];
+    for (const played of sets) for (const today of ['2026-11-12', '2026-11-13', '2026-11-18', '2026-11-19', '2026-03-31', '2026-04-01']) {
+      const r = emptyRecords(); for (const k of played) recordResult(r, k, 10);
+      streaks.push({ played, today, info: dailyStreakInfo(r, today) });
+    }
+    writeFileSync(`${OUT}/cardview.json`, JSON.stringify({ cases, cal, streaks }));
+  });
 });

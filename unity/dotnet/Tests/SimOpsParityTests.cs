@@ -47,6 +47,7 @@ public static class OpReplay
         switch (op)
         {
             case "set": Set(sim, (JArray)a[0], a[1]); return null;
+            case "weekBoost": sim.WeekBoost = a[0].Type == JTokenType.Null ? null : new WeekBoost(S(0), D(1)); return null;
             case "placeBuilding": return City.PlaceBuilding(sim, S(0), D(1), D(2), (int)D(3));
             case "applyRoad": return City.ApplyRoad(sim, Arg<Point>(0), Arg<Point>(1), S(2));
             case "undoLast": return City.UndoLast(sim);

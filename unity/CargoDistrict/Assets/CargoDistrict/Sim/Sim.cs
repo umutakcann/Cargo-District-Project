@@ -11,6 +11,14 @@ namespace CargoDistrict.Sim
     /// <summary>
     /// src/sim/sim.ts — simülasyon bağlamı. Görselleştirmeden bağımsızdır (UnityEngine kullanmaz); testlerde başsız çalışır.
     /// </summary>
+    /// <summary>sim.ts weekBoost: { product, mul }</summary>
+    public class WeekBoost
+    {
+        public string Product;
+        public double Mul = 1;
+        public WeekBoost(string product, double mul) { Product = product; Mul = mul; }
+    }
+
     public class Sim
     {
         public const double SAVE_VERSION = 15;
@@ -27,6 +35,8 @@ namespace CargoDistrict.Sim
         public UndoEntry Undo;
         /// <summary>city.ts accBySim: saniyelik şehir zamanlayıcısı birikimi (kayda yazılmaz).</summary>
         public double CityAcc;
+        /// <summary>CANLI-1 (web 3.37.0): haftalık tema çarpanı. Oyun katmanı verir; kayda yazılmaz. null → etkisiz.</summary>
+        public WeekBoost WeekBoost;
 
         public static DayStats EmptyDay() => new DayStats();
 

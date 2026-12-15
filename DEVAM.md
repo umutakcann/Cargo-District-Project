@@ -9,7 +9,7 @@
 - **Kanıt betikleri:** `tools/kanit/*.cjs` (Node Playwright; `lib.cjs` yanında çalıştır)
 
 ## Sıradaki iş (öncelik sırası)
-0. Geliştirme paketi sırası: **AYAR-1 (+KAYIT-1)** → LOJ-1 hat karnesi → LOJ-2 "bunu hat yap" → ADIL-1 → ERI-1 (+MOD-1 Rahat/Usta) → EKO-1 … (CANLI-1, UI-3, IKON-1, TASARIM-1 bitti; Unity'ye aktarılacaklar SP-N, SP-O, SP-P, SP-Q belgelerinde). LOJ-1 + MOD-1 birlikte SAVE_VERSION 16 getirir. (`docs/arastirma/`). SOS-1 bitti: `docs/sprints/SP-M_3.36.0_SOS1_PAYLASIM_FOTO.md` (yerel uygulamada görsel paylaşımı için Capacitor Share/Filesystem eklentisi açık iş).
+0. Geliştirme paketi sırası: **AYAR-1 (+KAYIT-1)** → LOJ-1 hat karnesi → LOJ-2 "bunu hat yap" → ADIL-1 → ERI-1 (+MOD-1 Rahat/Usta) → EKO-1 … (CANLI-1, UI-3, IKON-1, TASARIM-1 bitti ve Unity'ye aktarıldı: `docs/sprints/SP-R_UNITY_3.40.2_AKTARIM.md`; Unity projesi web 3.40.2 seviyesinde, Unity Editor'de henüz açılmadı). LOJ-1 + MOD-1 birlikte SAVE_VERSION 16 getirir. (`docs/arastirma/`). SOS-1 bitti: `docs/sprints/SP-M_3.36.0_SOS1_PAYLASIM_FOTO.md` (yerel uygulamada görsel paylaşımı için Capacitor Share/Filesystem eklentisi açık iş).
 0b. CD Studio aracı için GPT istemi: `docs/araclar/GPT_PROMPT_CD_STUDIO.md` (kullanıcı ayrı sohbette yaptıracak).
 1. Telefonda dene ve ölç (PERF-324-01): `tools/kanit/perf.cjs` ile aynı sahne. Düşük kalitede sade deniz 3.30'da var; yüksek kalite hâlâ ölçülmedi.
 2. Bayat Python e2e paketlerini kuruluş akışına uyarla (QA-324-E2E).

@@ -43,6 +43,11 @@
 - Geliştirici senaryo düğmeleri (dev: …) yalnız Editor/Development derlemesinde, Şirket → Ayarlar'da görünür.
 - Gerçek SDK (AdMob, RevenueCat/Unity IAP) bağlanmadı; bunun için hesap, ürün kimliği onayı ve rıza akışı gerekir.
 
+## 5b. Görseller ve yazı tipleri (web 3.40 tasarım paketi)
+- Çalışma anında `Resources/` altından yüklenir; içe aktarma ayarı gerekmez: `Resources/Items/*.png` (ürün/mahsul), `Resources/Icons/*.png` (beyaz arayüz ikonları, kodda boyanır), `Resources/Fonts/*.ttf` (Nunito, Baloo 2; OFL), `Resources/AppIcon.png` (ana menü).
+- Kaynaklar: `Art/` (paket orijinalleri). Yeniden üretmek için depo kökünde `node tools/unity-art.mjs`.
+- Uygulama ikonu: proje ilk açıldığında Player Settings ikonu boşsa `Art/AppIcons/C_warehouse.png` atanır; elle: menü **Cargo District → Uygulama ikonunu ata**.
+
 ## 6. Dil
 - TR/EN metinler `Resources/i18n/{tr,en}.json` (web'den üretilir:
   `node --experimental-strip-types tools/unity-i18n.mjs unity/CargoDistrict/Assets/CargoDistrict/Resources/i18n`).
@@ -50,6 +55,10 @@
 
 ## 7. İlk açılışta kontrol listesi (Unity'de yapılmalı, burada yapılamadı)
 - [ ] Console'da derleme hatası yok.
+- [ ] Ana menüde ikon, "CARGO DISTRICT" başlığı (DISTRICT turkuaz) ve lacivert zemin görünüyor.
+- [ ] Sözleşmeler: üstte "Bu hafta: …" bandı, süzgeç çipleri, kartta tek net satırı ve "Ayrıntı +" çalışıyor.
+- [ ] Filo → Araçlar: çipler, "Seç" → araç işaretle → "Bekleyen işlere ata".
+- [ ] Alt çubukta 4 ikon, üst şeritte para ikonu ve duraklat/oynat ikonu; Player Settings'te uygulama ikonu dolu.
 - [ ] Play → kuruluş haritası görünüyor; rehber "depoyu yerleştir" diyor; depo hayaleti dokunulan yerde.
 - [ ] Yol çiz → onayla → ilk sözleşme rehberi → kabul et → ata → araç yükü götürüyor → makbuz kartı.
 - [ ] Dil değiştir; kaydet/yeniden aç; Android/iOS'ta 44 pt dokunma hedefleri ve güvenli alan.
